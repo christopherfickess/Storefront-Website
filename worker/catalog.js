@@ -1,0 +1,17 @@
+// The short list of products that the visitor's browser and the order code work with, made from the full one.
+// It counts in cents, so sums are exact.
+export const cents = (amount) => Math.round(amount * 100);
+
+// Photos of the first products are files in public/. The ones uploaded on the admin page are in the database.
+export const photoPath = ({ id, photo }) => photo.path || `/img/products/${id}`;
+
+export function catalogOf({ shop, products }) {
+  const { delivery, maxOfOneProduct, name } = shop;
+  return {
+    shop: { name, maxOfOneProduct, delivery: { price: cents(delivery.price), freeFrom: cents(delivery.freeFrom) } },
+    products: products.filter(({ state }) => state !== "hidden").map((product) => ({ id: product.id, name: product.name, price: cents(product.price), photo: photoPath(product), ...(product.state === "sold-out" && { soldOut: true }) })),
+  };
+}
+
+export const catalogScript = (catalog) =>
+  `// Written from the list of products (worker/catalog.js). Amounts are in cents.\n${Object.entries(catalog).map(([key, value]) => `export const ${key} = ${JSON.stringify(value, null, 2)};\n`).join("")}`;

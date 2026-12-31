@@ -14,9 +14,10 @@
     "integrity": "node tools/tests/site-integrity.mjs",
     "shopping": "node tools/tests/shopping.mjs",
     "accounts": "node tools/tests/accounts.mjs",
+    "admin": "node tools/tests/admin.mjs",
     "quality": "node tools/quality/check.mjs",
     "lighthouse": "node tools/quality/lighthouse.mjs",
-    "check:all": "npm run build && npm run check:fast && npm run shopping && npm run accounts && npm run quality && npm run lighthouse"
+    "check:all": "npm run build && npm run check:fast && npm run shopping && npm run accounts && npm run admin && npm run quality && npm run lighthouse"
   },
   "devDependencies": {
     "axe-core": "^4.14.0",

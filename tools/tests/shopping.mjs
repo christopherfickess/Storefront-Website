@@ -62,6 +62,7 @@ async function addToBag(id) {
 
 try {
   await startSite({});
+  // The first visit puts the products in the database, so every page after it is drawn from there.
   const [home, missing] = await Promise.all(["/", "/nothing-here/"].map((path) => fetch(BASE + path)));
   assert.match(home.headers.get("content-security-policy"), /script-src 'self';/);
   assert.equal(missing.status, 404);

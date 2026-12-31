@@ -1,15 +1,15 @@
 // Saved products and past orders. They live in the account, so every device that signs in sees the same ones.
-import { findProduct } from "../../public/js/pricing.js";
+import { readPrices } from "../shop.js";
 import { ApiError, json, now } from "./http.js";
 import { findSession, requireSession } from "./sessions.js";
 
 const MAX_ORDERS = 50;
 
 export async function listSaved(env, userId) {
-  const [saved, orders] = await env.DB.batch([
+  const [{ findProduct }, [saved, orders]] = await Promise.all([readPrices(env), env.DB.batch([
     env.DB.prepare("SELECT product, created_at AS createdAt FROM saved_products WHERE user_id = ? ORDER BY created_at DESC, product").bind(userId),
     env.DB.prepare("SELECT id, order_key AS key, status, payment, lines, total, created_at AS createdAt FROM orders WHERE user_id = ? ORDER BY id DESC LIMIT ?").bind(userId, MAX_ORDERS),
-  ]);
+  ])]);
   return {
     // A product can leave the shop after somebody saved it.
     savedProducts: saved.results.filter(({ product }) => findProduct(product)),
@@ -20,7 +20,7 @@ export async function listSaved(env, userId) {
 // Saving a product that is saved already changes nothing.
 export async function saveProduct(request, env, body) {
   const session = await requireSession(request, env);
-  const product = findProduct(body.product);
+  const product = (await readPrices(env)).findProduct(body.product);
   if (!product) throw new ApiError(400, "That product can't be saved.");
   await env.DB.prepare("INSERT INTO saved_products (user_id, product, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").bind(session.user_id, product.id, now()).run();
   return json({ ok: true });

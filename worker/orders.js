@@ -1,8 +1,7 @@
 // Demo orders: placing one, looking one up, and hearing from Stripe that one was paid.
-import { findProduct, priceOfLine, readLine, totals } from "../public/js/pricing.js";
-import { products } from "../public/js/catalog.js";
 import { buyer } from "./account/saved.js";
 import { json, readJson } from "./http.js";
+import { readPrices } from "./shop.js";
 import { isFromStripe, paymentsOn, startPayment } from "./stripe.js";
 
 const DAY = 24 * 60 * 60;
@@ -19,8 +18,8 @@ const FIELDS = {
   zip: /^\d{5}$/,
 };
 
-// Returns the cleaned order, or the first thing that is wrong with it.
-export function readOrder(body) {
+// Returns the cleaned order, or the first thing that is wrong with it. readLine is from public/js/price-rules.js.
+export function readOrder(body, readLine) {
   const details = {};
   for (const [name, pattern] of Object.entries(FIELDS)) {
     const value = typeof body?.[name] === "string" ? body[name].trim().replace(/\s+/g, " ") : "";
@@ -30,19 +29,22 @@ export function readOrder(body) {
   const sent = Array.isArray(body.lines) ? body.lines : [];
   const lines = sent.map(readLine);
   const different = new Set(lines.map((line) => line?.id));
-  if (!lines.length || lines.length > products.length || lines.includes(null) || different.size !== lines.length) return { problem: { error: "check-bag" } };
+  if (!lines.length || lines.includes(null) || different.size !== lines.length) return { problem: { error: "check-bag" } };
   return { details, lines };
 }
 
 export async function placeOrder(request, env) {
   const body = await readJson(request);
   if (body?.website) return json(400, { error: "not-accepted" }); // a field people don't see, so a program filled it in
-  const { details, lines, problem } = readOrder(body);
+  const { findProduct, readLine, priceOfLine, totals } = await readPrices(env);
+  const { details, lines, problem } = readOrder(body, readLine);
   if (problem) return json(400, problem);
 
   const key = [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
   const named = lines.map((line) => ({ ...line, name: findProduct(line.id).name, price: priceOfLine(line) }));
   const { items, delivery, total } = totals(lines);
+  // The owner can change a price while somebody is checking out. They get to see the new one first.
+  if (body.total !== total) return json(409, { error: "price-changed" });
   const withPayment = paymentsOn(env);
   const row = { order_key: key, user_id: await buyer(request, env), payment: withPayment ? "waiting" : "none", ...details, lines: JSON.stringify(named), items, delivery, total, created_at: seconds() };
   const columns = Object.keys(row);

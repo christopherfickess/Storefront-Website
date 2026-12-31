@@ -6,9 +6,9 @@ import { dollars, findProduct, priceOfLine } from "./pricing.js";
 const list = document.querySelector("#lines");
 
 function row(line) {
-  const { id, name } = findProduct(line.id), label = escapeHtml(name);
+  const { id, name, photo } = findProduct(line.id), label = escapeHtml(name);
   return `<li class="line">
-    <div class="tile"><img src="/img/products/${id}-400.webp" alt="" width="400" height="400"></div>
+    <div class="tile"><img src="${escapeHtml(photo)}-400.webp" alt="" width="400" height="400"></div>
     <div>
       <h2><a href="/shop/${id}/">${label}</a></h2>
       <div class="line-controls">

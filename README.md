@@ -3,8 +3,8 @@
 A demo online shop for popular tech. It is a website template, not a real business: nothing is sold, and
 payments only work in Stripe's test mode. The products are real, the prices are samples.
 
-It is plain HTML, CSS and JavaScript, plus a small Cloudflare Worker that saves demo orders and runs the demo
-accounts. Two packages run in the Worker: `@simplewebauthn/server` checks passkeys and `uqr` draws a QR code.
+It is plain HTML, CSS and JavaScript, plus a small Cloudflare Worker that keeps the products and demo orders
+in a database and runs the demo accounts and the admin page. Two packages run in the Worker: `@simplewebauthn/server` checks passkeys and `uqr` draws a QR code.
 `libheif-js` opens HEIC photos in the browser. The others in `package.json` are only for checking and deploying.
 
 ## Run it on your computer
@@ -25,10 +25,13 @@ Chrome you already have.
 
 ## Change the shop
 
-Edit the files in `content/`, run `npm run build`, and commit the result.
+**Products** are changed on the [admin page](#admin-page) once the site is live, and show at once.
+
+For the rest, edit the files in `content/`, run `npm run build`, and commit the result.
 
 - `content/shop.json`: the name, words, delivery price and questions
-- `content/products.json`: the products. Each needs two square photos with a see-through background,
+- `content/products.json`: the products a new database starts with, and what visitors see if the database is
+  down. Changing it later does nothing to products that are in the database already. Each needs two square photos with a see-through background,
   `public/img/products/<id>-400.webp` and `<id>-900.webp`, the photo's author and license, and where its rating
   was reported. The build says what is missing.
 
@@ -78,7 +81,8 @@ A key that takes real money stops the deploy, and the site ignores one too.
 ## How an order works
 
 1. The bag stays in the visitor's browser until they check out.
-2. The Worker works out the price itself from the product list, so a changed page can't change what is charged.
+2. The Worker works out the price itself from the products in the database, so a changed page can't change what is
+   charged. If the owner changed a price in the meantime, the visitor sees the new total before ordering.
 3. The order is saved under a long random key. Its page, `/order/?key=...`, can only be opened with that key,
    and doesn't show the email address or street.
 4. With test payments on, Stripe's signed notice marks the order as paid.
@@ -98,6 +102,25 @@ authenticator app, backup codes, a data download and a delete button.
 
 `npm run accounts` tests all of it in a browser with a pretend fingerprint reader.
 
+## Admin page
+
+`/admin/` is for the people who run the shop.
+
+- **Who sees it.** Only admins. Everyone else gets the normal "page not found", and the account page shows an
+  **Admin page** button to admins only.
+- **Adding or removing an admin.** Create a normal account on the shop first. Then open the
+  [Admins workflow](https://github.com/christopherfickess/Storefront-Website/actions/workflows/admins.yml), choose
+  **Run workflow**, and type the username. Only people who can change this repository can run it, and nothing on
+  the site itself can make an admin. The log is public, so it never shows the username. Admins of the owner's
+  other sites aren't admins here.
+- **Two steps.** An admin with a password also has to turn on the authenticator app. A passkey is enough by itself.
+- **Orders** move from ordered to packed, shipped and delivered. The order's page and the customer's account follow.
+- **Products** can be added with a photo, changed, reordered, marked as sold out, hidden or deleted. The browser
+  shrinks photos before it sends them, and they are kept in the database.
+- **Activity** lists what admins changed, for 12 months.
+
+`npm run admin` tests all of it in a browser.
+
 ## Structure
 
 ```
@@ -106,12 +129,16 @@ public/             the site, published as it is. The build writes the pages, js
                     sitemap.xml and robots.txt
   _headers          security headers, and how long browsers keep photos and fonts
   js/account/       the account pages
-worker/             server code: orders.js, stripe.js, and index.js with every /api/ address
+  js/admin/         the admin page
+worker/             server code: shop.js (products), pages.js (every page as HTML), orders.js, stripe.js, and
+                    index.js with every /api/ address
+  admin/            the admin page's server code, and who may open it
   account/          visitor accounts
 migrations/         the database, one file per change
 tools/              the build, Cloudflare setup, deploy and checks
 wrangler.jsonc      Cloudflare settings: address, database, rate limits
-.github/workflows/  deploy.yml deploys main, quality.yml checks pull requests
+.github/workflows/  deploy.yml deploys main, quality.yml checks pull requests, admins.yml
+                    adds and removes admins
 docs/               the font's license
 ```
 

@@ -1,0 +1,38 @@
+// The admin API, under /api/account/admin. account/index.js runs it, with the
+// same checks on where a request comes from and how many there are.
+import { ApiError, json } from "../account/http.js";
+import { photoPath } from "../catalog.js";
+import { readProducts } from "../shop.js";
+import { adminOnly, findAdmin } from "./access.js";
+import { latestActivity, listActivity } from "./activity.js";
+import { deleteOrder, listOrders, markOrder } from "./orders.js";
+import { addPhoto, deleteProduct, moveProduct, saveProduct, setState } from "./products.js";
+
+// Everything the page starts with. An admin without a second step is told to turn it on.
+async function overview(request, env) {
+  const admin = await findAdmin(request, env);
+  if (!admin) throw new ApiError(404, "Not found.");
+  if (!admin.ready) return json({ state: "needs-two-steps" });
+  const [orders, products, latest] = await Promise.all([listOrders(env), readProducts(env), latestActivity(env, 5)]);
+  return json({ state: "ok", orders, products: products.map((product) => ({ state: "selling", ...product, picture: photoPath(product) })), latest });
+}
+
+// What each one does, and its name in the activity list if it changes something.
+const PROTECTED_ROUTES = {
+  "GET /api/account/admin/activity": [listActivity],
+  "POST /api/account/admin/orders/mark": [markOrder, ({ status }) => `order-${status}`],
+  "POST /api/account/admin/orders/delete": [deleteOrder, "order-deleted"],
+  "POST /api/account/admin/products/save": [saveProduct, ({ id }) => (id ? "product-changed" : "product-added")],
+  "POST /api/account/admin/products/state": [setState, ({ state }) => `product-${state}`],
+  "POST /api/account/admin/products/move": [moveProduct, "product-moved"],
+  "POST /api/account/admin/products/delete": [deleteProduct, "product-deleted"],
+};
+export const PROTECTED_PATHS = Object.keys(PROTECTED_ROUTES);
+
+export const ADMIN_ROUTES = {
+  "GET /api/account/admin": overview,
+  ...Object.fromEntries(Object.entries(PROTECTED_ROUTES).map(([name, [work, action]]) => [name, adminOnly(work, action)])),
+};
+
+// Not JSON, so the request is read there. The photo shows up in the activity list with the product it is for.
+export const ADMIN_UPLOADS = { "POST /api/account/admin/products/photo": adminOnly(addPhoto) };

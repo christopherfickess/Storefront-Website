@@ -1,17 +1,20 @@
-// Every page of the site as HTML. tools/build.mjs writes them to public/.
-import { escapeHtml } from "../../public/js/html.js";
-import { dollars } from "../../public/js/pricing.js";
+// Every page of the site as HTML. tools/build.mjs writes them to public/, and the Worker draws the ones with products
+// again from the database (worker/shop.js).
+import { escapeHtml } from "../public/js/html.js";
+import { dollars } from "../public/js/price-rules.js";
+import { cents, photoPath } from "./catalog.js";
 
 const STAR = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg>';
 const LOGO = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M0 2h22v4H0zM0 9h15v4H0z"/><path fill="#ff5a1f" d="M0 16h8v4H0z"/></svg>';
 // The same outline as public/js/account/person-icon.js.
 const PERSON = '<svg class="person-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.8" r="4.6"/><path d="M3.6 21.4a8.4 8.4 0 0 1 16.8 0"/></svg>';
-const price = (product) => dollars(Math.round(product.price * 100));
+const price = (product) => dollars(cents(product.price));
 
 // Fields: path, title, description, main, scripts, and either listed (in the sitemap) or hidden from search.
 function page(site, origin, { path, title, description, main, scripts = [], listed = false, head = "" }) {
   const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
-  return { path, listed, html: `<!DOCTYPE html>
+  // main is a function, so a page is only drawn when somebody asks for its html.
+  return { path, listed, get html() { return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -42,7 +45,7 @@ function page(site, origin, { path, title, description, main, scripts = [], list
     <nav aria-label="Main"><a href="/shop/">Shop</a><a href="/help/">Help</a><a href="/bag/">Bag <span id="bag-count"></span></a><a href="/account/" id="account-link" aria-label="Your account">${PERSON}</a></nav>
   </header>
   <main id="main">
-${main}
+${main()}
   </main>
   <footer class="band">
     <nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/help/">Delivery and returns</a><a href="/privacy/">Privacy</a><a href="/credits/">Photo credits</a></nav>
@@ -50,31 +53,39 @@ ${main}
   </footer>
 </body>
 </html>
-` };
+`; } };
 }
 
 const rating = ({ stars, count }) => `<span class="rating">${STAR}<span><b>${stars}</b> from ${escapeHtml(count)} on Amazon</span></span>`;
 
 const card = (product) => `<a class="card" href="/shop/${product.id}/" data-in="${escapeHtml(product.category)}" data-price="${product.price}" data-stars="${product.rating.stars}">
-        <span class="tile"><img src="/img/products/${product.id}-400.webp" alt="" width="400" height="400" loading="lazy"></span>
-        <span class="card-top"><b>${escapeHtml(product.name)}</b><span>${price(product)}</span></span>
+        <span class="tile"><img src="${photoPath(product)}-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>${escapeHtml(product.name)}</b><span>${product.state === "sold-out" ? "Sold out" : price(product)}</span></span>
         ${rating(product.rating)}
       </a>`;
 const cards = (products) => products.map(card).join("\n      ");
 
+// The big photo is of one product. When the owner hides it, the first one on the list takes its place.
+function heroFigure(shop, products) {
+  const chosen = products.find(({ id }) => id === shop.hero);
+  const hero = chosen ?? products[0];
+  if (!hero) return "";
+  const photo = chosen ? 'src="/img/hero.webp" srcset="/img/hero-640.webp 640w, /img/hero.webp 1016w" sizes="(max-width: 760px) 90vw, 55vw"' : `src="${photoPath(hero)}-900.webp"`;
+  return `
+      <figure>
+        <img ${photo} alt="${escapeHtml(hero.photo.alt)}" width="${chosen ? 1016 : 900}" height="${chosen ? 820 : 900}" fetchpriority="high">
+        <figcaption><a href="/shop/${hero.id}/">${escapeHtml(hero.name)}</a>, ${price(hero)}</figcaption>
+      </figure>`;
+}
+
 function home({ shop, products }) {
-  const hero = products.find(({ id }) => id === shop.hero);
-  const best = [...products].sort((a, b) => b.rating.stars - a.rating.stars).slice(0, 4);
+  const best = products.filter(({ state }) => state !== "sold-out").sort((a, b) => b.rating.stars - a.rating.stars).slice(0, 4);
   return `    <section class="hero band">
       <div>
         <h1>${escapeHtml(shop.tagline)}</h1>
         <p>Every product is rated 4.5 stars or more by thousands of buyers. No endless scrolling, no mystery brands.</p>
         <a class="button" href="/shop/">See the list</a>
-      </div>
-      <figure>
-        <img src="/img/hero.webp" srcset="/img/hero-640.webp 640w, /img/hero.webp 1016w" sizes="(max-width: 760px) 90vw, 55vw" alt="${escapeHtml(hero.photo.alt)}" width="1016" height="820" fetchpriority="high">
-        <figcaption><a href="/shop/${hero.id}/">${escapeHtml(hero.name)}</a>, ${price(hero)}</figcaption>
-      </figure>
+      </div>${heroFigure(shop, products)}
     </section>
     <section class="band promises" aria-label="What you get">
       <p><b>Free delivery from $${shop.delivery.freeFrom}</b>$${shop.delivery.price} below that, anywhere in the US.</p>
@@ -108,23 +119,25 @@ function list({ products }) {
     </section>`;
 }
 
+const buy = ({ id }) => `<form id="buy" data-product="${id}">
+            <div class="stepper"><button type="button" data-step="-1" aria-label="One fewer">−</button><b id="quantity" aria-live="polite">1</b><button type="button" data-step="1" aria-label="One more">+</button></div>
+            <button class="button">Add to bag</button>
+          </form>`;
+
 function detail(product, products) {
   const sameKind = (other) => Number(other.category === product.category);
   const others = products.filter((other) => other !== product).sort((a, b) => sameKind(b) - sameKind(a)).slice(0, 4);
   return `    <section class="band product-band">
       <a class="text-link" href="/shop/">Back to the list</a>
       <div class="product">
-        <div class="tile"><img src="/img/products/${product.id}-900.webp" srcset="/img/products/${product.id}-400.webp 400w, /img/products/${product.id}-900.webp 900w" sizes="(max-width: 760px) 80vw, 45vw" alt="${escapeHtml(product.photo.alt)}" width="900" height="900" fetchpriority="high"></div>
+        <div class="tile"><img src="${photoPath(product)}-900.webp" srcset="${photoPath(product)}-400.webp 400w, ${photoPath(product)}-900.webp 900w" sizes="(max-width: 760px) 80vw, 45vw" alt="${escapeHtml(product.photo.alt)}" width="900" height="900" fetchpriority="high"></div>
         <div class="product-text">
           <div><p class="small">${escapeHtml(product.maker)}</p><h1>${escapeHtml(product.name)}</h1></div>
           <p class="price">${price(product)}</p>
           <p>${escapeHtml(product.description)}</p>
-          <form id="buy" data-product="${product.id}">
-            <div class="stepper"><button type="button" data-step="-1" aria-label="One fewer">−</button><b id="quantity" aria-live="polite">1</b><button type="button" data-step="1" aria-label="One more">+</button></div>
-            <button class="button">Add to bag</button>
-          </form>
+          ${product.state === "sold-out" ? `<p class="box"><b>Sold out right now.</b> Save it for later, and it will be in your account.</p>` : buy(product)}
           <div id="added" role="status"></div>
-          <p class="save"><button type="button" class="text-button" id="save">Save for later</button><span id="saved" role="status"></span></p>
+          <p class="save"><button type="button" class="text-button" id="save" data-product="${product.id}">Save for later</button><span id="saved" role="status"></span></p>
           <div class="box">${rating(product.rating)}<p class="small">As reported by <a href="${escapeHtml(product.rating.link)}">${escapeHtml(product.rating.source)}</a>, ${escapeHtml(product.rating.date)}.</p></div>
           <dl>${product.details.map(({ name, value }) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
         </div>
@@ -205,7 +218,7 @@ const privacy = `    <article class="band text">
       <h2>Your bag</h2>
       <p>What you put in your bag stays in your browser. We only receive it when you place an order.</p>
       <h2>Demo orders</h2>
-      <p>When you place a demo order we save the email address, name, delivery address and products, so its page can show them. We don't email you, and nobody else gets your details. An order is deleted after 12 months, or after three days if its test payment was never made. The database can be put back to an earlier moment for up to 30 days, so a deleted order can remain there that long.</p>
+      <p>When you place a demo order we save the email address, name, delivery address and products, so its page can show them. We don't email you, and nobody else gets your details. The people who run the shop see it on their own page, to follow the order. An order is deleted after 12 months, or after three days if its test payment was never made. The database can be put back to an earlier moment for up to 30 days, so a deleted order can remain there that long.</p>
       <p>If you are signed in when you order, the order is also in your account, and is deleted with it.</p>
       <h2 id="accounts">Demo accounts</h2>
       <p>An account is optional. It asks for a username and an email address. Your full name, phone number, home city and photo are optional. We only email you to confirm the address, to reset your password, and to warn you about sign-ins and changes. Those emails go through Resend.</p>
@@ -218,36 +231,46 @@ const privacy = `    <article class="band text">
       <p>There is no tracking and no advertising. The site is hosted by Cloudflare, which handles your IP address to deliver pages and stop abuse.</p>
     </article>`;
 
+// The owner's own photos, uploaded on the admin page, may have no author to name.
 const credits = ({ products }) => `    <article class="band text">
       <h1>Photo credits</h1>
-      <p class="lead">These photos come from Wikimedia Commons. We removed the backgrounds and adjusted some colors, and took an engraving off the AirPods case. The edited photos keep the license of the original.</p>
-      <ul>${products.map(({ name, photo }) => `<li>${escapeHtml(name)}: <a href="${escapeHtml(photo.page)}">photo by ${escapeHtml(photo.by)}</a>, ${escapeHtml(photo.license)}</li>`).join("")}</ul>
+      <p class="lead">The first photos in this shop come from Wikimedia Commons. We removed the backgrounds and adjusted some colors, and took an engraving off the AirPods case. The edited photos keep the license of the original.</p>
+      <ul>${products.filter(({ photo }) => photo.by).map(({ name, photo }) => `<li>${escapeHtml(name)}: ${photo.page ? `<a href="${escapeHtml(photo.page)}">photo by ${escapeHtml(photo.by)}</a>` : `photo by ${escapeHtml(photo.by)}`}${photo.license ? `, ${escapeHtml(photo.license)}` : ""}</li>`).join("")}</ul>
     </article>`;
 
-const notFound = ({ products }) => `    <section class="band">
+const notFound = `    <section class="band">
       <h1>This page isn't on the list</h1>
-      <p class="lead">The address may have a typo, or the product came off the list. These are still on it.</p>
-      <div class="grid">
-      ${cards(products.slice(0, 4))}
-      </div>
+      <p class="lead">The address may have a typo, or the product came off the list. The rest of it is still here.</p>
+      <a class="button" href="/shop/">See the list</a>
     </section>`;
 
+const admin = accountPage("Admin", "<shop-admin></shop-admin>");
+
 export function pages(content, origin) {
-  const { shop, products } = content;
+  const { shop } = content;
+  const products = content.products.filter(({ state }) => state !== "hidden");
+  const shown = { shop, products };
   const make = (fields) => page(shop, origin, fields);
-  const productData = (product) => `\n  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: product.name, brand: product.maker.split(",")[0], description: product.description, image: `${origin}/img/products/${product.id}-900.webp` }).replace(/</g, "\\u003c")}</script>`;
+  const productData = (product) => `\n  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: product.name, brand: product.maker.split(",")[0], description: product.description, image: `${origin}${photoPath(product)}-900.webp` }).replace(/</g, "\\u003c")}</script>`;
   return [
-    make({ path: "/", description: shop.description, main: home(content), listed: true }),
-    make({ path: "/shop/", title: "The list", description: `All ${products.length} products, with prices and where each rating comes from.`, main: list(content), scripts: ["shop"], listed: true }),
-    ...products.map((product) => make({ path: `/shop/${product.id}/`, title: product.name, description: product.description, main: detail(product, products), scripts: ["product"], listed: true, head: productData(product) })),
-    make({ path: "/bag/", title: "Your bag", description: "What you picked so far.", main: bag, scripts: ["bag-page"] }),
-    make({ path: "/checkout/", title: "Check out", description: "Place a demo order.", main: checkout, scripts: ["checkout"] }),
-    make({ path: "/order/", title: "Your order", description: "Where your demo order is.", main: order, scripts: ["order"] }),
-    make({ path: "/account/", title: "Your account", description: "Sign in, or create a demo account.", main: account, scripts: ["account"], head: ACCOUNT_CSS }),
-    make({ path: "/account/security/", title: "Security settings", description: "Passkeys, devices, backup codes and your data.", main: security, scripts: ["account"], head: ACCOUNT_CSS }),
-    make({ path: "/help/", title: "Delivery and returns", description: "Delivery times and costs, returns, and where the ratings come from.", main: help(content), listed: true }),
-    make({ path: "/privacy/", title: "Privacy", description: "What this demo shop does with what you type.", main: privacy, listed: true }),
-    make({ path: "/credits/", title: "Photo credits", description: "Who took the photos in this shop, and their licenses.", main: credits(content), listed: true }),
-    make({ path: "/404.html", title: "Page not found", description: "This page does not exist.", main: notFound(content) }),
+    make({ path: "/", description: shop.description, main: () => home(shown), listed: true }),
+    make({ path: "/shop/", title: "The list", description: `All ${products.length} products, with prices and where each rating comes from.`, main: () => list(shown), scripts: ["shop"], listed: true }),
+    ...products.map((product) => make({ path: `/shop/${product.id}/`, title: product.name, description: product.description, main: () => detail(product, products), scripts: ["product"], listed: true, head: productData(product) })),
+    make({ path: "/bag/", title: "Your bag", description: "What you picked so far.", main: () => bag, scripts: ["bag-page"] }),
+    make({ path: "/checkout/", title: "Check out", description: "Place a demo order.", main: () => checkout, scripts: ["checkout"] }),
+    make({ path: "/order/", title: "Your order", description: "Where your demo order is.", main: () => order, scripts: ["order"] }),
+    make({ path: "/account/", title: "Your account", description: "Sign in, or create a demo account.", main: () => account, scripts: ["account"], head: ACCOUNT_CSS }),
+    make({ path: "/account/security/", title: "Security settings", description: "Passkeys, devices, backup codes and your data.", main: () => security, scripts: ["account"], head: ACCOUNT_CSS }),
+    make({ path: "/admin/", title: "Admin", description: "For the people who run the shop.", main: () => admin, scripts: ["admin"], head: `${ACCOUNT_CSS}\n  <link rel="stylesheet" href="/css/admin.css">` }),
+    make({ path: "/help/", title: "Delivery and returns", description: "Delivery times and costs, returns, and where the ratings come from.", main: () => help(shown), listed: true }),
+    make({ path: "/privacy/", title: "Privacy", description: "What this demo shop does with what you type.", main: () => privacy, listed: true }),
+    make({ path: "/credits/", title: "Photo credits", description: "Who took the photos in this shop, and their licenses.", main: () => credits(shown), listed: true }),
+    make({ path: "/404.html", title: "Page not found", description: "This page does not exist.", main: () => notFound }),
   ];
 }
+
+export const sitemap = (pages, origin) => `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.filter(({ listed }) => listed).map(({ path }) => `  <url><loc>${origin}${path}</loc></url>`).join("\n")}
+</urlset>
+`;

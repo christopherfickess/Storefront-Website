@@ -35,6 +35,27 @@ export async function squarePhoto(file) {
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("That photo couldn't be prepared."))), "image/jpeg", 0.85));
 }
 
+// A product's photo: whole, in the middle of a square, with whatever is see-through left that way.
+export async function productPhoto(image, size) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext("2d");
+  const draw = () => {
+    const scale = size / Math.max(image.width, image.height);
+    const [width, height] = [image.width * scale, image.height * scale];
+    context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+  };
+  const write = (type) => new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("That photo couldn't be prepared."))), type, 0.86));
+  draw();
+  const webp = await write("image/webp");
+  if (webp.type === "image/webp") return webp;
+  // Safari can't write WebP. A JPEG isn't see-through, so it gets the gray of the tile it sits on.
+  context.fillStyle = "#f2f2f0";
+  context.fillRect(0, 0, size, size);
+  draw();
+  return write("image/jpeg");
+}
+
 async function loadImage(photo) {
   const image = new Image();
   image.src = URL.createObjectURL(photo);

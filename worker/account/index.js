@@ -1,4 +1,6 @@
 // /api/account: the demo accounts. Reading is GET, everything else is POST.
+import { isAdmin } from "../admin/access.js";
+import { ADMIN_ROUTES, ADMIN_UPLOADS } from "../admin/index.js";
 import { authenticatorIsOn, checkAuthenticator } from "./authenticator.js";
 import { botCheckKey, requirePerson } from "./bot-check.js";
 import { emailIsOn, findResetLink, later, sendAlert, sendPin, sendReset } from "./emails.js";
@@ -18,7 +20,7 @@ async function overview(request, env) {
   const counts = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM passkeys WHERE user_id = ?1) AS passkeys, (SELECT COUNT(*) FROM recovery_codes WHERE user_id = ?1 AND used_at IS NULL) AS codes, (SELECT version FROM photos WHERE user_id = ?1) AS photo, EXISTS (SELECT 1 FROM passwords WHERE user_id = ?1) AS password")
     .bind(session.user_id)
     .first();
-  return json({ signedIn: true, emailOn: emailIsOn(env), name: session.user_name, createdAt: session.user_created_at, photo: counts.photo, hasPassword: Boolean(counts.password), passkeys: counts.passkeys, recoveryCodesLeft: counts.codes, profile: await readProfile(env, session.user_id), ...(await listSaved(env, session.user_id)) });
+  return json({ signedIn: true, emailOn: emailIsOn(env), name: session.user_name, createdAt: session.user_created_at, photo: counts.photo, hasPassword: Boolean(counts.password), passkeys: counts.passkeys, recoveryCodesLeft: counts.codes, admin: await isAdmin(env, session.user_id), profile: await readProfile(env, session.user_id), ...(await listSaved(env, session.user_id)) });
 }
 
 async function signUpOptions(request, env, body) {
@@ -174,10 +176,11 @@ const ROUTES = {
   "POST /api/account/saved": saveProduct,
   "POST /api/account/saved/remove": removeProduct,
   "POST /api/account/delete": settings.deleteAccount,
+  ...ADMIN_ROUTES,
 };
 
 // These read the request themselves, because it isn't JSON.
-const UPLOADS = { "POST /api/account/photo": savePhoto };
+const UPLOADS = { "POST /api/account/photo": savePhoto, ...ADMIN_UPLOADS };
 
 export async function handleAccount(request, env, ctx) {
   const { origin, pathname } = new URL(request.url);

@@ -24,12 +24,12 @@ test("bag: only real products in whole, sensible numbers", () => {
 });
 
 test("order: details are tidied, and the first wrong one is named", () => {
-  assert.deepEqual(readOrder({ ...details, lines: [airtag] }).details, { ...details, name: "Sam Sample", state: "OK" });
+  assert.deepEqual(readOrder({ ...details, lines: [airtag] }, readLine).details, { ...details, name: "Sam Sample", state: "OK" });
   for (const [field, value] of [["email", "sam"], ["name", " "], ["street", "x".repeat(201)], ["city", 5], ["state", "Oklahoma"], ["zip", "7410"]]) {
-    assert.deepEqual(readOrder({ ...details, lines: [airtag], [field]: value }).problem, { error: "check-field", field });
+    assert.deepEqual(readOrder({ ...details, lines: [airtag], [field]: value }, readLine).problem, { error: "check-field", field });
   }
-  for (const lines of [undefined, [], [airtag, airtag], [{ id: "gold", quantity: 1 }]]) assert.deepEqual(readOrder({ ...details, lines }).problem, { error: "check-bag" });
-  assert.ok(readOrder(null).problem);
+  for (const lines of [undefined, [], [airtag, airtag], [{ id: "gold", quantity: 1 }]]) assert.deepEqual(readOrder({ ...details, lines }, readLine).problem, { error: "check-bag" });
+  assert.ok(readOrder(null, readLine).problem);
 });
 
 test("Stripe: only test keys switch payments on", () => {
@@ -48,7 +48,8 @@ test("Stripe: a notice counts only with a fresh signature made with the secret",
 });
 
 test("orders: other sites, other addresses and too many tries are refused", async () => {
-  const env = (success) => ({ ORDER_RATE_LIMIT: { limit: async () => ({ success }) } });
+  const DB = { prepare: () => ({ all: async () => ({ results: [] }), bind() {} }), batch: async () => {} };
+  const env = (success) => ({ DB, ORDER_RATE_LIMIT: { limit: async () => ({ success }) } });
   const send = (path, headers, success = true) => worker.fetch(new Request(`https://shop.example${path}`, { method: "POST", headers, body: "{}" }), env(success));
   const own = { origin: "https://shop.example" };
   assert.equal((await send("/api/orders", { origin: "https://elsewhere.example" })).status, 403);

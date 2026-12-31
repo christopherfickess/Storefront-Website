@@ -1,0 +1,51 @@
+// Small pieces the admin page's views share.
+import { html } from "../account/core.js";
+
+// Drawn as lines in a 24 by 24 box.
+const ICONS = {
+  overview: "M4 11.5 12 5l8 6.5M6.5 10v9h11v-9",
+  orders: "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8",
+  products: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  activity: "M12 20a8 8 0 1 0-8-8M4 7v5h5M12 8v4.5l3 2",
+};
+export const icon = (name) => html`<svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}" /></svg>`;
+
+export const mark = (text, waiting) => html`<span class="admin-mark${waiting ? " is-waiting" : ""}">${text}</span>`;
+
+export const day = (seconds) => new Date(seconds * 1000).toLocaleDateString("en-US", { dateStyle: "medium" });
+export const moment = (seconds) => new Date(seconds * 1000).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+
+// Buttons that narrow down a list. kinds is [name, label] pairs, and every item says what it is with data-kind.
+// A kind nobody has is left out, and so is the whole row when there is nothing to choose between.
+export function filterBar(kinds, itemKinds) {
+  const present = kinds.map(([name, label]) => [name, label, itemKinds.filter((kind) => kind === name).length]).filter(([, , count]) => count);
+  if (present.length < 2) return "";
+  const button = (name, label, count) => html`<button type="button" data-filter="${name}" aria-pressed="${name === "" ? "true" : "false"}">${label} (${count})</button>`;
+  return html`<div class="chips" role="group" aria-label="Show">${button("", "All", itemKinds.length)}${present.map((kind) => button(...kind))}</div>`;
+}
+
+export function watchFilters(root) {
+  const buttons = root.querySelectorAll("[data-filter]");
+  for (const chosen of buttons) {
+    chosen.addEventListener("click", () => {
+      for (const button of buttons) button.setAttribute("aria-pressed", String(button === chosen));
+      for (const item of root.querySelectorAll("[data-kind]")) item.hidden = Boolean(chosen.dataset.filter) && item.dataset.kind !== chosen.dataset.filter;
+    });
+  }
+}
+
+// The latest changes, on the overview and on the activity page. A product that is still there gets a link.
+const DONE = {
+  "order-ordered": "Moved back to ordered:", "order-packed": "Packed", "order-shipped": "Shipped", "order-delivered": "Delivered", "order-deleted": "Deleted an order",
+  "product-added": "Added", "product-changed": "Changed", "product-selling": "Put on sale:", "product-sold-out": "Marked as sold out:", "product-hidden": "Hid", "product-moved": "Moved on the list:", "product-deleted": "Deleted a product",
+  "admin-added": "An admin was added on GitHub", "admin-removed": "An admin was removed on GitHub",
+};
+
+export function whatWasDone({ action, subject, title }) {
+  const words = DONE[action] ?? action;
+  if (action.startsWith("admin-") || action.endsWith("-deleted")) return words;
+  if (!title) return `${words} ${action.startsWith("order-") ? "an order" : "a product"} (deleted since)`;
+  return action.startsWith("product-") ? html`${words} <a href="#product=${subject}">${title}</a>` : `${words} ${title}`;
+}
+export const whoDid = ({ who, action }) => who ?? (action.startsWith("admin-") ? "GitHub" : "A deleted account");
+export const activityList = (entries) => html`<ul class="security-list">${entries.map((entry) => html`<li><p>${whatWasDone(entry)}</p><p class="security-when">${whoDid(entry)}, ${moment(entry.createdAt)}</p></li>`)}</ul>`;
