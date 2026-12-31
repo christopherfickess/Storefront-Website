@@ -4,6 +4,9 @@ node_modules/
 .DS_Store
 .vscode/
 
+# written by tools/copy-vendor.mjs
+public/js/vendor/
+
 # reports written by the checks
 quality-report.md
 lighthouse.json

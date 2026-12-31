@@ -1,8 +1,7 @@
 // Shows one order. Its secret key is in the address, so only people with the link can see it.
 import { saveBag } from "./bag.js";
-import { escapeHtml, lineList, sums } from "./html.js";
+import { escapeHtml, lineList, STEPS, sums } from "./html.js";
 
-const STEPS = { ordered: "Ordered", packed: "Packed", shipped: "Shipped", delivered: "Delivered" };
 const key = new URLSearchParams(location.search).get("key") || "";
 const title = document.querySelector("h1");
 const intro = document.querySelector("#intro");

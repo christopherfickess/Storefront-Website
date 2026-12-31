@@ -4,6 +4,8 @@ import { dollars } from "../../public/js/pricing.js";
 
 const STAR = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg>';
 const LOGO = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M0 2h22v4H0zM0 9h15v4H0z"/><path fill="#ff5a1f" d="M0 16h8v4H0z"/></svg>';
+// The same outline as public/js/account/person-icon.js.
+const PERSON = '<svg class="person-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.8" r="4.6"/><path d="M3.6 21.4a8.4 8.4 0 0 1 16.8 0"/></svg>';
 const price = (product) => dollars(Math.round(product.price * 100));
 
 // Fields: path, title, description, main, scripts, and either listed (in the sitemap) or hidden from search.
@@ -37,7 +39,7 @@ function page(site, origin, { path, title, description, main, scripts = [], list
   <aside class="demo" aria-label="About this website"><strong>Demo website template.</strong> Not a real business.</aside>
   <header>
     <a class="logo" href="/">${LOGO}${escapeHtml(site.name)}</a>
-    <nav aria-label="Main"><a href="/shop/">Shop</a><a href="/help/">Help</a><a href="/bag/">Bag <span id="bag-count"></span></a></nav>
+    <nav aria-label="Main"><a href="/shop/">Shop</a><a href="/help/">Help</a><a href="/bag/">Bag <span id="bag-count"></span></a><a href="/account/" id="account-link" aria-label="Your account">${PERSON}</a></nav>
   </header>
   <main id="main">
 ${main}
@@ -122,6 +124,7 @@ function detail(product, products) {
             <button class="button">Add to bag</button>
           </form>
           <div id="added" role="status"></div>
+          <p class="save"><button type="button" class="text-button" id="save">Save for later</button><span id="saved" role="status"></span></p>
           <div class="box">${rating(product.rating)}<p class="small">As reported by <a href="${escapeHtml(product.rating.link)}">${escapeHtml(product.rating.source)}</a>, ${escapeHtml(product.rating.date)}.</p></div>
           <dl>${product.details.map(({ name, value }) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
         </div>
@@ -180,6 +183,17 @@ const order = `    <section class="band">
       <a class="button" href="/shop/">Back to the list</a>
     </section>`;
 
+const ACCOUNT_CSS = '\n  <link rel="stylesheet" href="/css/account.css">';
+const accountPage = (title, content, before = "") => `    <section class="band account">
+      ${before}<h1>${title}</h1>
+      <noscript><p>Accounts need JavaScript.</p></noscript>
+      ${content}
+    </section>`;
+const account = accountPage("Your account", "<shop-account></shop-account>", `<p class="box demo-note"><span><b>Demo accounts only.</b> Use a password you use nowhere else, and never enter card numbers. <a href="/privacy/#accounts">What we keep</a></span></p>
+      `);
+const security = accountPage("Security settings", "<shop-security></shop-security>", `<p><a class="text-link account-back" href="/account/">Your account</a></p>
+      `);
+
 const help = ({ shop }) => `    <section class="band">
       <h1>Delivery and returns</h1>
       <div class="questions">${shop.questions.map(({ question, answer }) => `<div><h2>${escapeHtml(question)}</h2><p>${escapeHtml(answer)}</p></div>`).join("")}</div>
@@ -192,10 +206,16 @@ const privacy = `    <article class="band text">
       <p>What you put in your bag stays in your browser. We only receive it when you place an order.</p>
       <h2>Demo orders</h2>
       <p>When you place a demo order we save the email address, name, delivery address and products, so its page can show them. We don't email you, and nobody else gets your details. An order is deleted after 12 months, or after three days if its test payment was never made. The database can be put back to an earlier moment for up to 30 days, so a deleted order can remain there that long.</p>
+      <p>If you are signed in when you order, the order is also in your account, and is deleted with it.</p>
+      <h2 id="accounts">Demo accounts</h2>
+      <p>An account is optional. It asks for a username and an email address. Your full name, phone number, home city and photo are optional. We only email you to confirm the address, to reset your password, and to warn you about sign-ins and changes. Those emails go through Resend.</p>
+      <p>The account also holds a scrambled copy of your password that can't be turned back, the public half of each passkey, scrambled copies of your backup codes, the secret for your authenticator app if you turn one on, the browser and time of each sign-in, the products you save, and your orders. Your fingerprint or face stays on your device and is never sent to us.</p>
+      <p>Creating an account runs Cloudflare's Turnstile, which looks at your browser to tell people from bots. To stop abuse we also keep a scrambled copy of your network address for about a day. The security settings have a button to download your data and one to delete the account at once.</p>
       <h2>Payments</h2>
       <p>If the test payment page is switched on, it is run by Stripe in its test mode. It takes pretend cards only, and we never see a card number. Stripe receives your email address and the products.</p>
       <h2>Cookies and tracking</h2>
-      <p>There are none. The site is hosted by Cloudflare, which handles your IP address to deliver pages and stop abuse.</p>
+      <p>Without an account there are no cookies. Signing in sets one that keeps you signed in for up to 30 days, one that recognizes this browser for up to a year, so we can warn you about a new one, and one that lasts a few minutes while your sign-in is checked. Your browser also keeps a note that you are signed in, which shows your photo at the top of the page.</p>
+      <p>There is no tracking and no advertising. The site is hosted by Cloudflare, which handles your IP address to deliver pages and stop abuse.</p>
     </article>`;
 
 const credits = ({ products }) => `    <article class="band text">
@@ -223,6 +243,8 @@ export function pages(content, origin) {
     make({ path: "/bag/", title: "Your bag", description: "What you picked so far.", main: bag, scripts: ["bag-page"] }),
     make({ path: "/checkout/", title: "Check out", description: "Place a demo order.", main: checkout, scripts: ["checkout"] }),
     make({ path: "/order/", title: "Your order", description: "Where your demo order is.", main: order, scripts: ["order"] }),
+    make({ path: "/account/", title: "Your account", description: "Sign in, or create a demo account.", main: account, scripts: ["account"], head: ACCOUNT_CSS }),
+    make({ path: "/account/security/", title: "Security settings", description: "Passkeys, devices, backup codes and your data.", main: security, scripts: ["account"], head: ACCOUNT_CSS }),
     make({ path: "/help/", title: "Delivery and returns", description: "Delivery times and costs, returns, and where the ratings come from.", main: help(content), listed: true }),
     make({ path: "/privacy/", title: "Privacy", description: "What this demo shop does with what you type.", main: privacy, listed: true }),
     make({ path: "/credits/", title: "Photo credits", description: "Who took the photos in this shop, and their licenses.", main: credits(content), listed: true }),

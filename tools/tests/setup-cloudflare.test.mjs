@@ -3,28 +3,42 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkStripeKey, setUpCloudflare, setUpStripe } from "../setup-cloudflare.mjs";
 
-function fakeCloudflare({ zones = [{ id: "zone1", account: { id: "account1" } }], secrets } = {}) {
-  const databases = [];
+const BOT_CHECK = { sitekey: "site-key", secret: "bot-secret" };
+
+function fakeCloudflare({ widgetsWork = true, zones = [{ id: "zone1", account: { id: "account1" } }], secrets } = {}) {
+  const databases = [], widgets = [], warnings = [];
   const call = async (path, body) => {
     const { pathname } = new URL(path, "https://fake");
     if (pathname === "/zones") return zones;
     if (pathname.endsWith("/d1/database")) return body ? databases.push(body) : databases;
+    if (pathname.includes("/challenges/widgets")) {
+      if (!widgetsWork) throw new Error("no permission");
+      if (body) widgets.push({ ...body, sitekey: "site-key" });
+      return body || pathname.endsWith("/site-key") ? BOT_CHECK : widgets;
+    }
     if (secrets) return secrets;
     throw Object.assign(new Error("not found"), { status: 404 }); // the site was never deployed
   };
-  return { databases, run: () => setUpCloudflare({ call, domain: "site.example", worker: "site", database: "site-db", log: () => {} }) };
+  return { databases, widgets, warnings, run: () => setUpCloudflare({ call, domain: "site.example", host: "shop.site.example", worker: "site", database: "site-db", log: () => {}, warn: (text) => warnings.push(text) }) };
 }
 
-test("setup: the database is created once", async () => {
-  const { databases, run } = fakeCloudflare();
-  assert.deepEqual(await run(), { accountId: "account1", siteSecrets: [] });
-  await run();
+test("setup: the database and the bot check are created once", async () => {
+  const { databases, widgets, run } = fakeCloudflare();
+  assert.deepEqual(await run(), { accountId: "account1", siteSecrets: [], botCheck: BOT_CHECK });
+  assert.deepEqual((await run()).botCheck, BOT_CHECK);
+  assert.deepEqual(widgets.map(({ domains }) => domains), [["shop.site.example"]]);
   assert.deepEqual(databases, [{ name: "site-db" }]);
 });
 
 test("setup: it finds the secrets a deployed site has, and stops without the domain", async () => {
   assert.deepEqual((await fakeCloudflare({ secrets: [{ name: "A" }] }).run()).siteSecrets, ["A"]);
   await assert.rejects(fakeCloudflare({ zones: [] }).run(), /can't see site\.example/);
+});
+
+test("setup: without the permission for the bot check the deploy goes on with a warning", async () => {
+  const { warnings, run } = fakeCloudflare({ widgetsWork: false });
+  assert.equal((await run()).botCheck, undefined);
+  assert.match(warnings.join(), /Turnstile/);
 });
 
 test("setup: only Stripe's test keys are accepted", () => {

@@ -23,20 +23,33 @@
   // Deletes old orders, once a day at 09:00 UTC.
   "triggers": { "crons": ["0 9 * * *"] },
 
-  "vars": { "STRIPE_URL": "https://api.stripe.com/v1" },
+  "vars": {
+    "STRIPE_URL": "https://api.stripe.com/v1",
+    // Emails about accounts go through Resend, because Cloudflare's free plan can't email visitors. The owner's
+    // other sites use the same domain there.
+    "RESEND_URL": "https://api.resend.com/emails",
+    "ACCOUNT_FROM": "shop@mail.starlight-dogfood.me",
+    "TURNSTILE_URL": "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+  },
 
-  // Per visitor and minute: 5 orders, 30 lookups. The ids are unique in the Cloudflare account.
+  // Per visitor and minute: 5 orders, 30 lookups, 30 account requests. The ids are unique in the Cloudflare account.
   "ratelimits": [
     { "name": "ORDER_RATE_LIMIT", "namespace_id": "1008", "simple": { "limit": 5, "period": 60 } },
-    { "name": "LOOKUP_RATE_LIMIT", "namespace_id": "1009", "simple": { "limit": 30, "period": 60 } }
+    { "name": "LOOKUP_RATE_LIMIT", "namespace_id": "1009", "simple": { "limit": 30, "period": 60 } },
+    { "name": "ACCOUNT_RATE_LIMIT", "namespace_id": "1010", "simple": { "limit": 30, "period": 60 } }
   ],
 
-  // Orders (worker/orders.js), in Cloudflare's free database. It is found by its name.
+  // Orders (worker/orders.js) and accounts (worker/account/), in Cloudflare's free database. It is found by its name.
   // tools/setup-cloudflare.mjs creates it, and tools/deploy.mjs applies the files in migrations/.
   "d1_databases": [{ "binding": "DB", "database_name": "storefront", "migrations_dir": "migrations" }],
 
+  // Hashes passwords (worker/account/hasher.js). It stores nothing, and the free plan includes it.
+  "durable_objects": { "bindings": [{ "name": "PASSWORD_HASHER", "class_name": "PasswordHasher" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PasswordHasher"] }],
+
   "observability": { "enabled": true }
 
-  // Secrets never go in this file. STRIPE_SECRET_KEY comes from GitHub (see .github/workflows/deploy.yml),
-  // and tools/setup-cloudflare.mjs gets STRIPE_WEBHOOK_SECRET from Stripe.
+  // Secrets never go in this file. STRIPE_SECRET_KEY and RESEND_API_KEY come from GitHub (see
+  // .github/workflows/deploy.yml). tools/setup-cloudflare.mjs gets STRIPE_WEBHOOK_SECRET from Stripe, and the bot
+  // check's TURNSTILE_SITE_KEY and TURNSTILE_SECRET from Cloudflare.
 }

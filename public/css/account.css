@@ -1,0 +1,115 @@
+/* The account pages. */
+.account { --alert: #b3261e; }
+.account h1 { margin-bottom: 28px; }
+.account h2 { font-size: 23px; }
+.account h2:focus { outline: none; }
+.account p + form, .account p + details { margin-top: 20px; }
+shop-account, shop-security { display: block; min-height: 340px; }
+.demo-note { display: block; max-width: 700px; margin-bottom: 32px; }
+
+/* Panels */
+.panel { max-width: 700px; padding: clamp(20px, 4vw, 30px); border: 1px solid var(--line); border-radius: 14px; }
+.panel + .panel { margin-top: 20px; }
+.panel h2 + p { margin: 8px 0 20px; color: var(--soft); overflow-wrap: anywhere; }
+.account-view > .account-start, .account-view > .account-form { max-width: 460px; }
+.account-start { display: grid; gap: 12px; text-align: center; }
+.account-start .account-picture { justify-self: center; }
+.account-next { margin-top: 20px; color: var(--soft); }
+.account-hint { color: var(--soft); font-size: 14px; }
+
+/* Buttons */
+.compact { min-height: 44px; padding: 0 16px; font-size: 15px; }
+.ghost { border: 1px solid var(--edge); background: #fff; color: var(--ink); }
+.ghost:hover { background: var(--tile); }
+.ghost:disabled { background: #fff; color: #6b6b6b; }
+.danger { background: var(--alert); }
+.danger:hover { background: #8f1d17; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.account-actions + .account-hint { margin-top: 10px; }
+.account-main-actions { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+.account-form > .button, .account-form > form > .button { width: 100%; }
+.account-form h2 { margin-bottom: 20px; }
+.account-form > .account-hint { margin-top: 12px; }
+.photo-button { margin: 0; cursor: pointer; }
+.photo-button:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Forms */
+.account form, .confirm-dialog form { display: grid; justify-items: start; gap: 16px; }
+.field { display: grid; gap: 5px; width: 100%; margin: 0; }
+.field-error, .form-error { color: var(--alert); font-size: 14px; font-weight: 500; }
+.account form > .field-error, .account-optional > .field-error { margin-top: -10px; } /* closer to its own field than to the next one */
+.field-error + [data-password-match], [data-password-match]:empty { display: none; } /* the error already says it */
+.account-optional { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 16px; width: 100%; margin: 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--line); }
+.account-optional legend { float: left; grid-column: 1 / -1; padding: 0; font-weight: 600; }
+.account-optional legend span { color: var(--soft); font-weight: 400; }
+.account-optional .field-error { grid-column: 1 / -1; }
+.account-check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; cursor: pointer; }
+.account-check input { flex: none; width: 20px; height: 20px; min-height: 0; accent-color: var(--ink); }
+.account-or { display: flex; align-items: center; gap: 16px; margin: 18px 0; color: var(--soft); }
+.account-or::before, .account-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.bot-check { width: 100%; }
+.pin-input { max-width: 180px; letter-spacing: 0.25em; }
+.password-field { display: grid; gap: 10px; width: 100%; }
+.password-box { position: relative; width: 100%; }
+.password-box input { padding-right: 52px; }
+.password-box input::-ms-reveal { display: none; } /* the page has its own button for this */
+.show-password { position: absolute; right: 2px; bottom: 2px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--soft); }
+.show-password:hover, .show-password[aria-pressed="true"] { color: var(--ink); }
+.show-password svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.show-password[aria-pressed="false"] .eye-slash { display: none; }
+
+/* Parts that open */
+.account details { margin-top: 20px; padding-top: 8px; border-top: 1px solid var(--line); }
+.account summary { padding: 10px 0; font-size: 15px; font-weight: 500; cursor: pointer; }
+.account summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.account details form { margin-top: 10px; }
+
+/* The answer to what was pressed. It stays in view, because the button can be far up the page. */
+.account-status { position: sticky; bottom: 20px; z-index: 4; width: fit-content; max-width: 700px; margin-top: 20px; padding: 12px 18px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 500; }
+.account-status:empty { display: none; }
+
+/* The account */
+.account-who { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+.account-who h2 { overflow-wrap: anywhere; }
+.account .account-who h2 + p { margin: 4px 0 0; }
+.account-picture { display: flex; flex: none; align-items: center; justify-content: center; width: 76px; height: 76px; overflow: hidden; border-radius: 50%; background: var(--tile); color: var(--soft); }
+.account-picture .person-icon { width: 40px; height: 40px; stroke-width: 1.5; }
+.account-picture .person-photo { width: 100%; height: 100%; }
+.account-details { display: grid; gap: 10px; margin-top: 16px; }
+.account-details:empty { display: none; }
+.account-details div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; }
+.account-details dt { color: var(--soft); }
+.account-details dd { overflow-wrap: anywhere; }
+.security-list { margin-bottom: 20px; }
+.security-list:empty { display: none; }
+.security-list:last-child { margin-bottom: 0; }
+.account h2 + .security-list { margin-top: 16px; }
+.security-list > li { padding: 14px 0; border-top: 1px solid var(--line); }
+.security-list details { margin-top: 4px; padding-top: 0; border-top: 0; }
+.security-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.security-row > .button { flex: none; }
+.security-what { font-weight: 600; overflow-wrap: anywhere; }
+.security-when { display: block; color: var(--soft); font-size: 14px; overflow-wrap: anywhere; }
+.saved-product { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.saved-product:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.saved-product .tile { flex: none; width: 68px; border-radius: 10px; }
+
+/* Backup codes and the authenticator app */
+.code-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px 24px; margin-bottom: 20px; padding: 16px; border-radius: 10px; background: var(--tile); }
+.code-list code, .setup-key { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; font-size: 15px; }
+.account-codes form { margin-top: 22px; }
+.setup-steps { display: grid; gap: 22px; margin-top: 16px; padding-left: 22px; list-style: decimal; }
+.setup-qr { display: block; width: 200px; margin: 16px 0; background: #fff; shape-rendering: crispEdges; }
+
+/* Security settings */
+.security-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.security-grid .panel { margin-top: 0; max-width: none; }
+.security-data { grid-column: 1 / -1; }
+
+.confirm-dialog { width: min(420px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 14px; color: var(--ink); }
+.confirm-dialog h2 { font-size: 23px; }
+.confirm-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+.confirm-dialog .account-status { position: static; margin: 0; padding: 0; background: none; color: #b3261e; }
+
+@media (max-width: 860px) { .security-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .account-details div { grid-template-columns: minmax(0, 1fr); gap: 0; } }

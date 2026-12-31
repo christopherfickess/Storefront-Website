@@ -1,6 +1,7 @@
 // Demo orders: placing one, looking one up, and hearing from Stripe that one was paid.
 import { findProduct, priceOfLine, readLine, totals } from "../public/js/pricing.js";
 import { products } from "../public/js/catalog.js";
+import { buyer } from "./account/saved.js";
 import { json, readJson } from "./http.js";
 import { isFromStripe, paymentsOn, startPayment } from "./stripe.js";
 
@@ -43,7 +44,7 @@ export async function placeOrder(request, env) {
   const named = lines.map((line) => ({ ...line, name: findProduct(line.id).name, price: priceOfLine(line) }));
   const { items, delivery, total } = totals(lines);
   const withPayment = paymentsOn(env);
-  const row = { order_key: key, payment: withPayment ? "waiting" : "none", ...details, lines: JSON.stringify(named), items, delivery, total, created_at: seconds() };
+  const row = { order_key: key, user_id: await buyer(request, env), payment: withPayment ? "waiting" : "none", ...details, lines: JSON.stringify(named), items, delivery, total, created_at: seconds() };
   const columns = Object.keys(row);
   await env.DB.prepare(`INSERT INTO orders (${columns.join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`).bind(...Object.values(row)).run();
   if (!withPayment) return json(200, { url: `/order/?key=${key}` });

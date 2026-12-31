@@ -7,7 +7,7 @@ export const SITE = {
   lighthouse: ["/", "/shop/", "/shop/switch-pro-controller/", "/help/"],
   minimum: {},
   // Links whose # part is read by a script, so no element has that id.
-  scriptAnchors: [],
+  scriptAnchors: ["/account/#sign-in"],
   // The most a page may download at 1440 px, with every image loaded.
   budgetKB: 500,
   budgetOverrides: {},
@@ -15,6 +15,7 @@ export const SITE = {
 
 // The check servers only serve files, so they answer /api/ themselves, the way the real site does once it takes test payments.
 const API_ANSWERS = {
+  "/api/account": { signedIn: false }, // a signed-out visitor
   "/api/shop": { payments: true },
   "/api/orders": { number: 1001, status: "packed", payment: "paid", firstName: "Sam", city: "Tulsa", state: "OK", lines: [{ id: "airtag", name: "AirTag", quantity: 1, price: 2900 }], items: 2900, delivery: 599, total: 3499 },
 };

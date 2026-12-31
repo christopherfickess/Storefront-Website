@@ -18,3 +18,8 @@
 /order/
   ! Referrer-Policy
   Referrer-Policy: no-referrer
+
+# Create account shows Cloudflare's bot check. The rest is the same as for every page.
+/account/
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

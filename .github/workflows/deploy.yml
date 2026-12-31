@@ -6,6 +6,7 @@ name: Deploy
 #
 # Repository secrets (README.md explains how to get each one):
 #   CLOUDFLARE_API_TOKEN  lets this pipeline work in your Cloudflare account
+#   RESEND_API_KEY        sends visitors their PINs, password resets and alerts (optional)
 #   STRIPE_SECRET_KEY     opens Stripe's test payment page (optional, test keys only)
 on:
   push:
@@ -34,7 +35,7 @@ jobs:
       - run: npm run build
       - run: npm run check:fast
 
-      # Also passes CLOUDFLARE_ACCOUNT_ID, and the secret Stripe signs its notices with, to the deploy step.
+      # Also passes CLOUDFLARE_ACCOUNT_ID, and secrets it makes, to the deploy step.
       - name: Set up Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -46,6 +47,7 @@ jobs:
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
         run: npm run deploy
 

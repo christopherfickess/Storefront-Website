@@ -1,8 +1,11 @@
 // The site's server code. Cloudflare sends /api/* here (see run_worker_first in wrangler.jsonc),
 // serves every other path from public/, and runs scheduled() once a day.
+import { handleAccount } from "./account/index.js";
 import { json, sameOrigin, tooMany } from "./http.js";
 import { deleteOldOrders, paymentNotice, placeOrder, showOrder } from "./orders.js";
 import { paymentsOn } from "./stripe.js";
+
+export { PasswordHasher } from "./account/hasher.js";
 
 // limit: the rate limit a visitor counts toward. ownPages: only this site's own pages may call it.
 const ROUTES = {
@@ -13,8 +16,9 @@ const ROUTES = {
 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
+    if (pathname === "/api/account" || pathname.startsWith("/api/account/")) return handleAccount(request, env, ctx);
     const name = `${request.method} ${pathname}`;
     const route = Object.hasOwn(ROUTES, name) ? ROUTES[name] : null;
     if (!route) return json(404, { error: "not-found" });

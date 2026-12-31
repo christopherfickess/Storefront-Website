@@ -4,6 +4,9 @@ import { dollars, totals } from "./pricing.js";
 
 export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
+// Where an order can be, in order.
+export const STEPS = { ordered: "Ordered", packed: "Packed", shipped: "Shipped", delivered: "Delivered" };
+
 export const lineList = (lines) => `<ul class="short-lines">${lines.map(({ name, quantity, price }) => `<li><span>${quantity} × ${escapeHtml(name)}</span><span>${dollars(price)}</span></li>`).join("")}</ul>`;
 
 export const sums = ({ items, delivery, total }) => `<dl class="sums">
