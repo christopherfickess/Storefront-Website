@@ -38,9 +38,25 @@ Photos must be free to use. Amazon's own photos, descriptions and reviews are no
 `.github/workflows/deploy.yml` runs on every merge to `main`. It builds and checks the site, creates the
 database, and deploys to the address in `wrangler.jsonc`. It only adds what is missing, so it is safe to run again.
 
-1. **Get a Cloudflare API token.** The one from the portfolio, the travel site or Fox & Fern works here too. To make a new one,
-   open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=Storefront%20deploy),
-   which fills in the permissions, and choose only `starlight-dogfood.me` under Zone Resources.
+1. **Get a Cloudflare API token.** The one from the portfolio, the travel site or Fox & Fern works here too, if you
+   saved it. To make a new one, open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=Storefront%20deploy).
+   It fills in the first six permissions. Add the last four yourself, and choose only `starlight-dogfood.me` under
+   Zone Resources. The shop needs the last four once it has accounts and messages, so adding them now saves
+   changing the token later.
+
+   | Scope | Permission | Access | Why |
+   | --- | --- | --- | --- |
+   | Account | Workers Scripts | Edit | Deploy the site |
+   | Account | Account Settings | Read | Deploy the site |
+   | Zone | Workers Routes | Edit | Connect the address |
+   | Zone | DNS | Edit | Add DNS records |
+   | Zone | Zone | Read | Find the domain |
+   | Account | D1 | Edit | Create and update the database |
+   | Account | **Turnstile** | Edit | Create the bot check for sign-up |
+   | Account | **Email Sending** | Edit | Send messages to your inbox |
+   | Account | **Email Routing Addresses** | Edit | Register your inbox |
+   | Zone | **Email Routing Rules** | Edit | Bring answers to your replies back to the shop |
+
 2. **Add it as a secret** named `CLOUDFLARE_API_TOKEN` in [this repository's Actions secrets](https://github.com/christopherfickess/Storefront-Website/settings/secrets/actions).
 3. **Run it.** Merging to `main` starts it, or use **Run workflow** on the
    [Deploy page](https://github.com/christopherfickess/Storefront-Website/actions/workflows/deploy.yml).
