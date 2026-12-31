@@ -88,6 +88,8 @@ try {
   await page.locator("#sums", { hasText: "$58.00" }).waitFor();
   ok("the bag adds up, and delivery is free from $50");
 
+  // On a slow connection the button waits for the page's script. The browser would put the details in the address.
+  await page.route("**/js/checkout.js", async (route) => { await new Promise((done) => setTimeout(done, 1000)); await route.continue(); }, { times: 1 });
   await page.click("text=Check out");
   await page.click("#place");
   assert.match(await page.innerText("#email-error"), /email address/);

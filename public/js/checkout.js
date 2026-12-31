@@ -90,6 +90,9 @@ form.addEventListener("submit", (event) => {
   });
 });
 
+// The button is off until this script can take the order. Without it, the browser would put the details in the address.
+button.disabled = false;
+
 // Back from the payment page, the browser may show this page as it was left.
 addEventListener("pageshow", () => {
   button.disabled = false;
