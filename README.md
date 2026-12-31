@@ -3,8 +3,9 @@
 A demo online shop for popular tech. It is a website template, not a real business: nothing is sold, and
 payments only work in Stripe's test mode. The products are real, the prices are samples.
 
-It is plain HTML, CSS and JavaScript, plus a small Cloudflare Worker that saves demo orders. The site itself
-uses no packages. The ones in `package.json` are only for checking and deploying.
+It is plain HTML, CSS and JavaScript, plus a small Cloudflare Worker that saves demo orders and runs the demo
+accounts. Two packages run in the Worker: `@simplewebauthn/server` checks passkeys and `uqr` draws a QR code.
+`libheif-js` opens HEIC photos in the browser. The others in `package.json` are only for checking and deploying.
 
 ## Run it on your computer
 
@@ -41,7 +42,7 @@ database, and deploys to the address in `wrangler.jsonc`. It only adds what is m
 1. **Get a Cloudflare API token.** The one from the portfolio, the travel site or Fox & Fern works here too, if you
    saved it. To make a new one, open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=Storefront%20deploy).
    It fills in the first six permissions. Add the last four yourself, and choose only `starlight-dogfood.me` under
-   Zone Resources. The shop needs the last four once it has accounts and messages, so adding them now saves
+   Zone Resources. The shop needs the email ones once it has messages, so adding them now saves
    changing the token later.
 
    | Scope | Permission | Access | Why |
@@ -61,10 +62,18 @@ database, and deploys to the address in `wrangler.jsonc`. It only adds what is m
 3. **Run it.** Merging to `main` starts it, or use **Run workflow** on the
    [Deploy page](https://github.com/christopherfickess/Storefront-Website/actions/workflows/deploy.yml).
 
-**Test payments are optional.** Without them an order is saved with no payment step. To turn them on, add a
-secret `STRIPE_SECRET_KEY` with a [test key](https://dashboard.stripe.com/test/apikeys) (it starts with
-`sk_test_`) and run the workflow again. It tells Stripe where to send payment notices. A key that takes real
-money stops the deploy, and the site ignores one too.
+### Optional extras
+
+The shop works without these. Add the secrets in the same place, then run the workflow again.
+
+| What it turns on | Secret | Where it comes from |
+| --- | --- | --- |
+| PINs, password resets and security alerts by email | `RESEND_API_KEY` | A [Resend key](https://resend.com/api-keys) with sending access to `mail.starlight-dogfood.me`, the domain the portfolio, the travel site and Fox & Fern use too |
+| Stripe's test payment page | `STRIPE_SECRET_KEY` | A [test key](https://dashboard.stripe.com/test/apikeys), which starts with `sk_test_` |
+
+Without Resend, visitors can still sign up and sign in, and use a backup code if they forget their password.
+Without Stripe an order is saved with no payment step. The workflow tells Stripe where to send payment notices.
+A key that takes real money stops the deploy, and the site ignores one too.
 
 ## How an order works
 
@@ -76,6 +85,19 @@ money stops the deploy, and the site ignores one too.
 
 Orders are deleted after 12 months, and unpaid ones after three days.
 
+## Accounts
+
+Visitors can sign up with a passkey or a password. An account holds saved products, the orders placed while
+signed in, and optional details and a photo. In its security settings are passkeys, signed-in devices, an
+authenticator app, backup codes, a data download and a delete button.
+
+- Passwords are hashed with scrypt in a Durable Object, because that takes longer than a free Worker may run.
+- Session tokens, backup codes, PINs and reset links are stored only as hashes.
+- Sign-up has Cloudflare's bot check, Turnstile. The deploy creates it.
+- `worker/account/` started on the travel site and is nearly the same on all four sites, so a fix in one belongs in all.
+
+`npm run accounts` tests all of it in a browser with a pretend fingerprint reader.
+
 ## Structure
 
 ```
@@ -83,7 +105,9 @@ content/            words, prices and products; edit these
 public/             the site, published as it is. The build writes the pages, js/catalog.js,
                     sitemap.xml and robots.txt
   _headers          security headers, and how long browsers keep photos and fonts
+  js/account/       the account pages
 worker/             server code: orders.js, stripe.js, and index.js with every /api/ address
+  account/          visitor accounts
 migrations/         the database, one file per change
 tools/              the build, Cloudflare setup, deploy and checks
 wrangler.jsonc      Cloudflare settings: address, database, rate limits

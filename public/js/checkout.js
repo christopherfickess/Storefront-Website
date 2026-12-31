@@ -1,3 +1,5 @@
+import { callAccount } from "./account/account-api.js";
+import { accountHint } from "./account/account-hint.js";
 import { readBag } from "./bag.js";
 import { bagSums, lineList } from "./html.js";
 import { findProduct, priceOfLine } from "./pricing.js";
@@ -42,6 +44,14 @@ document.querySelector("#sample").addEventListener("click", () => {
   }
   button.focus();
 });
+
+// Someone signed in starts with their own details filled in.
+if (accountHint()) {
+  callAccount().then(({ profile }) => {
+    const known = { email: profile?.email, name: profile?.fullName, city: profile?.city };
+    for (const [name, value] of Object.entries(known)) form.elements[name].value ||= value || "";
+  }).catch(() => {});
+}
 
 form.addEventListener("input", ({ target }) => {
   if (target.name in PROBLEMS && target.validity.valid) showProblem(target.name, "");

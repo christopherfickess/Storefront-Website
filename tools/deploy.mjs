@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const SECRETS = ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"];
+const SECRETS = ["RESEND_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "TURNSTILE_SITE_KEY", "TURNSTILE_SECRET"];
 
 const run = (wranglerArguments) => spawnSync("npx", wranglerArguments, { stdio: "inherit" }).status ?? 1;
 
@@ -18,6 +18,7 @@ if (migrated !== 0) {
 }
 
 const secrets = Object.fromEntries(SECRETS.map((name) => [name, process.env[name]?.trim()]).filter(([, value]) => value));
+if (!secrets.RESEND_API_KEY) console.log("::warning::RESEND_API_KEY is not set, so the site can't send PINs or password resets unless an earlier deploy had it.");
 const wranglerArguments = ["wrangler", "deploy", ...process.argv.slice(2)];
 const folder = mkdtempSync(join(tmpdir(), "deploy-"));
 try {
