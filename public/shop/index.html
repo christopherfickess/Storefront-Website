@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The list | Shortlist</title>
+  <meta name="description" content="All 8 products, with prices and where each rating comes from.">
+  <link rel="canonical" href="https://shop.starlight-dogfood.me/shop/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Shortlist">
+  <meta property="og:title" content="The list">
+  <meta property="og:description" content="All 8 products, with prices and where each rating comes from.">
+  <meta property="og:url" content="https://shop.starlight-dogfood.me/shop/">
+  <meta property="og:image" content="https://shop.starlight-dogfood.me/img/link-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#121212">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/main.js"></script>
+  <script type="module" src="/js/shop.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="demo" aria-label="About this website"><strong>Demo website template.</strong> Not a real business.</aside>
+  <header>
+    <a class="logo" href="/"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M0 2h22v4H0zM0 9h15v4H0z"/><path fill="#ff5a1f" d="M0 16h8v4H0z"/></svg>Shortlist</a>
+    <nav aria-label="Main"><a href="/shop/">Shop</a><a href="/help/">Help</a><a href="/bag/">Bag <span id="bag-count"></span></a></nav>
+  </header>
+  <main id="main">
+    <section class="band">
+      <h1>The list</h1>
+      <div class="section-top filters">
+        <div class="chips" role="group" aria-label="Category"><button type="button" data-category="" aria-pressed="true">All</button><button type="button" data-category="Gaming" aria-pressed="false">Gaming</button><button type="button" data-category="Home and desk" aria-pressed="false">Home and desk</button><button type="button" data-category="On the go" aria-pressed="false">On the go</button></div>
+        <select id="sort" aria-label="Sort"><option value="ours">Our order</option><option value="stars">Highest rated</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select>
+      </div>
+      <p id="count" class="unseen" role="status"></p>
+      <div class="grid" id="products">
+      <a class="card" href="/shop/switch-pro-controller/" data-in="Gaming" data-price="79.99" data-stars="4.8">
+        <span class="tile"><img src="/img/products/switch-pro-controller-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>Switch Pro Controller</b><span>$79.99</span></span>
+        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.8</b> from 73,900+ ratings on Amazon</span></span>
+      </a>
+      <a class="card" href="/shop/mx-master-3s/" data-in="Home and desk" data-price="119.99" data-stars="4.5">
+        <span class="tile"><img src="/img/products/mx-master-3s-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>MX Master 3S</b><span>$119.99</span></span>
+        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.5</b> from 8,600+ ratings on Amazon</span></span>
+      </a>
+      <a class="card" href="/shop/echo-dot/" data-in="Home and desk" data-price="59.99" data-stars="4.7">
+        <span class="tile"><img src="/img/products/echo-dot-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>Echo Dot with Clock</b><span>$59.99</span></span>
+        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.7</b> from 194,700+ ratings on Amazon</span></span>
+      </a>
+      <a class="card" href="/shop/quest-3s/" data-in="Gaming" data-price="299.99" data-stars="4.7">
+        <span class="tile"><img src="/img/products/quest-3s-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>Quest 3S</b><span>$299.99</span></span>
+        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.7</b> from 4,700+ ratings on Amazon</span></span>
+      </a>
+      <a class="card" href="/shop/dualsense/" data-in="Gaming" data-price="74.99" data-stars="4.6">
+        <span class="tile"><img src="/img/products/dualsense-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>DualSense</b><span>$74.99</span></span>
+        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.6</b> from 12,000+ ratings on Amazon</span></span>
+      </a>
+      <a class="card" href="/shop/airpods-pro-3/" data-in="On the go" data-price="249" data-stars="4.5">
+        <span class="tile"><img src="/img/products/airpods-pro-3-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>AirPods Pro 3</b><span>$249.00</span></span>
+        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.5</b> from 11,100+ ratings on Amazon</span></span>
+      </a>
+      <a class="card" href="/shop/joy-con/" data-in="Gaming" data-price="89.99" data-stars="4.8">
+        <span class="tile"><img src="/img/products/joy-con-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>Joy-Con Pair</b><span>$89.99</span></span>
+        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.8</b> from 75,200+ ratings on Amazon</span></span>
+      </a>
+      <a class="card" href="/shop/airtag/" data-in="On the go" data-price="29" data-stars="4.7">
+        <span class="tile"><img src="/img/products/airtag-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>AirTag</b><span>$29.00</span></span>
+        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.7</b> from 45,700+ ratings on Amazon</span></span>
+      </a>
+      </div>
+    </section>
+  </main>
+  <footer class="band">
+    <nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/help/">Delivery and returns</a><a href="/privacy/">Privacy</a><a href="/credits/">Photo credits</a></nav>
+    <p class="small">A demo with sample prices and policies. The products are real, and their names belong to their makers, who have nothing to do with this site.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "storefront-website",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm run build && node tools/quality/serve.mjs",
+    "build": "node tools/build.mjs",
+    "preview": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --port 8787 --host localhost:8787 --upstream-protocol http",
+    "deploy": "node tools/deploy.mjs",
+    "check:fast": "npm test && npm run security:site && npm run integrity",
+    "test": "node --test \"tools/tests/*.test.mjs\"",
+    "security:site": "node tools/tests/site-security.mjs",
+    "integrity": "node tools/tests/site-integrity.mjs",
+    "shopping": "node tools/tests/shopping.mjs",
+    "quality": "node tools/quality/check.mjs",
+    "lighthouse": "node tools/quality/lighthouse.mjs",
+    "check:all": "npm run build && npm run check:fast && npm run shopping && npm run quality && npm run lighthouse"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.0",
+    "lighthouse": "^13.6.0",
+    "playwright-core": "^1.65.0",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "^8.23.4"
+    }
+  }
+}

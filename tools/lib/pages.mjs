@@ -1,0 +1,231 @@
+// Every page of the site as HTML. tools/build.mjs writes them to public/.
+import { escapeHtml } from "../../public/js/html.js";
+import { dollars } from "../../public/js/pricing.js";
+
+const STAR = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg>';
+const LOGO = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M0 2h22v4H0zM0 9h15v4H0z"/><path fill="#ff5a1f" d="M0 16h8v4H0z"/></svg>';
+const price = (product) => dollars(Math.round(product.price * 100));
+
+// Fields: path, title, description, main, scripts, and either listed (in the sitemap) or hidden from search.
+function page(site, origin, { path, title, description, main, scripts = [], listed = false, head = "" }) {
+  const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
+  return { path, listed, html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(fullTitle)}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  ${listed ? `<link rel="canonical" href="${origin}${path}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="${escapeHtml(site.name)}">
+  <meta property="og:title" content="${escapeHtml(title || site.tagline)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:url" content="${origin}${path}">
+  <meta property="og:image" content="${origin}/img/link-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">` : '<meta name="robots" content="noindex">'}
+  <meta name="theme-color" content="#121212">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">${head}
+  ${["main", ...scripts].map((name) => `<script type="module" src="/js/${name}.js"></script>`).join("\n  ")}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="demo" aria-label="About this website"><strong>Demo website template.</strong> Not a real business.</aside>
+  <header>
+    <a class="logo" href="/">${LOGO}${escapeHtml(site.name)}</a>
+    <nav aria-label="Main"><a href="/shop/">Shop</a><a href="/help/">Help</a><a href="/bag/">Bag <span id="bag-count"></span></a></nav>
+  </header>
+  <main id="main">
+${main}
+  </main>
+  <footer class="band">
+    <nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/help/">Delivery and returns</a><a href="/privacy/">Privacy</a><a href="/credits/">Photo credits</a></nav>
+    <p class="small">A demo with sample prices and policies. The products are real, and their names belong to their makers, who have nothing to do with this site.</p>
+  </footer>
+</body>
+</html>
+` };
+}
+
+const rating = ({ stars, count }) => `<span class="rating">${STAR}<span><b>${stars}</b> from ${escapeHtml(count)} on Amazon</span></span>`;
+
+const card = (product) => `<a class="card" href="/shop/${product.id}/" data-in="${escapeHtml(product.category)}" data-price="${product.price}" data-stars="${product.rating.stars}">
+        <span class="tile"><img src="/img/products/${product.id}-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>${escapeHtml(product.name)}</b><span>${price(product)}</span></span>
+        ${rating(product.rating)}
+      </a>`;
+const cards = (products) => products.map(card).join("\n      ");
+
+function home({ shop, products }) {
+  const hero = products.find(({ id }) => id === shop.hero);
+  const best = [...products].sort((a, b) => b.rating.stars - a.rating.stars).slice(0, 4);
+  return `    <section class="hero band">
+      <div>
+        <h1>${escapeHtml(shop.tagline)}</h1>
+        <p>Every product is rated 4.5 stars or more by thousands of buyers. No endless scrolling, no mystery brands.</p>
+        <a class="button" href="/shop/">See the list</a>
+      </div>
+      <figure>
+        <img src="/img/hero.webp" srcset="/img/hero-640.webp 640w, /img/hero.webp 1016w" sizes="(max-width: 760px) 90vw, 55vw" alt="${escapeHtml(hero.photo.alt)}" width="1016" height="820" fetchpriority="high">
+        <figcaption><a href="/shop/${hero.id}/">${escapeHtml(hero.name)}</a>, ${price(hero)}</figcaption>
+      </figure>
+    </section>
+    <section class="band promises" aria-label="What you get">
+      <p><b>Free delivery from $${shop.delivery.freeFrom}</b>$${shop.delivery.price} below that, anywhere in the US.</p>
+      <p><b>30 days to change your mind</b>Send it back for a full refund.</p>
+      <p><b>The rating behind every pick</b>With where it came from, and when.</p>
+    </section>
+    <section class="band">
+      <div class="section-top"><h2>Top of the list</h2><a class="text-link" href="/shop/">See all ${products.length}</a></div>
+      <div class="grid">
+      ${cards(best)}
+      </div>
+    </section>
+    <section class="band dark how">
+      <h2>How something gets on the list</h2>
+      <ul>${shop.howItWorks.map(({ title, text }) => `<li><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></li>`).join("")}</ul>
+    </section>`;
+}
+
+function list({ products }) {
+  const categories = [...new Set(products.map(({ category }) => category))];
+  return `    <section class="band">
+      <h1>The list</h1>
+      <div class="section-top filters">
+        <div class="chips" role="group" aria-label="Category"><button type="button" data-category="" aria-pressed="true">All</button>${categories.map((name) => `<button type="button" data-category="${escapeHtml(name)}" aria-pressed="false">${escapeHtml(name)}</button>`).join("")}</div>
+        <select id="sort" aria-label="Sort"><option value="ours">Our order</option><option value="stars">Highest rated</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select>
+      </div>
+      <p id="count" class="unseen" role="status"></p>
+      <div class="grid" id="products">
+      ${cards(products)}
+      </div>
+    </section>`;
+}
+
+function detail(product, products) {
+  const sameKind = (other) => Number(other.category === product.category);
+  const others = products.filter((other) => other !== product).sort((a, b) => sameKind(b) - sameKind(a)).slice(0, 4);
+  return `    <section class="band product-band">
+      <a class="text-link" href="/shop/">Back to the list</a>
+      <div class="product">
+        <div class="tile"><img src="/img/products/${product.id}-900.webp" srcset="/img/products/${product.id}-400.webp 400w, /img/products/${product.id}-900.webp 900w" sizes="(max-width: 760px) 80vw, 45vw" alt="${escapeHtml(product.photo.alt)}" width="900" height="900" fetchpriority="high"></div>
+        <div class="product-text">
+          <div><p class="small">${escapeHtml(product.maker)}</p><h1>${escapeHtml(product.name)}</h1></div>
+          <p class="price">${price(product)}</p>
+          <p>${escapeHtml(product.description)}</p>
+          <form id="buy" data-product="${product.id}">
+            <div class="stepper"><button type="button" data-step="-1" aria-label="One fewer">−</button><b id="quantity" aria-live="polite">1</b><button type="button" data-step="1" aria-label="One more">+</button></div>
+            <button class="button">Add to bag</button>
+          </form>
+          <div id="added" role="status"></div>
+          <div class="box">${rating(product.rating)}<p class="small">As reported by <a href="${escapeHtml(product.rating.link)}">${escapeHtml(product.rating.source)}</a>, ${escapeHtml(product.rating.date)}.</p></div>
+          <dl>${product.details.map(({ name, value }) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
+        </div>
+      </div>
+    </section>
+    <section class="band also">
+      <h2>Also on the list</h2>
+      <div class="grid">
+      ${cards(others)}
+      </div>
+    </section>`;
+}
+
+const bag = `    <section class="band">
+      <h1 tabindex="-1">Your bag</h1>
+      <div id="empty">
+        <p class="lead">There's nothing in it yet.</p>
+        <a class="button" href="/shop/">See the list</a>
+      </div>
+      <div id="full" class="two" hidden>
+        <ul id="lines"></ul>
+        <div class="box"><div id="sums"></div><a class="button" href="/checkout/">Check out</a></div>
+      </div>
+    </section>`;
+
+const field = ({ name, label, autocomplete, type = "text", more = "" }) => `<div class="field ${name}"><label for="${name}">${label}</label><input id="${name}" name="${name}" type="${type}" autocomplete="${autocomplete}" aria-describedby="${name}-error" required ${more}><p id="${name}-error" class="error"></p></div>`;
+const checkout = `    <section class="band">
+      <h1>Check out</h1>
+      <div class="two">
+        <form id="checkout" novalidate>
+          <p class="box"><span><b>This is a demo form.</b> Nothing is sold or sent, so please don't enter your real address.</span><button type="button" id="sample" class="text-button">Fill in sample details for me</button></p>
+          <h2>Delivery</h2>
+          ${[
+            { name: "email", label: "Email", autocomplete: "email", type: "email", more: 'maxlength="200"' },
+            { name: "name", label: "Full name", autocomplete: "name", more: 'maxlength="100"' },
+            { name: "street", label: "Street address", autocomplete: "street-address", more: 'maxlength="200"' },
+            { name: "city", label: "City", autocomplete: "address-level2", more: 'maxlength="100"' },
+            { name: "state", label: "State", autocomplete: "address-level1", more: 'maxlength="2" pattern="[A-Za-z]{2}" autocapitalize="characters"' },
+            { name: "zip", label: "ZIP code", autocomplete: "postal-code", more: 'maxlength="5" pattern="[0-9]{5}" inputmode="numeric"' },
+          ].map(field).join("\n          ")}
+          <div class="unseen" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+          <h2>Payment</h2>
+          <p id="payment">There is no payment step on this demo. The order is saved, and no money moves.</p>
+          <button class="button" id="place">Place demo order</button>
+          <p id="message" role="status"></p>
+          <noscript><p>Checking out needs JavaScript.</p></noscript>
+        </form>
+        <div class="box" id="sums"></div>
+      </div>
+    </section>`;
+
+const order = `    <section class="band">
+      <h1>Looking up your order</h1>
+      <p id="intro" class="lead" role="status"></p>
+      <div id="details"></div>
+      <a class="button" href="/shop/">Back to the list</a>
+    </section>`;
+
+const help = ({ shop }) => `    <section class="band">
+      <h1>Delivery and returns</h1>
+      <div class="questions">${shop.questions.map(({ question, answer }) => `<div><h2>${escapeHtml(question)}</h2><p>${escapeHtml(answer)}</p></div>`).join("")}</div>
+    </section>`;
+
+const privacy = `    <article class="band text">
+      <h1>Privacy</h1>
+      <p class="lead">This is a demo shop, so please don't enter real details. Here is what happens to what you type.</p>
+      <h2>Your bag</h2>
+      <p>What you put in your bag stays in your browser. We only receive it when you place an order.</p>
+      <h2>Demo orders</h2>
+      <p>When you place a demo order we save the email address, name, delivery address and products, so its page can show them. We don't email you, and nobody else gets your details. An order is deleted after 12 months, or after three days if its test payment was never made. The database can be put back to an earlier moment for up to 30 days, so a deleted order can remain there that long.</p>
+      <h2>Payments</h2>
+      <p>If the test payment page is switched on, it is run by Stripe in its test mode. It takes pretend cards only, and we never see a card number. Stripe receives your email address and the products.</p>
+      <h2>Cookies and tracking</h2>
+      <p>There are none. The site is hosted by Cloudflare, which handles your IP address to deliver pages and stop abuse.</p>
+    </article>`;
+
+const credits = ({ products }) => `    <article class="band text">
+      <h1>Photo credits</h1>
+      <p class="lead">These photos come from Wikimedia Commons. We removed the backgrounds and adjusted some colors, and took an engraving off the AirPods case. The edited photos keep the license of the original.</p>
+      <ul>${products.map(({ name, photo }) => `<li>${escapeHtml(name)}: <a href="${escapeHtml(photo.page)}">photo by ${escapeHtml(photo.by)}</a>, ${escapeHtml(photo.license)}</li>`).join("")}</ul>
+    </article>`;
+
+const notFound = ({ products }) => `    <section class="band">
+      <h1>This page isn't on the list</h1>
+      <p class="lead">The address may have a typo, or the product came off the list. These are still on it.</p>
+      <div class="grid">
+      ${cards(products.slice(0, 4))}
+      </div>
+    </section>`;
+
+export function pages(content, origin) {
+  const { shop, products } = content;
+  const make = (fields) => page(shop, origin, fields);
+  const productData = (product) => `\n  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: product.name, brand: product.maker.split(",")[0], description: product.description, image: `${origin}/img/products/${product.id}-900.webp` }).replace(/</g, "\\u003c")}</script>`;
+  return [
+    make({ path: "/", description: shop.description, main: home(content), listed: true }),
+    make({ path: "/shop/", title: "The list", description: `All ${products.length} products, with prices and where each rating comes from.`, main: list(content), scripts: ["shop"], listed: true }),
+    ...products.map((product) => make({ path: `/shop/${product.id}/`, title: product.name, description: product.description, main: detail(product, products), scripts: ["product"], listed: true, head: productData(product) })),
+    make({ path: "/bag/", title: "Your bag", description: "What you picked so far.", main: bag, scripts: ["bag-page"] }),
+    make({ path: "/checkout/", title: "Check out", description: "Place a demo order.", main: checkout, scripts: ["checkout"] }),
+    make({ path: "/order/", title: "Your order", description: "Where your demo order is.", main: order, scripts: ["order"] }),
+    make({ path: "/help/", title: "Delivery and returns", description: "Delivery times and costs, returns, and where the ratings come from.", main: help(content), listed: true }),
+    make({ path: "/privacy/", title: "Privacy", description: "What this demo shop does with what you type.", main: privacy, listed: true }),
+    make({ path: "/credits/", title: "Photo credits", description: "Who took the photos in this shop, and their licenses.", main: credits(content), listed: true }),
+    make({ path: "/404.html", title: "Page not found", description: "This page does not exist.", main: notFound(content) }),
+  ];
+}

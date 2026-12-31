@@ -1,0 +1,21 @@
+{
+  "name": "Shortlist",
+  "tagline": "Only tech that people rate highly",
+  "description": "A short list of tech that thousands of people rate 4.5 stars or higher, with free delivery from $50.",
+  "hero": "switch-pro-controller",
+  "delivery": { "price": 5.99, "freeFrom": 50 },
+  "maxOfOneProduct": 9,
+  "howItWorks": [
+    { "title": "It's loved at scale", "text": "At least 4.5 stars on Amazon, from thousands of ratings and not a handful." },
+    { "title": "The list stays short", "text": "A handful of products we'd suggest to a friend, not a wall of lookalikes." },
+    { "title": "It can lose its place", "text": "If the rating drops below 4.5, the product comes off." }
+  ],
+  "questions": [
+    { "question": "How fast is delivery?", "answer": "Orders placed before 2 pm ship the same day, and take two to four working days." },
+    { "question": "What does it cost?", "answer": "$5.99 per order in the US, or free from $50." },
+    { "question": "Can I send something back?", "answer": "Yes, within 30 days and for any reason. Earbuds have to be unopened." },
+    { "question": "It stopped working. What now?", "answer": "Every product has its maker's warranty." },
+    { "question": "Where do the ratings come from?", "answer": "They're Amazon ratings, as reported by the news site linked on each product. We show the date, because ratings change." },
+    { "question": "Are you connected to these brands?", "answer": "No. This is a demo shop, and nothing here is really for sale." }
+  ]
+}
