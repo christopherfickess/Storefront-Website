@@ -1,0 +1,31 @@
+// Finds mistakes in content/. Returns a list of what is wrong, which is empty when all is well.
+import { existsSync } from "node:fs";
+
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+const isPrice = (value) => Number.isFinite(value) && value >= 0 && Number.isInteger(Math.round(value * 1e6) / 1e4);
+
+export function checkContent({ shop, products }, publicFolder) {
+  const problems = [];
+  const need = (ok, problem) => ok || problems.push(problem);
+
+  need(isText(shop.name) && isText(shop.tagline) && isText(shop.description), "shop: needs a name, tagline and description");
+  need(isPrice(shop.delivery?.price) && isPrice(shop.delivery?.freeFrom), "shop: delivery needs a price and freeFrom in dollars");
+  need(Number.isInteger(shop.maxOfOneProduct) && shop.maxOfOneProduct > 0, "shop: maxOfOneProduct must be a whole number above 0");
+  need(products.some(({ id }) => id === shop.hero), `shop: hero "${shop.hero}" is not one of the products`);
+
+  const ids = new Set();
+  for (const product of products) {
+    const problem = (text) => `product "${product.id}": ${text}`;
+    need(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(product.id), problem("the id is its web address, so use small letters, numbers and dashes"));
+    need(!ids.has(product.id), problem("the id is used twice"));
+    ids.add(product.id);
+    for (const field of ["name", "maker", "category", "description"]) need(isText(product[field]), problem(`needs a ${field}`));
+    need(isPrice(product.price) && product.price > 0, problem("needs a price in dollars"));
+    need(product.details?.every(({ name, value }) => isText(name) && isText(value)), problem("every detail needs a name and a value"));
+    for (const field of ["alt", "by", "page", "license"]) need(isText(product.photo?.[field]), problem(`the photo needs "${field}"`));
+    for (const field of ["count", "source", "link", "date"]) need(isText(product.rating?.[field]), problem(`the rating needs "${field}"`));
+    need(product.rating?.stars >= 4.5 && product.rating.stars <= 5, problem("the shop only lists ratings from 4.5 to 5"));
+    for (const size of [400, 900]) need(existsSync(new URL(`img/products/${product.id}-${size}.webp`, publicFolder)), problem(`public/img/products/${product.id}-${size}.webp is missing`));
+  }
+  return problems;
+}

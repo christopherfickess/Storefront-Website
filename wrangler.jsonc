@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "storefront", // the project in Cloudflare must have the same name
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"], // node:crypto and Buffer, to check Stripe's signatures
+
+  // The site's address. The build uses it for canonical links, link previews and the sitemap.
+  // The first deploy creates its DNS record and certificate.
+  "routes": [{ "pattern": "shop.starlight-dogfood.me", "custom_domain": true }],
+  // Only the address above is public.
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Only /api/* runs code, everything else is a plain file.
+  "assets": {
+    "directory": "./public",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page", // public/404.html
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Deletes old orders, once a day at 09:00 UTC.
+  "triggers": { "crons": ["0 9 * * *"] },
+
+  "vars": { "STRIPE_URL": "https://api.stripe.com/v1" },
+
+  // Per visitor and minute: 5 orders, 30 lookups. The ids are unique in the Cloudflare account.
+  "ratelimits": [
+    { "name": "ORDER_RATE_LIMIT", "namespace_id": "1008", "simple": { "limit": 5, "period": 60 } },
+    { "name": "LOOKUP_RATE_LIMIT", "namespace_id": "1009", "simple": { "limit": 30, "period": 60 } }
+  ],
+
+  // Orders (worker/orders.js), in Cloudflare's free database. It is found by its name.
+  // tools/setup-cloudflare.mjs creates it, and tools/deploy.mjs applies the files in migrations/.
+  "d1_databases": [{ "binding": "DB", "database_name": "storefront", "migrations_dir": "migrations" }],
+
+  "observability": { "enabled": true }
+
+  // Secrets never go in this file. STRIPE_SECRET_KEY comes from GitHub (see .github/workflows/deploy.yml),
+  // and tools/setup-cloudflare.mjs gets STRIPE_WEBHOOK_SECRET from Stripe.
+}

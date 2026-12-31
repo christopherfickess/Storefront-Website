@@ -1,0 +1,35 @@
+// The shopping bag. It is kept in this browser only, until an order is placed.
+import { shop } from "./catalog.js";
+import { readLine } from "./pricing.js";
+
+const KEY = "shortlist-bag";
+let unsaved = null; // the bag when the browser doesn't allow storage
+
+export function readBag() {
+  let stored = unsaved;
+  try { stored ??= JSON.parse(localStorage.getItem(KEY)); } catch {}
+  return Array.isArray(stored) ? stored.map(readLine).filter(Boolean) : [];
+}
+
+export function saveBag(lines) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(lines));
+    unsaved = null;
+  } catch {
+    unsaved = lines;
+  }
+  showCount();
+}
+
+export function addToBag({ id, quantity }) {
+  const lines = readBag();
+  const existing = lines.find((line) => line.id === id);
+  if (existing) existing.quantity = Math.min(shop.maxOfOneProduct, existing.quantity + quantity);
+  else lines.push({ id, quantity });
+  saveBag(lines);
+}
+
+export function showCount() {
+  const count = readBag().reduce((sum, line) => sum + line.quantity, 0);
+  document.querySelector("#bag-count").textContent = count || "";
+}

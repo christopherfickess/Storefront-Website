@@ -1,0 +1,314 @@
+[
+  {
+    "id": "switch-pro-controller",
+    "name": "Switch Pro Controller",
+    "maker": "Nintendo",
+    "category": "Gaming",
+    "price": 79.99,
+    "description": "A full-size controller for the Nintendo Switch, with proper grips and a battery that lasts for weeks of evenings.",
+    "details": [
+      {
+        "name": "Works with",
+        "value": "Nintendo Switch"
+      },
+      {
+        "name": "Battery",
+        "value": "About 40 hours"
+      },
+      {
+        "name": "Charging",
+        "value": "USB-C"
+      },
+      {
+        "name": "Extras",
+        "value": "Motion controls, HD Rumble, amiibo"
+      }
+    ],
+    "photo": {
+      "alt": "Black Nintendo Switch Pro Controller",
+      "by": "Evan-Amos",
+      "page": "https://commons.wikimedia.org/wiki/File:Nintendo-Switch-Pro-Controller-FL.jpg",
+      "license": "Public domain"
+    },
+    "rating": {
+      "stars": 4.8,
+      "count": "73,900+ ratings",
+      "source": "SlashGear",
+      "link": "https://www.aol.com/lifestyle/5-best-gaming-controllers-buy-113000627.html",
+      "date": "2026"
+    }
+  },
+  {
+    "id": "mx-master-3s",
+    "name": "MX Master 3S",
+    "maker": "Logitech",
+    "category": "Home and desk",
+    "price": 119.99,
+    "description": "A shaped mouse for long days at a desk. The clicks are quiet, and the wheel can fly through a thousand lines in a second.",
+    "details": [
+      {
+        "name": "Works with",
+        "value": "Windows, macOS, Linux, iPadOS"
+      },
+      {
+        "name": "Battery",
+        "value": "Up to 70 days on a full charge"
+      },
+      {
+        "name": "Sensor",
+        "value": "8,000 DPI, tracks on glass"
+      },
+      {
+        "name": "Connects to",
+        "value": "Three devices, over Bluetooth or USB receiver"
+      }
+    ],
+    "photo": {
+      "alt": "Black Logitech MX Master 3S mouse seen from above",
+      "by": "Hayden Schiff",
+      "page": "https://commons.wikimedia.org/wiki/File:Logitech_MX_Master_3S_HS12.jpg",
+      "license": "CC BY 4.0"
+    },
+    "rating": {
+      "stars": 4.5,
+      "count": "8,600+ ratings",
+      "source": "Gizmodo",
+      "link": "https://gizmodo.com/logitech-drops-the-mx-master-3s-to-near-record-low-8k-dpi-mouse-now-cheaper-no-name-copycats-2000775443",
+      "date": "June 2026"
+    }
+  },
+  {
+    "id": "echo-dot",
+    "name": "Echo Dot with Clock",
+    "maker": "Amazon, 5th generation",
+    "category": "Home and desk",
+    "price": 59.99,
+    "description": "A small smart speaker that shows the time through its fabric. Ask it for music, a timer or the weather.",
+    "details": [
+      {
+        "name": "Assistant",
+        "value": "Alexa"
+      },
+      {
+        "name": "Connects over",
+        "value": "Wi-Fi and Bluetooth"
+      },
+      {
+        "name": "Extras",
+        "value": "Clock display, temperature sensor"
+      },
+      {
+        "name": "Rating covers",
+        "value": "The Echo Dot, with or without the clock"
+      }
+    ],
+    "photo": {
+      "alt": "Round gray Echo Dot showing the word Hello on its display",
+      "by": "TaurusEmerald",
+      "page": "https://commons.wikimedia.org/wiki/File:Amazon_Echo_Dot_5th_Generation_With_Clock.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 4.7,
+      "count": "194,700+ ratings",
+      "source": "BGR",
+      "link": "https://bgr.com/2207530/amazon-best-sellers-worth-buying-july/",
+      "date": "July 2026"
+    }
+  },
+  {
+    "id": "quest-3s",
+    "name": "Quest 3S",
+    "maker": "Meta",
+    "category": "Gaming",
+    "price": 299.99,
+    "description": "A headset for virtual and mixed reality that needs no computer or cables. Put it on and you still see your own room.",
+    "details": [
+      {
+        "name": "Storage",
+        "value": "128 GB"
+      },
+      {
+        "name": "Battery",
+        "value": "About 2.5 hours"
+      },
+      {
+        "name": "Resolution",
+        "value": "1832 × 1920 for each eye"
+      },
+      {
+        "name": "In the box",
+        "value": "Headset, two controllers, charger"
+      }
+    ],
+    "photo": {
+      "alt": "White Meta Quest 3S headset",
+      "by": "Jakub T. Jankiewicz",
+      "page": "https://commons.wikimedia.org/wiki/File:Meta_Quest_3S_right_side.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 4.7,
+      "count": "4,700+ ratings",
+      "source": "BGR",
+      "link": "https://bgr.com/2146329/amazon-gadgets-over-100-worth-buying/",
+      "date": "April 2026"
+    }
+  },
+  {
+    "id": "dualsense",
+    "name": "DualSense",
+    "maker": "Sony PlayStation",
+    "category": "Gaming",
+    "price": 74.99,
+    "description": "The PlayStation 5 controller. The triggers push back, so drawing a bow feels different from pressing a brake.",
+    "details": [
+      {
+        "name": "Works with",
+        "value": "PlayStation 5, Windows, macOS, iOS, Android"
+      },
+      {
+        "name": "Charging",
+        "value": "USB-C"
+      },
+      {
+        "name": "Extras",
+        "value": "Adaptive triggers, haptics, built-in microphone"
+      },
+      {
+        "name": "Color",
+        "value": "Midnight Black"
+      }
+    ],
+    "photo": {
+      "alt": "Black PlayStation DualSense controller",
+      "by": "Chris Woodrich",
+      "page": "https://commons.wikimedia.org/wiki/File:Playstation_5_DualSense_controller_in_Midnight_Black,_2026-02-07_(front).jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 4.6,
+      "count": "12,000+ ratings",
+      "source": "SlashGear",
+      "link": "https://www.aol.com/lifestyle/5-best-gaming-controllers-buy-113000627.html",
+      "date": "2026"
+    }
+  },
+  {
+    "id": "airpods-pro-3",
+    "name": "AirPods Pro 3",
+    "maker": "Apple",
+    "category": "On the go",
+    "price": 249,
+    "description": "Earbuds that hush a train carriage and can read your heart rate while you run.",
+    "details": [
+      {
+        "name": "Battery",
+        "value": "Up to 8 hours with noise canceling"
+      },
+      {
+        "name": "Water and dust",
+        "value": "IP57"
+      },
+      {
+        "name": "Charging",
+        "value": "USB-C, MagSafe or Qi"
+      },
+      {
+        "name": "Extras",
+        "value": "Heart rate sensor, hearing test"
+      }
+    ],
+    "photo": {
+      "alt": "White AirPods Pro 3 earbuds in their open case",
+      "by": "Burkhard Mücke",
+      "page": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_3_in_wei%C3%9F.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 4.5,
+      "count": "11,100+ ratings",
+      "source": "BGR",
+      "link": "https://bgr.com/2207530/amazon-best-sellers-worth-buying-july/",
+      "date": "July 2026"
+    }
+  },
+  {
+    "id": "joy-con",
+    "name": "Joy-Con Pair",
+    "maker": "Nintendo",
+    "category": "Gaming",
+    "price": 89.99,
+    "description": "One controller or two. Slide them onto the Switch, or hand one to a friend.",
+    "details": [
+      {
+        "name": "Works with",
+        "value": "Nintendo Switch"
+      },
+      {
+        "name": "Battery",
+        "value": "About 20 hours"
+      },
+      {
+        "name": "Charging",
+        "value": "On the console"
+      },
+      {
+        "name": "In the box",
+        "value": "Left and right Joy-Con, two straps"
+      }
+    ],
+    "photo": {
+      "alt": "A pair of gray Joy-Con controllers",
+      "by": "Owen1962",
+      "page": "https://commons.wikimedia.org/wiki/File:Nintendo_Switch_Joy-Con_Controllers.png",
+      "license": "Public domain"
+    },
+    "rating": {
+      "stars": 4.8,
+      "count": "75,200+ ratings",
+      "source": "SlashGear",
+      "link": "https://www.aol.com/lifestyle/5-best-gaming-controllers-buy-113000627.html",
+      "date": "2026"
+    }
+  },
+  {
+    "id": "airtag",
+    "name": "AirTag",
+    "maker": "Apple, 1st generation",
+    "category": "On the go",
+    "price": 29,
+    "description": "Drop it in a bag or hook it to your keys, then find them on your phone.",
+    "details": [
+      {
+        "name": "Works with",
+        "value": "iPhone and iPad"
+      },
+      {
+        "name": "Battery",
+        "value": "CR2032, lasts over a year"
+      },
+      {
+        "name": "Water and dust",
+        "value": "IP67"
+      },
+      {
+        "name": "Weight",
+        "value": "0.39 oz"
+      }
+    ],
+    "photo": {
+      "alt": "Apple AirTag in its white box",
+      "by": "KKPCW",
+      "page": "https://commons.wikimedia.org/wiki/File:Airtag_-_1.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 4.7,
+      "count": "45,700+ ratings",
+      "source": "NBC News",
+      "link": "https://www.nbcnews.com/select/shopping/best-black-friday-tech-deals-2025-rcna245834",
+      "date": "December 2025"
+    }
+  }
+]

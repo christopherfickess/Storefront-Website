@@ -1,3 +1,78 @@
-# Pegwell
+# Shortlist
 
-A demo online shop for handmade wooden goods. It is a website template, not a real business.
+A demo online shop for popular tech. It is a website template, not a real business: nothing is sold, and
+payments only work in Stripe's test mode. The products are real, the prices are samples.
+
+It is plain HTML, CSS and JavaScript, plus a small Cloudflare Worker that saves demo orders. The site itself
+uses no packages. The ones in `package.json` are only for checking and deploying.
+
+## Run it on your computer
+
+Needs Node 22 (the exact version is in `.node-version`).
+
+```bash
+npm install
+npm run dev        # builds, then serves the pages at http://localhost:4489 with made-up order answers
+npm run preview    # the whole shop as Cloudflare runs it, at http://localhost:8787, with a database of its own
+npm run build      # checks content/ and rewrites the pages
+npm test           # tests of prices, orders, content and the setup script
+npm run check:all  # everything the pull request checks run
+```
+
+The browser checks need Chrome: run `npx playwright-core install chromium` once, or set `CHROME_PATH` to a
+Chrome you already have.
+
+## Change the shop
+
+Edit the files in `content/`, run `npm run build`, and commit the result.
+
+- `content/shop.json`: the name, words, delivery price and questions
+- `content/products.json`: the products. Each needs two square photos with a see-through background,
+  `public/img/products/<id>-400.webp` and `<id>-900.webp`, the photo's author and license, and where its rating
+  was reported. The build says what is missing.
+
+Photos must be free to use. Amazon's own photos, descriptions and reviews are not.
+
+## Deploying
+
+`.github/workflows/deploy.yml` runs on every merge to `main`. It builds and checks the site, creates the
+database, and deploys to the address in `wrangler.jsonc`. It only adds what is missing, so it is safe to run again.
+
+1. **Get a Cloudflare API token.** The one from the portfolio, the travel site or Fox & Fern works here too. To make a new one,
+   open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=Storefront%20deploy),
+   which fills in the permissions, and choose only `starlight-dogfood.me` under Zone Resources.
+2. **Add it as a secret** named `CLOUDFLARE_API_TOKEN` in [this repository's Actions secrets](https://github.com/christopherfickess/Storefront-Website/settings/secrets/actions).
+3. **Run it.** Merging to `main` starts it, or use **Run workflow** on the
+   [Deploy page](https://github.com/christopherfickess/Storefront-Website/actions/workflows/deploy.yml).
+
+**Test payments are optional.** Without them an order is saved with no payment step. To turn them on, add a
+secret `STRIPE_SECRET_KEY` with a [test key](https://dashboard.stripe.com/test/apikeys) (it starts with
+`sk_test_`) and run the workflow again. It tells Stripe where to send payment notices. A key that takes real
+money stops the deploy, and the site ignores one too.
+
+## How an order works
+
+1. The bag stays in the visitor's browser until they check out.
+2. The Worker works out the price itself from the product list, so a changed page can't change what is charged.
+3. The order is saved under a long random key. Its page, `/order/?key=...`, can only be opened with that key,
+   and doesn't show the email address or street.
+4. With test payments on, Stripe's signed notice marks the order as paid.
+
+Orders are deleted after 12 months, and unpaid ones after three days.
+
+## Structure
+
+```
+content/            words, prices and products; edit these
+public/             the site, published as it is. The build writes the pages, js/catalog.js,
+                    sitemap.xml and robots.txt
+  _headers          security headers, and how long browsers keep photos and fonts
+worker/             server code: orders.js, stripe.js, and index.js with every /api/ address
+migrations/         the database, one file per change
+tools/              the build, Cloudflare setup, deploy and checks
+wrangler.jsonc      Cloudflare settings: address, database, rate limits
+.github/workflows/  deploy.yml deploys main, quality.yml checks pull requests
+docs/               the font's license
+```
+
+Photo credits are on the site's `/credits/` page.

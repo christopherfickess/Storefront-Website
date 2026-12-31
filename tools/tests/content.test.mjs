@@ -1,0 +1,27 @@
+// Tests for tools/lib/check-content.mjs: a typo in content/ must stop the build. Run: npm test
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { checkContent } from "../lib/check-content.mjs";
+
+const publicFolder = new URL("../../public/", import.meta.url);
+const read = (name) => JSON.parse(readFileSync(new URL(`../../content/${name}.json`, import.meta.url), "utf8"));
+const problemsAfter = (change) => {
+  const content = { shop: read("shop"), products: read("products") };
+  change(content);
+  return checkContent(content, publicFolder);
+};
+
+test("content: the shop's own content has no problems", () => assert.deepEqual(problemsAfter(() => {}), []));
+
+test("content: mistakes are found", () => {
+  const mistakes = {
+    "a price as text": ({ products }) => { products[0].price = "79.99"; },
+    "a missing photo": ({ products }) => { products[0].id = "no-such-photo"; },
+    "the same product twice": ({ products }) => { products.push(products[0]); },
+    "a hero that isn't sold": ({ shop }) => { shop.hero = "gold"; },
+    "no source for the rating": ({ products }) => { delete products[0].rating.link; },
+    "a rating under 4.5": ({ products }) => { products[0].rating.stars = 4.2; },
+  };
+  for (const [name, change] of Object.entries(mistakes)) assert.notEqual(problemsAfter(change).length, 0, name);
+});
