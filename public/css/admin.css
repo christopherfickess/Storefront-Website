@@ -6,12 +6,14 @@ shop-admin { display: block; min-height: 70vh; }
 .account-optional { align-items: start; }
 
 /* Menu */
-.admin-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; max-width: 700px; margin-bottom: 32px; padding: 5px; border-radius: 14px; background: var(--tile); }
+.admin-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 900px; margin-bottom: 32px; padding: 5px; border-radius: 14px; background: var(--tile); }
 .admin-tabs a { position: relative; display: grid; justify-items: center; gap: 3px; padding: 10px 2px; border-radius: 10px; font-size: 14px; font-weight: 500; text-decoration: none; }
 .admin-tabs a:hover { text-decoration: underline; }
 .admin-tabs a[aria-current="page"] { background: var(--ink); color: #fff; }
 .admin-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .admin-count { position: absolute; top: 4px; left: calc(50% + 8px); min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--accent); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; }
+
+@media (min-width: 760px) { .admin-tabs { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 
 /* Headings and lists */
 .account .admin-title { margin-bottom: 8px; font-size: clamp(26px, 3vw, 34px); overflow-wrap: anywhere; }
@@ -27,7 +29,13 @@ shop-admin { display: block; min-height: 70vh; }
 .admin-total { padding-top: 10px; border-top: 1px solid var(--line); font-weight: 600; }
 .admin-mark { flex: none; padding: 2px 11px; border-radius: 99px; background: var(--tile); font-size: 13px; font-weight: 600; }
 .admin-mark.is-waiting { background: var(--accent); }
-.admin-wide { margin-top: 20px; }
+.admin-wide, .admin-search { max-width: 700px; margin-top: 20px; }
+.admin-list:empty { display: none; }
+.admin-search + .account-hint { margin-top: 10px; }
+.panel h3 + form { margin-top: 14px; }
+.panel h3 + .security-list:last-child { margin-bottom: 0; }
+.account h4 { margin: 0; font-size: 16px; }
+.security-list .talk-text + .button { margin-top: 12px; }
 
 /* Overview */
 .admin-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 12px; margin: 20px 0; }
@@ -46,6 +54,21 @@ shop-admin { display: block; min-height: 70vh; }
 .admin-photo .account-hint { margin-top: 8px; }
 .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: start; gap: 16px; width: 100%; }
 .account .admin-delete { max-width: 700px; }
+
+/* Visitors */
+.chips a { display: flex; align-items: center; min-height: 44px; padding: 0 15px; border: 1px solid var(--edge); border-radius: 10px; font-size: 15px; font-weight: 500; text-decoration: none; }
+.chips a[aria-current] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.visit-chart svg { display: block; width: 100%; height: 130px; margin-top: 12px; border-bottom: 1px solid var(--edge); }
+.visit-bar { fill: var(--accent); }
+.visit-hit { fill: transparent; }
+.visit-chart g:hover .visit-bar { fill: var(--ink); }
+.visit-chart { margin-top: 4px; }
+.visit-chart figcaption { display: flex; justify-content: space-between; margin-top: 6px; color: var(--soft); font-size: 14px; }
+.visit-table { width: 100%; border-collapse: collapse; }
+.visit-table caption { margin-bottom: 8px; font-size: 18px; font-weight: 600; text-align: left; }
+.visit-table :is(th, td) { padding: 8px 0; border-top: 1px solid var(--line); font-weight: 400; text-align: left; overflow-wrap: anywhere; }
+.visit-table thead :is(th, td) { border-top: 0; color: var(--soft); font-size: 14px; }
+.visit-table :is(th, td):last-child { padding-left: 16px; text-align: right; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 480px) {
   .admin-tabs { gap: 2px; padding: 4px; }

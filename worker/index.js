@@ -8,6 +8,7 @@ import { deleteOldMessages } from "./messages.js";
 import { deleteOldOrders, paymentNotice, placeOrder, showOrder } from "./orders.js";
 import { deleteLoosePhotos, showPhoto, showShop } from "./shop.js";
 import { paymentsOn } from "./stripe.js";
+import { countVisit, deleteOldVisits } from "./visits.js";
 
 export { PasswordHasher } from "./account/hasher.js";
 
@@ -16,6 +17,7 @@ const ROUTES = {
   "GET /api/shop": { answer: (request, env) => json(200, { payments: paymentsOn(env) }) },
   "GET /api/orders": { answer: showOrder, limit: "LOOKUP_RATE_LIMIT" },
   "POST /api/orders": { answer: placeOrder, limit: "ORDER_RATE_LIMIT", ownPages: true },
+  "POST /api/visits": { answer: countVisit, limit: "VISIT_RATE_LIMIT", ownPages: true },
   "POST /api/stripe-webhook": { answer: paymentNotice },
 };
 
@@ -47,6 +49,7 @@ export default {
   async scheduled(event, env) {
     await deleteOldOrders(env);
     await deleteOldMessages(env);
+    await deleteOldVisits(env);
     await deleteLoosePhotos(env, Math.floor(Date.now() / 1000));
   },
 };

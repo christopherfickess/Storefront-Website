@@ -119,6 +119,11 @@ authenticator app, backup codes, a data download and a delete button.
 - **Products** can be added with a photo, changed, reordered, marked as sold out, hidden or deleted. The browser
   shrinks photos before it sends them, and they are kept in the database.
 - **Messages** are what the contact form sent, and can be answered there (see below).
+- **Replies** are answers you send often. Pick one under a message, and it starts with the customer's first name.
+- **Visitors** has the page views of the last 90 days. They are counted without cookies, and nothing about the
+  visitor is kept (`worker/visits.js`).
+- **Search** looks through orders, messages, products and saved replies, and downloads orders, messages, customers
+  and products as spreadsheets.
 - **Activity** lists what admins changed, for 12 months.
 
 `npm run admin` tests all of it in a browser.
@@ -152,6 +157,7 @@ public/             the site, published as it is. The build writes the pages, js
 worker/             server code: shop.js (products), pages.js (every page as HTML), orders.js, stripe.js, and
                     index.js with every /api/ address
   messages.js       the contact form
+  visits.js         counts page views
   conversation/     replies to messages, and the answers
   admin/            the admin page's server code, and who may open it
   account/          visitor accounts

@@ -3,26 +3,28 @@ import { callAccount } from "../account/account-api.js";
 import { talkEntry } from "../account/conversation-entry.js";
 import { html } from "../account/core.js";
 import { filterBar, mark, moment, watchFilters } from "./admin-parts.js";
+import { replyMenu, watchReplyMenu } from "./admin-replies.js";
 
 const MOST = 5000; // also in worker/conversation/index.js
-const STATUS = { new: "New", answered: "Answered", closed: "Closed" };
+export const STATUS = { new: "New", answered: "Answered", closed: "Closed" };
 const MARKED = { new: "Message reopened.", answered: "Marked as answered.", closed: "Message closed. It is at the end of the list." };
 export const needsAnswer = ({ status, waiting }) => status === "new" || waiting;
 
 // What was typed for each message, so opening another view or sending one reply doesn't lose the others.
 const drafts = new Map();
 
-const replyForm = ({ id, name, email, inAccount }, index) => html`
+const replyForm = ({ id, name, email, inAccount }, replies, index) => html`
   <details${drafts.has(id) ? html` open` : ""}>
     <summary>Reply<span class="unseen"> to ${name}</span></summary>
     <form data-form="answer-${index}" data-keep>
+      ${replyMenu(replies)}
       <label class="field"><span>Your reply to ${name}</span><textarea name="text" rows="7" required maxlength="${MOST}">${drafts.get(id) ?? ""}</textarea></label>
       <p class="account-hint">Goes to ${email} by email${inAccount ? ", and to their account here" : ""}. The answer shows up here, and you get an email about it.</p>
       <button class="button compact" type="submit">Send<span class="unseen"> the reply to ${name}</span></button>
     </form>
   </details>`;
 
-function messageCard(message, index, { canReply, orders }) {
+function messageCard(message, index, { canReply, orders, replies }) {
   const { id, name, email, order, account, message: text, status, waiting, conversation, createdAt } = message;
   const of = html`<span class="unseen"> the message from ${name}</span>`;
   const known = order && orders.find(({ number }) => String(number) === order);
@@ -38,7 +40,7 @@ function messageCard(message, index, { canReply, orders }) {
         ${needsAnswer(message) ? html`<button class="button compact ghost" type="button" data-action="answered-${index}">Mark as answered${of}</button>` : ""}
         <button class="button compact ghost" type="button" data-action="close-${index}">${status === "closed" ? "Reopen" : "Close"}${of}</button>
       </div>
-      ${canReply ? replyForm(message, index) : ""}
+      ${canReply ? replyForm(message, replies, index) : ""}
       <details>
         <summary>Delete${of}</summary>
         <form data-form="delete-${index}">
@@ -51,7 +53,7 @@ function messageCard(message, index, { canReply, orders }) {
 
 // chosen is the id of the message to go to, if there is one.
 export function showMessages(page, options, chosen) {
-  const { messages, canReply } = page.data;
+  const { messages, canReply, replies } = page.data;
   page.showTab("messages", html`
     <h2 class="admin-title" tabindex="-1">Messages</h2>
     <p class="account-hint">Everything sent with the contact form, newest first. Each one is deleted after 12 months.${messages.length >= 500 ? " Only 500 show here." : ""}${canReply ? "" : " To answer from this page, see “Messages” in the repository's README."}</p>
@@ -73,7 +75,9 @@ export function showMessages(page, options, chosen) {
       await page.go("#messages", "Message deleted.");
     });
     if (!canReply) return;
-    const { text } = page.view.querySelector(`[data-form="answer-${index}"]`).elements;
+    const form = page.view.querySelector(`[data-form="answer-${index}"]`);
+    const { text } = form.elements;
+    watchReplyMenu(form, replies, name);
     text.addEventListener("input", () => (text.value.trim() ? drafts.set(id, text.value) : drafts.delete(id)));
     page.onSubmit(`answer-${index}`, async () => {
       await callAccount("/admin/messages/reply", { id, text: text.value, seen: conversation.at(-1)?.id });

@@ -8,8 +8,8 @@ import { filterBar, mark, moment, watchFilters } from "./admin-parts.js";
 const NEXT = { ordered: ["packed", "Mark as packed"], packed: ["shipped", "Mark as shipped"], shipped: ["delivered", "Mark as delivered"] };
 const NOT_PAID = "not-paid";
 export const stageOf = ({ status, payment }) => (payment === "waiting" ? NOT_PAID : status);
-const LABELS = { [NOT_PAID]: "Not paid", ...STEPS };
-const PAYMENTS = { none: "No payment step", waiting: "Waiting for the test payment", paid: "Paid with a test card" };
+export const LABELS = { [NOT_PAID]: "Not paid", ...STEPS };
+export const PAYMENTS = { none: "No payment step", waiting: "Waiting for the test payment", paid: "Paid with a test card" };
 
 function orderCard(order, index) {
   const { id, number, status, payment, name, email, street, city, state, zip, account, lines, delivery, total, createdAt } = order;

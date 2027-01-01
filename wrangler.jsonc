@@ -22,7 +22,7 @@
     "run_worker_first": ["/api/*", "/admin", "/admin/*", "/", "/shop/*", "/credits/", "/js/catalog.js", "/sitemap.xml"]
   },
 
-  // Deletes old orders, once a day at 09:00 UTC.
+  // Deletes old orders, messages and page views, once a day at 09:00 UTC.
   "triggers": { "crons": ["0 9 * * *"] },
 
   // Emails to the owner. The sender's domain must be on in Cloudflare's Email Sending (tools/setup-cloudflare.mjs turns it on).
@@ -40,15 +40,16 @@
     "TURNSTILE_URL": "https://challenges.cloudflare.com/turnstile/v0/siteverify"
   },
 
-  // Per visitor and minute: 5 orders, 30 lookups, 30 account requests, 5 messages. The ids are unique in the Cloudflare account.
+  // Per visitor and minute: 5 orders, 30 lookups, 30 account requests, 5 messages, 60 page views. The ids are unique in the Cloudflare account.
   "ratelimits": [
     { "name": "ORDER_RATE_LIMIT", "namespace_id": "1008", "simple": { "limit": 5, "period": 60 } },
     { "name": "LOOKUP_RATE_LIMIT", "namespace_id": "1009", "simple": { "limit": 30, "period": 60 } },
     { "name": "ACCOUNT_RATE_LIMIT", "namespace_id": "1010", "simple": { "limit": 30, "period": 60 } },
-    { "name": "CONTACT_RATE_LIMIT", "namespace_id": "1011", "simple": { "limit": 5, "period": 60 } }
+    { "name": "CONTACT_RATE_LIMIT", "namespace_id": "1011", "simple": { "limit": 5, "period": 60 } },
+    { "name": "VISIT_RATE_LIMIT", "namespace_id": "1012", "simple": { "limit": 60, "period": 60 } }
   ],
 
-  // Products (worker/shop.js), orders (worker/orders.js), messages (worker/messages.js) and accounts (worker/account/), in Cloudflare's free database. It is found by its name.
+  // Products (worker/shop.js), orders (worker/orders.js), messages (worker/messages.js), page views (worker/visits.js) and accounts (worker/account/), in Cloudflare's free database. It is found by its name.
   // tools/setup-cloudflare.mjs creates it, and tools/deploy.mjs applies the files in migrations/.
   "d1_databases": [{ "binding": "DB", "database_name": "storefront", "migrations_dir": "migrations" }],
 

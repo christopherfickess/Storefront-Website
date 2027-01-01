@@ -7,10 +7,14 @@ const ICONS = {
   orders: "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8",
   products: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   messages: "M4 6h16v12H4zM4 7l8 6 8-6",
+  replies: "M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5",
+  visitors: "M5 19v-6M12 19V5M19 19v-9",
+  search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20",
   activity: "M12 20a8 8 0 1 0-8-8M4 7v5h5M12 8v4.5l3 2",
 };
 export const icon = (name) => html`<svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}" /></svg>`;
 
+export const counted = (count, one) => `${count.toLocaleString("en-US")} ${one}${count === 1 ? "" : "s"}`;
 export const mark = (text, waiting) => html`<span class="admin-mark${waiting ? " is-waiting" : ""}">${text}</span>`;
 
 export const day = (seconds) => new Date(seconds * 1000).toLocaleDateString("en-US", { dateStyle: "medium" });
@@ -40,13 +44,15 @@ const DONE = {
   "message-new": "Reopened the message from", "message-answered": "Answered", "message-closed": "Closed the message from", "message-replied": "Replied to", "message-deleted": "Deleted a message",
   "order-ordered": "Moved back to ordered:", "order-packed": "Packed", "order-shipped": "Shipped", "order-delivered": "Delivered", "order-deleted": "Deleted an order",
   "product-added": "Added", "product-changed": "Changed", "product-selling": "Put on sale:", "product-sold-out": "Marked as sold out:", "product-hidden": "Hid", "product-moved": "Moved on the list:", "product-deleted": "Deleted a product",
+  "reply-added": "Saved the reply", "reply-changed": "Changed the saved reply", "reply-deleted": "Deleted a saved reply",
+  "list-downloaded": "Downloaded a spreadsheet",
   "admin-added": "An admin was added on GitHub", "admin-removed": "An admin was removed on GitHub",
 };
 
 export function whatWasDone({ action, subject, title }) {
   const words = DONE[action] ?? action;
-  if (action.startsWith("admin-") || action.endsWith("-deleted")) return words;
-  if (!title) return `${words} ${{ order: "an order", message: "somebody", product: "a product" }[action.split("-")[0]]} (deleted since)`;
+  if (action.startsWith("admin-") || action.endsWith("-deleted") || action === "list-downloaded") return words;
+  if (!title) return `${words} ${{ order: "an order", message: "somebody", product: "a product", reply: "" }[action.split("-")[0]]} (deleted since)`;
   return action.startsWith("product-") ? html`${words} <a href="#product=${subject}">${title}</a>` : `${words} ${title}`;
 }
 export const whoDid = ({ who, action }) => who ?? (action.startsWith("admin-") ? "GitHub" : "A deleted account");

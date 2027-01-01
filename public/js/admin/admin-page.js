@@ -6,8 +6,11 @@ import { needsAnswer, showMessages } from "./admin-messages.js";
 import { showOrders, stageOf } from "./admin-orders.js";
 import { activityList, day, icon } from "./admin-parts.js";
 import { showProduct, showProducts } from "./admin-products.js";
+import { showReplies } from "./admin-replies.js";
+import { showSearch } from "./admin-search.js";
+import { showVisitors } from "./admin-visitors.js";
 
-const TABS = [["overview", "Overview"], ["orders", "Orders"], ["messages", "Messages"], ["products", "Products"], ["activity", "Activity"]];
+const TABS = [["overview", "Overview"], ["orders", "Orders"], ["messages", "Messages"], ["products", "Products"], ["replies", "Replies"], ["visitors", "Visitors"], ["search", "Search"], ["activity", "Activity"]];
 const MONTH = 30 * 24 * 60 * 60;
 
 // <shop-admin>
@@ -65,6 +68,9 @@ export class AdminPage extends AccountView {
     if (name === "products") return showProducts(this, options);
     if (name === "product" && value) return showProduct(this, value, options);
     if (name === "new-product") return showProduct(this, "", options);
+    if (name === "replies") return showReplies(this, options);
+    if (name === "visitors") return showVisitors(this, value, options);
+    if (name === "search") return showSearch(this, options);
     if (name === "activity") return this.showActivity(options);
     return this.showOverview(options);
   }
@@ -82,7 +88,7 @@ export class AdminPage extends AccountView {
   }
 
   showOverview(options) {
-    const { messages, orders, products, latest } = this.data;
+    const { messages, orders, products, views, latest } = this.data;
     const unanswered = messages.filter(needsAnswer);
     const at = (stage) => orders.filter((order) => stageOf(order) === stage);
     const recent = orders.filter((order) => stageOf(order) !== "not-paid" && order.createdAt > Date.now() / 1000 - MONTH);
@@ -93,6 +99,7 @@ export class AdminPage extends AccountView {
       [at("packed").length, "to ship", "#orders"],
       [dollars(recent.reduce((sum, { total }) => sum + total, 0)), "demo sales in 30 days", "#orders"],
       [products.filter(({ state }) => state === "selling").length, "products for sale", "#products"],
+      [views.toLocaleString("en-US"), "page views in 30 days", "#visitors"],
     ];
     this.showTab("overview", html`
       <h2 class="admin-title" tabindex="-1">Overview</h2>
