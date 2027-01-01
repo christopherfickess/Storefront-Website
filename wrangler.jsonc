@@ -12,12 +12,14 @@
   "workers_dev": false,
   "preview_urls": false,
 
-  // Only /api/* runs code, everything else is a plain file.
+  // These run code: the API, the admin page, and what is drawn from the products in the database. Everything else is a
+  // plain file.
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "html_handling": "force-trailing-slash",
     "not_found_handling": "404-page", // public/404.html
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/", "/shop/*", "/credits/", "/js/catalog.js", "/sitemap.xml"]
   },
 
   // Deletes old orders, once a day at 09:00 UTC.
@@ -39,7 +41,7 @@
     { "name": "ACCOUNT_RATE_LIMIT", "namespace_id": "1010", "simple": { "limit": 30, "period": 60 } }
   ],
 
-  // Orders (worker/orders.js) and accounts (worker/account/), in Cloudflare's free database. It is found by its name.
+  // Products (worker/shop.js), orders (worker/orders.js) and accounts (worker/account/), in Cloudflare's free database. It is found by its name.
   // tools/setup-cloudflare.mjs creates it, and tools/deploy.mjs applies the files in migrations/.
   "d1_databases": [{ "binding": "DB", "database_name": "storefront", "migrations_dir": "migrations" }],
 

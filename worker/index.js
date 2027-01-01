@@ -1,8 +1,10 @@
-// The site's server code. Cloudflare sends /api/* here (see run_worker_first in wrangler.jsonc),
+// The site's server code. Cloudflare sends /api/*, /admin/ and the pages with products here (see run_worker_first in wrangler.jsonc),
 // serves every other path from public/, and runs scheduled() once a day.
 import { handleAccount } from "./account/index.js";
+import { adminPage } from "./admin/access.js";
 import { json, sameOrigin, tooMany } from "./http.js";
 import { deleteOldOrders, paymentNotice, placeOrder, showOrder } from "./orders.js";
+import { deleteLoosePhotos, showPhoto, showShop } from "./shop.js";
 import { paymentsOn } from "./stripe.js";
 
 export { PasswordHasher } from "./account/hasher.js";
@@ -19,6 +21,9 @@ export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
     if (pathname === "/api/account" || pathname.startsWith("/api/account/")) return handleAccount(request, env, ctx);
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminPage(request, env);
+    if (!pathname.startsWith("/api/")) return showShop(request, env);
+    if (pathname.startsWith("/api/photos/") && request.method === "GET") return showPhoto(request, env);
     const name = `${request.method} ${pathname}`;
     const route = Object.hasOwn(ROUTES, name) ? ROUTES[name] : null;
     if (!route) return json(404, { error: "not-found" });
@@ -34,5 +39,6 @@ export default {
 
   async scheduled(event, env) {
     await deleteOldOrders(env);
+    await deleteLoosePhotos(env, Math.floor(Date.now() / 1000));
   },
 };

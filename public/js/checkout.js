@@ -2,7 +2,7 @@ import { callAccount } from "./account/account-api.js";
 import { accountHint } from "./account/account-hint.js";
 import { readBag } from "./bag.js";
 import { bagSums, lineList } from "./html.js";
-import { findProduct, priceOfLine } from "./pricing.js";
+import { findProduct, priceOfLine, totals } from "./pricing.js";
 
 const SAMPLE = { email: "sam@example.com", name: "Sam Sample", street: "12 Example Street", city: "Tulsa", state: "OK", zip: "74103" };
 const PROBLEMS = {
@@ -14,6 +14,8 @@ const PROBLEMS = {
   zip: "Use five numbers, like 74103.",
 };
 const SORRY = {
+  400: "Something in your bag sold out or left the shop. Open your bag to see what is left, then check out again.",
+  409: "A price in your bag changed. Reload this page to see the new total, then order again.",
   429: "That was a lot of orders in one minute. Wait a moment, then try again.",
   502: "The test payment page didn't open, so nothing was ordered. Try again in a minute.",
 };
@@ -61,7 +63,7 @@ async function placeOrder() {
   const response = await fetch("/api/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), lines }),
+    body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), lines, total: totals(lines).total }),
   });
   const answer = await response.json().catch(() => ({}));
   if (response.ok) return location.assign(answer.url);
@@ -87,6 +89,9 @@ form.addEventListener("submit", (event) => {
     message.textContent = "Your order could not be sent. Check your connection and try again.";
   });
 });
+
+// The button is off until this script can take the order. Without it, the browser would put the details in the address.
+button.disabled = false;
 
 // Back from the payment page, the browser may show this page as it was left.
 addEventListener("pageshow", () => {

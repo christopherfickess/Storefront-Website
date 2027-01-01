@@ -62,6 +62,7 @@ async function addToBag(id) {
 
 try {
   await startSite({});
+  // The first visit puts the products in the database, so every page after it is drawn from there.
   const [home, missing] = await Promise.all(["/", "/nothing-here/"].map((path) => fetch(BASE + path)));
   assert.match(home.headers.get("content-security-policy"), /script-src 'self';/);
   assert.equal(missing.status, 404);
@@ -87,6 +88,8 @@ try {
   await page.locator("#sums", { hasText: "$58.00" }).waitFor();
   ok("the bag adds up, and delivery is free from $50");
 
+  // On a slow connection the button waits for the page's script. The browser would put the details in the address.
+  await page.route("**/js/checkout.js", async (route) => { await new Promise((done) => setTimeout(done, 1000)); await route.continue(); }, { times: 1 });
   await page.click("text=Check out");
   await page.click("#place");
   assert.match(await page.innerText("#email-error"), /email address/);

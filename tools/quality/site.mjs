@@ -1,5 +1,5 @@
 // What the quality and security checks look at: which pages exist, which ones Lighthouse runs on, and how heavy a page may be.
-import { readdirSync, statSync, existsSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 export const SITE = {
@@ -14,10 +14,13 @@ export const SITE = {
 };
 
 // The check servers only serve files, so they answer /api/ themselves, the way the real site does once it takes test payments.
+const airtag = { id: "airtag", name: "AirTag", quantity: 1, price: 2900 };
+const orderAt = (id, status, payment = "paid") => ({ id, number: 1000 + id, status, payment, email: "sam@example.com", name: "Sam Sample", street: "12 Example Street", city: "Tulsa", state: "OK", zip: "74103", account: "Sam", lines: [airtag], items: 2900, delivery: 599, total: 3499, createdAt: 1798700000 });
 const API_ANSWERS = {
+  "/api/account/admin": { state: "ok", orders: [orderAt(2, "ordered"), orderAt(1, "packed")], products: JSON.parse(readFileSync("content/products.json", "utf8")).map((product) => ({ ...product, state: "selling", picture: `/img/products/${product.id}` })), latest: [{ id: 1, who: "Sam", action: "order-packed", subject: "1", title: "order 1001", createdAt: 1798700000 }] },
   "/api/account": { signedIn: false }, // a signed-out visitor
   "/api/shop": { payments: true },
-  "/api/orders": { number: 1001, status: "packed", payment: "paid", firstName: "Sam", city: "Tulsa", state: "OK", lines: [{ id: "airtag", name: "AirTag", quantity: 1, price: 2900 }], items: 2900, delivery: 599, total: 3499 },
+  "/api/orders": { number: 1001, status: "packed", payment: "paid", firstName: "Sam", city: "Tulsa", state: "OK", lines: [airtag], items: 2900, delivery: 599, total: 3499 },
 };
 export function apiAnswer(url) {
   const path = Object.keys(API_ANSWERS).find((start) => url.startsWith(start));

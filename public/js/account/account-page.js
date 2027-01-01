@@ -275,12 +275,12 @@ export class AccountPage extends AccountView {
         ${saved.length ? "" : html`<p>Nothing saved yet. Choose "Save for later" on any product in <a href="/shop/">the list</a>.</p>`}
         <ul class="security-list">
           ${saved.map(({ product: id, createdAt }, index) => {
-            const { name, price } = findProduct(id);
+            const { name, price, photo, soldOut } = findProduct(id);
             return html`
               <li class="security-row">
                 <a class="saved-product" href="/shop/${id}/">
-                  <span class="tile"><img src="/img/products/${id}-400.webp" alt="" width="400" height="400" loading="lazy" /></span>
-                  <span><b>${name}</b><span class="security-when">${dollars(price)}, saved ${day(createdAt)}</span></span>
+                  <span class="tile"><img src="${photo}-400.webp" alt="" width="400" height="400" loading="lazy" /></span>
+                  <span><b>${name}</b><span class="security-when">${soldOut ? "Sold out" : dollars(price)}, saved ${day(createdAt)}</span></span>
                 </a>
                 <button class="button compact ghost" type="button" data-action="remove-saved-${index}">Remove<span class="unseen"> ${name}</span></button>
               </li>`;
@@ -391,6 +391,7 @@ export class AccountPage extends AccountView {
         </div>
         <p class="account-hint">Only you see your photo.</p>
         <div class="account-actions account-main-actions">
+          ${account.admin ? html`<a class="button compact" href="/admin/">Admin page</a>` : ""}
           <a class="button compact" href="/account/security/">Security settings</a>
           <button class="button compact ghost" type="button" data-action="sign-out">Sign out</button>
         </div>

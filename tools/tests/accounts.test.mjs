@@ -367,7 +367,7 @@ const countIn = async (table) => (await env.DB.prepare(`SELECT COUNT(*) AS count
 // An order, placed by whoever holds the cookie.
 const order = async (cookie) => {
   env.ORDER_RATE_LIMIT = { limit: async () => ({ success: true }) };
-  const body = JSON.stringify({ email: "real@example.com", name: "Real Name", street: "1 Secret Street", city: "Tulsa", state: "OK", zip: "74103", lines: [{ id: "airtag", quantity: 1 }] });
+  const body = JSON.stringify({ email: "real@example.com", name: "Real Name", street: "1 Secret Street", city: "Tulsa", state: "OK", zip: "74103", lines: [{ id: "airtag", quantity: 1 }], total: 3499 });
   return worker.fetch(new Request(`${SITE}/api/orders`, { method: "POST", headers: { origin: SITE, cookie }, body }), env, ctx);
 };
 

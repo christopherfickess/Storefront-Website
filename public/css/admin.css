@@ -1,0 +1,57 @@
+/* The admin page. The panels, buttons and forms are the account page's (account.css). */
+shop-admin { display: block; min-height: 70vh; }
+.account textarea, .account select { width: 100%; padding: 11px 14px; border: 1px solid var(--edge); border-radius: 10px; background: #fff; color: inherit; font: inherit; }
+.account textarea[aria-invalid="true"] { border: 2px solid var(--alert); }
+.account h3 { font-size: 18px; }
+.panel h3 + p { margin: 6px 0 16px; }
+.panel h3 + .security-list { margin: 14px 0; }
+.account-optional { align-items: start; }
+
+/* Menu */
+.admin-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 700px; margin-bottom: 32px; padding: 5px; border-radius: 14px; background: var(--tile); }
+.admin-tabs a { position: relative; display: grid; justify-items: center; gap: 3px; padding: 10px 2px; border-radius: 10px; font-size: 14px; font-weight: 500; text-decoration: none; }
+.admin-tabs a:hover { text-decoration: underline; }
+.admin-tabs a[aria-current="page"] { background: var(--ink); color: #fff; }
+.admin-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.admin-count { position: absolute; top: 4px; left: calc(50% + 8px); min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--accent); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; }
+
+/* Headings and lists */
+.account .admin-title { margin-bottom: 8px; font-size: clamp(26px, 3vw, 34px); overflow-wrap: anywhere; }
+.admin-first, .account .chips { margin: 20px 0; }
+.admin-list { display: grid; gap: 20px; max-width: 700px; margin-top: 20px; }
+.admin-list .panel { margin-top: 0; }
+.admin-card { display: grid; gap: 14px; scroll-margin-top: 80px; }
+.admin-card:focus { outline: 3px solid var(--accent); outline-offset: 3px; }
+.admin-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; overflow-wrap: anywhere; }
+.admin-card-head + .security-when { margin-top: -10px; }
+.admin-card .account-details, .admin-card details { margin-top: 0; }
+.admin-card details form + form { margin-top: 24px; }
+.admin-total { padding-top: 10px; border-top: 1px solid var(--line); font-weight: 600; }
+.admin-mark { flex: none; padding: 2px 11px; border-radius: 99px; background: var(--tile); font-size: 13px; font-weight: 600; }
+.admin-mark.is-waiting { background: var(--accent); }
+.admin-wide { margin-top: 20px; }
+
+/* Overview */
+.admin-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 12px; margin: 20px 0; }
+.admin-tiles a { display: grid; height: 100%; padding: 16px 20px; border-radius: 14px; background: var(--tile); color: var(--soft); font-size: 15px; text-decoration: none; }
+.admin-tiles a:hover { text-decoration: underline; }
+.admin-tiles strong { color: var(--ink); font-size: 30px; letter-spacing: -0.03em; line-height: 1.2; }
+
+/* Products */
+.admin-products { max-width: 700px; }
+.admin-products > li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.admin-moves { display: flex; gap: 6px; }
+.admin-moves .button { width: 44px; padding: 0; }
+.admin-form { margin-top: 20px; }
+.admin-photo { display: flex; align-items: center; gap: 20px; }
+.admin-photo .tile { flex: none; width: 130px; }
+.admin-photo .account-hint { margin-top: 8px; }
+.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: start; gap: 16px; width: 100%; }
+.field small { font-weight: 400; }
+.account .admin-delete { max-width: 700px; }
+
+@media (max-width: 480px) {
+  .admin-products > li { grid-template-columns: minmax(0, 1fr) auto; }
+  .admin-products .saved-product { grid-column: 1 / -1; }
+  .admin-photo { display: grid; }
+}
