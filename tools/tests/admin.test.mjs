@@ -10,6 +10,9 @@ import { sha256 } from "../../worker/account/http.js";
 import { PROTECTED_PATHS } from "../../worker/admin/index.js";
 import worker from "../../worker/index.js";
 import { deleteLoosePhotos } from "../../worker/shop.js";
+import { dayOf, deleteOldVisits } from "../../worker/visits.js";
+import { pages } from "../../worker/pages.js";
+import { customersOf, fillReply, matches, spreadsheet } from "../../public/js/admin/admin-data.js";
 
 const SITE = "https://shop.example";
 const folder = mkdtempSync(join(tmpdir(), "admin-"));
@@ -42,11 +45,11 @@ after(async () => {
 const always = { limit: async () => ({ success: true }) };
 // Every test starts with an empty shop database and two accounts: Gwen is an admin, and Pat isn't.
 beforeEach(async () => {
-  env = { DB: platform.env.DB, ASSETS, ACCOUNT_RATE_LIMIT: always, ORDER_RATE_LIMIT: always, LOOKUP_RATE_LIMIT: always };
+  env = { DB: platform.env.DB, ASSETS, ACCOUNT_RATE_LIMIT: always, ORDER_RATE_LIMIT: always, LOOKUP_RATE_LIMIT: always, VISIT_RATE_LIMIT: always };
   const now = Math.floor(Date.now() / 1000);
   const run = (sql) => env.DB.prepare(sql);
   await env.DB.batch([
-    ...["users", "orders", "products", "product_photos", "admin_activity"].map((table) => run(`DELETE FROM ${table}`)),
+    ...["users", "orders", "products", "product_photos", "admin_activity", "visits", "saved_replies", "messages"].map((table) => run(`DELETE FROM ${table}`)),
     run("INSERT INTO users (id, name, created_at) VALUES ('gwen', 'Gwen', 1), ('pat', 'Pat', 1)"),
     run("INSERT INTO admins (user_id, since) VALUES ('gwen', 1)"),
     ...(await Promise.all(["gwen", "pat"].map(async (id) => env.DB.prepare("INSERT INTO sessions (token_hash, user_id, device, created_at, last_seen_at, verified_at, expires_at) VALUES (?, ?, '', ?3, ?3, ?3, ?3 + 9999)").bind(await sha256(id), id, now)))),
@@ -202,4 +205,72 @@ test("photos no product uses are deleted after a day", async () => {
   assert.equal((await count()).length, 2);
   await deleteLoosePhotos(env, now + 2 * 24 * 60 * 60);
   assert.deepEqual(await count(), [used]);
+});
+
+const visit = (path, { from = "", headers = {}, origin = SITE } = {}) =>
+  worker.fetch(new Request(`${SITE}/api/visits`, { method: "POST", headers: { origin, "user-agent": "Mozilla/5.0", ...headers }, body: JSON.stringify({ path, from }) }), env, {});
+const visitors = async (days = 7) => (await send("GET", `/api/account/admin/visitors?days=${days}`, { as: "gwen" })).json();
+
+test("page views are counted by day, page and site, with nothing else kept", async () => {
+  await page("/");
+  for (const from of ["https://www.example.com/a?q=secret", "http://news.example/", `${SITE}/shop/`, "javascript:alert(1)", ""]) assert.equal((await visit("/shop/airtag/", { from })).status, 204);
+  await visit("/help/");
+  const { days, pages: seen, sources } = await visitors();
+  assert.deepEqual([days.length, days.at(-1)], [7, { day: dayOf(Date.now()), views: 6 }]);
+  assert.deepEqual(seen, [{ name: "/shop/airtag/", views: 5 }, { name: "/help/", views: 1 }]);
+  assert.deepEqual(sources, [{ name: "example.com", views: 1 }, { name: "news.example", views: 1 }]);
+  assert.equal((await overview()).views, 6);
+});
+
+test("programs, people who don't want to be counted and made-up pages aren't counted", async () => {
+  await page("/");
+  for (const headers of [{ dnt: "1" }, { "sec-gpc": "1" }, { "user-agent": "Googlebot/2.1" }]) assert.equal((await visit("/", { headers })).status, 204);
+  await admin("/products/state", { id: "airtag", state: "hidden" });
+  for (const path of ["/admin/", "/no-such-page/", "/shop/airtag/", "/shop/gold/", "/order/?key=abc", "", null]) assert.equal((await visit(path)).status, 204, path);
+  assert.equal((await visit("/", { origin: "https://evil.example" })).status, 403);
+  env.VISIT_RATE_LIMIT = { limit: async () => ({ success: false }) };
+  assert.equal((await visit("/")).status, 429);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS count FROM visits").first()).count, 0);
+});
+
+test("every public page can be counted, a day has room for 100 sites, and counts go after 90 days", async () => {
+  await page("/");
+  const products = (await overview()).products.slice(0, 1);
+  const shop = JSON.parse(readFileSync("content/shop.json", "utf8"));
+  const paths = pages({ shop, products }, SITE).map(({ path }) => path).filter((path) => !["/admin/", "/404.html"].includes(path));
+  for (const path of paths) await visit(path);
+  assert.equal((await visitors()).days.at(-1).views, paths.length);
+  for (let i = 0; i < 102; i++) await visit("/", { from: `https://site${i}.example/` });
+  await visit("/", { from: "https://site1.example/" });
+  const { results } = await env.DB.prepare("SELECT name, count FROM visits WHERE kind = 'source'").all();
+  assert.equal(results.length, 100);
+  assert.equal(results.find(({ name }) => name === "site1.example").count, 2);
+  const add = (days) => env.DB.prepare("INSERT INTO visits VALUES (?, 'page', '/', 5)").bind(dayOf(Date.now() - days * 864e5)).run();
+  await add(89);
+  await add(90);
+  await deleteOldVisits(env);
+  assert.deepEqual((await visitors(90)).days[0].views, 5);
+  assert.equal((await env.DB.prepare("SELECT COUNT(DISTINCT day) AS days FROM visits").first()).days, 2);
+});
+
+test("saved replies are added, changed and deleted, and the list of changes names them", async () => {
+  const { id } = await (await admin("/replies/save", { name: " Late ", text: "Hi {name},\r\nsorry." })).json();
+  assert.deepEqual((await overview()).replies, [{ id, name: "Late", text: "Hi {name},\nsorry." }]);
+  for (const [field, body] of [["name", { name: "", text: "x" }], ["text", { name: "x", text: " " }], ["text", { name: "x", text: "x".repeat(2001) }]]) assert.equal((await (await admin("/replies/save", body)).json()).field, field);
+  await admin("/replies/save", { id, name: "Very late", text: "Sorry." });
+  assert.equal((await admin("/replies/save", { id: 999, name: "x", text: "x" })).status, 404);
+  await admin("/exported");
+  assert.deepEqual((await overview()).latest.map(({ action, title }) => [action, title]), [["list-downloaded", null], ["reply-changed", "Very late"], ["reply-added", "Very late"]]);
+  await admin("/replies/delete", { id });
+  assert.deepEqual((await overview()).replies, []);
+});
+
+test("the admin page's own sums: search words, first names, customers and spreadsheets", () => {
+  assert.ok(matches("jose lee", ["Lee", null, "Jos\u00e9"]));
+  assert.ok(!matches("rome", ["Pat Lee"]));
+  assert.deepEqual([fillReply("Hi {name}!", " Pat Lee"), fillReply("Hi {name}!", "$& Lee"), fillReply("Hi {name}!", "")], ["Hi Pat!", "Hi $&!", "Hi there!"]);
+  const orders = [{ email: "Pat@example.com", name: "Pat L", total: 500, payment: "paid", createdAt: 1 }, { email: "pat@example.com", name: "Pat", total: 300, payment: "none", createdAt: 2 }, { email: "x@example.com", name: "X", total: 900, payment: "waiting", createdAt: 9 }];
+  const messages = [{ email: "pat@example.com", name: "Pat Lee", account: "pat", createdAt: 3 }, { email: "new@example.com", name: "New", createdAt: 4 }];
+  assert.deepEqual(customersOf({ orders, messages }).map(({ name, account, orders: count, spent, messages: sent }) => [name, account, count, spent, sent]), [["New", "", 0, 0, 1], ["Pat Lee", "pat", 2, 800, 1]]);
+  assert.equal(spreadsheet({ a: "A", b: "B" }, [{ a: '=HYPERLINK("x")', b: 'Say "hi"\nthere', c: "left out" }]), '\ufeff"A","B"\r\n"\'=HYPERLINK(""x"")","Say ""hi""\nthere"\r\n');
 });

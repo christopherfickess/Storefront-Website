@@ -18,3 +18,8 @@ function showPhoto() {
 }
 showPhoto();
 document.addEventListener("account-hint", showPhoto);
+
+// Counts the page view (worker/visits.js): which page, and the address of the page with the link here. It stores nothing in the browser.
+if (navigator.doNotTrack !== "1" && !navigator.globalPrivacyControl) {
+  navigator.sendBeacon?.("/api/visits", JSON.stringify({ path: location.pathname, from: document.referrer }));
+}

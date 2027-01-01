@@ -5,7 +5,7 @@ import { openPhoto, productPhoto } from "../account/profile-photo.js";
 import { dollars } from "../price-rules.js";
 import { filterBar, mark, watchFilters } from "./admin-parts.js";
 
-const STATES = { selling: "For sale", "sold-out": "Sold out", hidden: "Hidden" };
+export const STATES = { selling: "For sale", "sold-out": "Sold out", hidden: "Hidden" };
 const priceOf = ({ price }) => dollars(Math.round(price * 100));
 
 export function showProducts(page, options) {

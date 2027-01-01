@@ -194,13 +194,27 @@ try {
     await page.click(".admin-tabs a[href='#messages']");
     await heading("Messages");
     await page.locator(".talk-text", { hasText: "Where is <b>my speaker</b>?" }).waitFor();
+    // A saved reply starts the answer, and what is typed stays.
+    await page.click(".admin-tabs a[href='#replies']");
+    await heading("Saved replies");
+    await page.fill("[data-form=new-reply] [name=name]", "Doorstep");
+    await page.fill("[data-form=new-reply] [name=text]", "Hi {name}, it is on your doorstep.");
+    await page.click("[data-form=new-reply] [type=submit]");
+    await status("Reply saved.");
+    await page.click("text=Add Order on its way");
+    await status("Reply saved.");
+    await look("replies");
+    await page.click(".admin-tabs a[href='#messages']");
+    await heading("Messages");
     await page.click("summary:has-text('Reply')");
-    await page.fill("[data-form=answer-0] textarea", "It is on your doorstep.");
+    await page.selectOption("[data-form=answer-0] [data-reply]", { label: "Order on its way" });
+    await page.selectOption("[data-form=answer-0] [data-reply]", { label: "Doorstep" });
+    assert.equal(await page.inputValue("[data-form=answer-0] textarea"), "Hi Pat, it is on your doorstep.");
     await page.click("[data-form=answer-0] [type=submit]");
     await status("Sent to Pat Lee.");
     assert.ok(clientEmails.some(({ to, subject }) => to[0] === "pat@example.com" && subject === "Your message to Shortlist"));
     await pat.page.click("text=See your messages");
-    await pat.page.locator(".talk-entry", { hasText: "It is on your doorstep." }).waitFor();
+    await pat.page.locator(".talk-entry", { hasText: "it is on your doorstep." }).waitFor();
     await shot(pat.page, "account");
     await pat.page.fill("[data-form=talk-0] textarea", "Found it, thanks!");
     await pat.page.click("[data-form=talk-0] [type=submit]");
@@ -214,6 +228,37 @@ try {
     await page.click("text=Mark as answered");
     await status("Marked as answered.");
     ok("a message about an order is answered from the admin page, read in the account, and answered back");
+  }
+  {
+    await newAddress();
+    const visitor = await browser.newContext({ userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36" });
+    const visitorPage = await visitor.newPage();
+    for (const path of ["/", "/shop/", "/shop/"]) {
+      const counted = visitorPage.waitForResponse("**/api/visits");
+      await visitorPage.goto(BASE + path);
+      assert.equal((await counted).status(), 204);
+    }
+    await visitor.close();
+    await page.click(".admin-tabs a[href='#visitors']");
+    await heading("Visitors");
+    await page.locator("h3", { hasText: "3 page views in 30 days" }).waitFor();
+    await page.locator(".visit-table tr", { hasText: "/shop/" }).first().waitFor();
+    await look("visitors");
+    await page.click("text=7 days");
+    await page.locator("h3", { hasText: "3 page views in 7 days" }).waitFor();
+    await page.click(".admin-tabs a[href='#search']");
+    await heading("Search");
+    await page.fill("[data-search]", "sam delivered");
+    await page.locator("[data-count]", { hasText: "1 result." }).waitFor();
+    await look("search");
+    const [file] = await Promise.all([page.waitForEvent("download"), page.click("[data-action=download-orders]")]);
+    assert.match(file.suggestedFilename(), /^shortlist-orders-[\d-]+\.csv$/);
+    const text = readFileSync(await file.path(), "utf8");
+    assert.ok(text.includes('"1001"') && text.includes("1 x Desk Speaker") && text.includes('"59.00"'), text);
+    await status("Downloaded.");
+    await page.click("text=Order 1001, Sam Sample");
+    await heading("Orders");
+    ok("visits are counted, and orders are found and downloaded");
   }
   {
     await newAddress();
@@ -232,7 +277,7 @@ try {
     await page.click(".admin-tabs a[href='#activity']");
     await heading("Activity");
     const log = await page.textContent(".admin-wide");
-    for (const text of ["Added a product (deleted since)", "Deleted a product", "Delivered order 1001", "An admin was added on GitHub"]) assert.ok(log.includes(text), text);
+    for (const text of ["Added a product (deleted since)", "Deleted a product", "Delivered order 1001", "An admin was added on GitHub", "Saved the reply Doorstep", "Downloaded a spreadsheet"]) assert.ok(log.includes(text), text);
     await look("activity");
     await page.evaluate(() => fetch("/api/account/sign-out", { method: "POST", body: "{}" })); // in another tab
     await page.click(".admin-tabs a[href='#orders']");
