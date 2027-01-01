@@ -48,7 +48,7 @@ function page(site, origin, { path, title, description, main, scripts = [], list
 ${main()}
   </main>
   <footer class="band">
-    <nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/help/">Delivery and returns</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/credits/">Photo credits</a></nav>
+    <nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/help/">Delivery and returns</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><a href="/credits/">Photo credits</a></nav>
     <p class="small">A demo with sample prices and policies. The products are real, and their names belong to their makers, who have nothing to do with this site.</p>
   </footer>
 </body>
@@ -202,7 +202,7 @@ const accountPage = (title, content, before = "") => `    <section class="band a
       <noscript><p>Accounts need JavaScript.</p></noscript>
       ${content}
     </section>`;
-const account = accountPage("Your account", "<shop-account></shop-account>", `<p class="box demo-note"><span><b>Demo accounts only.</b> Use a password you use nowhere else, and never enter card numbers. <a href="/privacy/#accounts">What we keep</a></span></p>
+const account = accountPage("Your account", "<shop-account></shop-account>", `<p class="box demo-note"><span><b>Demo accounts only.</b> Use a password you use nowhere else, and never enter card numbers. <a href="/privacy/#accounts">What we keep</a> and <a href="/security/">how it is protected</a>.</span></p>
       `);
 const security = accountPage("Security settings", "<shop-security></shop-security>", `<p><a class="text-link account-back" href="/account/">Your account</a></p>
       `);
@@ -236,6 +236,56 @@ const privacy = `    <article class="band text">
       <p>Without an account there are no cookies. Signing in sets one that keeps you signed in for up to 30 days, one that recognizes this browser for up to a year, so we can warn you about a new one, and one that lasts a few minutes while your sign-in is checked. Your browser also keeps a note that you are signed in, which shows your photo at the top of the page.</p>
       <p>We count how often each page is opened. The count has the page and, if you came from a link on another site, that site's name. It has nothing about you, stores nothing in your browser, and is deleted after 90 days. If your browser sends Do Not Track or Global Privacy Control, your visit isn't counted.</p>
       <p>There is no advertising, and nothing follows you around. The site is hosted by Cloudflare, which handles your IP address to deliver pages and stop abuse.</p>
+    </article>`;
+
+// This page is public: it says what is protected and why, but not exact limits, the admin page or Cloudflare's rules.
+// It describes the rest of worker/, public/_headers and .github/workflows/, so change it when they do.
+const protections = (items) => `<ul>${items.map(([name, text]) => `<li><b>${name}</b> ${text}</li>`).join("")}</ul>`;
+const protection = `    <article class="band text">
+      <h1>How this site is protected</h1>
+      <p class="lead">Shortlist is a demo shop, but the protection is real. This is how it works, and what happens when part of it fails.</p>
+      <h2>Signing in</h2>
+      ${protections([
+        ["Passkey or password.", "With a passkey, your fingerprint or face stays on your device and we hold only the public half of the key. There is no password to steal, and the passkey won't work on a look-alike site."],
+        ["A second step.", "You can add an authenticator app. Each of its codes works only once."],
+        ["Scrambled, not stored.", "Passwords go through scrypt, a one-way scramble that is slow on purpose, so stolen data is expensive to guess from. Sign-ins, backup codes and reset links are kept only as one-way scrambles too."],
+        ["Proof again for big changes.", "Changing how you sign in, or deleting the account, needs a recent sign-in."],
+        ["A warning by email.", "A sign-in from a new device or a changed password sends an email to your confirmed address."],
+        ["No hints for strangers.", "A wrong password and an unknown username get the same answer. So does asking for a reset link, whether or not the account exists."],
+      ])}
+      <h2>Orders and payments</h2>
+      ${protections([
+        ["No real money.", "This demo has no payment step, or Stripe's test mode, which only takes pretend cards. If somebody adds a key for real payments, the site refuses to use it."],
+        ["Card details never reach the site.", "When the test payment is on, you pay on Stripe's own page."],
+        ["The site sets the price.", "It adds up the order itself from its own list, so changing the page in your browser doesn't change the total."],
+        ["Payment notices are checked.", "An order only counts as paid when Stripe's signature on the notice is right, so nobody can fake a payment."],
+        ["A private link for each order.", "Its key is long and random, so it can't be worked out from the order number. The page leaves out your email address and street, in case you pass the link on."],
+      ])}
+      <h2>Slowing down abuse</h2>
+      <p>Orders, messages and accounts limit how many requests one network can send, and refuse requests sent from other websites. Creating an account, or writing to us without one, also needs Cloudflare's Turnstile, which tells people from bots. Account emails have limits too, so nobody can use the site to flood an inbox.</p>
+      <p>Wrong passwords are counted by account and by network. Too many pause password sign-in for a while. Passkeys and backup codes keep working, so someone else's guessing doesn't lock you out.</p>
+      <h2>What your browser is told to refuse</h2>
+      <p>The pages come with security headers, which are instructions for your browser.</p>
+      ${protections([
+        ["Content-Security-Policy.", "Scripts, styles, fonts and images load only from this site, and code written into a page doesn't run. The one outside script you can meet is the Turnstile check, on the account and contact pages."],
+        ["Strict-Transport-Security.", "After your first visit, your browser refuses to open the site without encryption."],
+        ["X-Frame-Options.", "No site can show these pages inside its own to trick you into clicking something."],
+        ["Permissions-Policy.", "The site gives up access to your camera, microphone, location and other device features."],
+        ["X-Content-Type-Options.", "Browsers treat each file as the type we say it is, so a harmless-looking file can't run as a script."],
+        ["Referrer-Policy.", "When you follow a link to another site, it learns which site you came from, but not which page. From an order's page it learns nothing at all."],
+      ])}
+      <h2>When something fails</h2>
+      ${protections([
+        ["The bot check.", "New accounts, and messages sent without one, wait until it is back. Nobody gets through unchecked, and existing accounts sign in as usual."],
+        ["The database.", "Signing in, ordering and writing to us stop, and the page says that it didn't work. The shop shows its last published list, so you can still look around."],
+        ["Stripe.", "The order isn't placed, and your bag stays as it was."],
+        ["Emails to you.", "Signing in still works, and a backup code covers a forgotten password. Our answers also show in your account if you were signed in when you wrote."],
+        ["A test.", "Tests try to break these rules on every change, and again before it goes live. If one fails then, the version that is already live stays up."],
+      ])}
+      <h2>A trade-off we chose</h2>
+      <p>A backup code gets you in without the authenticator app, because a lost phone usually takes the app with it. That makes each code as valuable as a key. The codes are long, random, shown once and work once, but please keep them somewhere safe.</p>
+      <h2>Your data</h2>
+      <p>The <a href="/privacy/">privacy page</a> lists what we keep and how to have it deleted. If you find a security problem, please <a href="/contact/">tell us</a>.</p>
     </article>`;
 
 // The owner's own photos, uploaded on the admin page, may have no author to name.
@@ -272,6 +322,7 @@ export function pages(content, origin) {
     make({ path: "/help/", title: "Delivery and returns", description: "Delivery times and costs, returns, and where the ratings come from.", main: () => help(shown), listed: true }),
     make({ path: "/contact/", title: "Write to us", description: "Ask about a product or a demo order.", main: () => contact, scripts: ["contact"], head: ACCOUNT_CSS, listed: true }),
     make({ path: "/privacy/", title: "Privacy", description: "What this demo shop does with what you type.", main: () => privacy, listed: true }),
+    make({ path: "/security/", title: "How this site is protected", description: "How this demo shop protects accounts and orders, and what happens when part of it fails.", main: () => protection, listed: true }),
     make({ path: "/credits/", title: "Photo credits", description: "Who took the photos in this shop, and their licenses.", main: () => credits(shown), listed: true }),
     make({ path: "/404.html", title: "Page not found", description: "This page does not exist.", main: () => notFound }),
   ];

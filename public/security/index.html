@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How this site is protected | Shortlist</title>
+  <meta name="description" content="How this demo shop protects accounts and orders, and what happens when part of it fails.">
+  <link rel="canonical" href="https://shop.starlight-dogfood.me/security/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Shortlist">
+  <meta property="og:title" content="How this site is protected">
+  <meta property="og:description" content="How this demo shop protects accounts and orders, and what happens when part of it fails.">
+  <meta property="og:url" content="https://shop.starlight-dogfood.me/security/">
+  <meta property="og:image" content="https://shop.starlight-dogfood.me/img/link-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#121212">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="demo" aria-label="About this website"><strong>Demo website template.</strong> Not a real business.</aside>
+  <header>
+    <a class="logo" href="/"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M0 2h22v4H0zM0 9h15v4H0z"/><path fill="#ff5a1f" d="M0 16h8v4H0z"/></svg>Shortlist</a>
+    <nav aria-label="Main"><a href="/shop/">Shop</a><a href="/help/">Help</a><a href="/bag/">Bag <span id="bag-count"></span></a><a href="/account/" id="account-link" aria-label="Your account"><svg class="person-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.8" r="4.6"/><path d="M3.6 21.4a8.4 8.4 0 0 1 16.8 0"/></svg></a></nav>
+  </header>
+  <main id="main">
+    <article class="band text">
+      <h1>How this site is protected</h1>
+      <p class="lead">Shortlist is a demo shop, but the protection is real. This is how it works, and what happens when part of it fails.</p>
+      <h2>Signing in</h2>
+      <ul><li><b>Passkey or password.</b> With a passkey, your fingerprint or face stays on your device and we hold only the public half of the key. There is no password to steal, and the passkey won't work on a look-alike site.</li><li><b>A second step.</b> You can add an authenticator app. Each of its codes works only once.</li><li><b>Scrambled, not stored.</b> Passwords go through scrypt, a one-way scramble that is slow on purpose, so stolen data is expensive to guess from. Sign-ins, backup codes and reset links are kept only as one-way scrambles too.</li><li><b>Proof again for big changes.</b> Changing how you sign in, or deleting the account, needs a recent sign-in.</li><li><b>A warning by email.</b> A sign-in from a new device or a changed password sends an email to your confirmed address.</li><li><b>No hints for strangers.</b> A wrong password and an unknown username get the same answer. So does asking for a reset link, whether or not the account exists.</li></ul>
+      <h2>Orders and payments</h2>
+      <ul><li><b>No real money.</b> This demo has no payment step, or Stripe's test mode, which only takes pretend cards. If somebody adds a key for real payments, the site refuses to use it.</li><li><b>Card details never reach the site.</b> When the test payment is on, you pay on Stripe's own page.</li><li><b>The site sets the price.</b> It adds up the order itself from its own list, so changing the page in your browser doesn't change the total.</li><li><b>Payment notices are checked.</b> An order only counts as paid when Stripe's signature on the notice is right, so nobody can fake a payment.</li><li><b>A private link for each order.</b> Its key is long and random, so it can't be worked out from the order number. The page leaves out your email address and street, in case you pass the link on.</li></ul>
+      <h2>Slowing down abuse</h2>
+      <p>Orders, messages and accounts limit how many requests one network can send, and refuse requests sent from other websites. Creating an account, or writing to us without one, also needs Cloudflare's Turnstile, which tells people from bots. Account emails have limits too, so nobody can use the site to flood an inbox.</p>
+      <p>Wrong passwords are counted by account and by network. Too many pause password sign-in for a while. Passkeys and backup codes keep working, so someone else's guessing doesn't lock you out.</p>
+      <h2>What your browser is told to refuse</h2>
+      <p>The pages come with security headers, which are instructions for your browser.</p>
+      <ul><li><b>Content-Security-Policy.</b> Scripts, styles, fonts and images load only from this site, and code written into a page doesn't run. The one outside script you can meet is the Turnstile check, on the account and contact pages.</li><li><b>Strict-Transport-Security.</b> After your first visit, your browser refuses to open the site without encryption.</li><li><b>X-Frame-Options.</b> No site can show these pages inside its own to trick you into clicking something.</li><li><b>Permissions-Policy.</b> The site gives up access to your camera, microphone, location and other device features.</li><li><b>X-Content-Type-Options.</b> Browsers treat each file as the type we say it is, so a harmless-looking file can't run as a script.</li><li><b>Referrer-Policy.</b> When you follow a link to another site, it learns which site you came from, but not which page. From an order's page it learns nothing at all.</li></ul>
+      <h2>When something fails</h2>
+      <ul><li><b>The bot check.</b> New accounts, and messages sent without one, wait until it is back. Nobody gets through unchecked, and existing accounts sign in as usual.</li><li><b>The database.</b> Signing in, ordering and writing to us stop, and the page says that it didn't work. The shop shows its last published list, so you can still look around.</li><li><b>Stripe.</b> The order isn't placed, and your bag stays as it was.</li><li><b>Emails to you.</b> Signing in still works, and a backup code covers a forgotten password. Our answers also show in your account if you were signed in when you wrote.</li><li><b>A test.</b> Tests try to break these rules on every change, and again before it goes live. If one fails then, the version that is already live stays up.</li></ul>
+      <h2>A trade-off we chose</h2>
+      <p>A backup code gets you in without the authenticator app, because a lost phone usually takes the app with it. That makes each code as valuable as a key. The codes are long, random, shown once and work once, but please keep them somewhere safe.</p>
+      <h2>Your data</h2>
+      <p>The <a href="/privacy/">privacy page</a> lists what we keep and how to have it deleted. If you find a security problem, please <a href="/contact/">tell us</a>.</p>
+    </article>
+  </main>
+  <footer class="band">
+    <nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/help/">Delivery and returns</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><a href="/credits/">Photo credits</a></nav>
+    <p class="small">A demo with sample prices and policies. The products are real, and their names belong to their makers, who have nothing to do with this site.</p>
+  </footer>
+</body>
+</html>

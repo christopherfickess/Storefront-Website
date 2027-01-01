@@ -169,4 +169,5 @@ wrangler.jsonc      Cloudflare settings: address, database, rate limits
 docs/               the font's license
 ```
 
-Photo credits are on the site's `/credits/` page.
+Photo credits are on the site's `/credits/` page. `/security/` tells visitors how the site is protected. It leaves out exact
+limits, the admin page and Cloudflare's rules on purpose, and its text is in `worker/pages.js`.
