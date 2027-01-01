@@ -12,14 +12,14 @@
   "workers_dev": false,
   "preview_urls": false,
 
-  // These run code: the API, the admin page, and what is drawn from the products in the database. Everything else is a
+  // These run code: the API, the admin page, and every page, which depend on the products and settings in the database. Everything else is a
   // plain file.
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "html_handling": "force-trailing-slash",
     "not_found_handling": "404-page", // public/404.html
-    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/", "/shop/*", "/credits/", "/js/catalog.js", "/sitemap.xml"]
+    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/", "/shop/*", "/bag/", "/checkout/", "/order/", "/account/*", "/help/", "/contact/", "/privacy/", "/security/", "/credits/", "/js/catalog.js", "/sitemap.xml"]
   },
 
   // Deletes old orders, messages and page views, once a day at 09:00 UTC.

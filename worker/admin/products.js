@@ -1,5 +1,6 @@
 // Products on the admin page: adding, changing, hiding, ordering and deleting them, and their photos.
 import { ApiError, base64Url, FieldError, inField, json, now, optionalText, tidyText } from "../account/http.js";
+import { asinFrom, readSelling } from "../selling.js";
 import { insertProduct } from "../shop.js";
 
 const MOST = 200;
@@ -38,6 +39,14 @@ function readDetails(value) {
   });
 }
 
+// Empty is fine: the button searches Amazon then.
+function readAsin(value) {
+  const text = String(value ?? "").trim();
+  const asin = text && asinFrom(text);
+  if (asin === null) throw new FieldError("amazon", "Open the product on amazon.com and copy the address from there. It has /dp/ and ten letters and digits in it.");
+  return asin;
+}
+
 const addressFor = (name) => name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60).replace(/^-|-$/g, "");
 
 const find = async (env, id) => {
@@ -48,14 +57,20 @@ const find = async (env, id) => {
 
 export async function saveProduct(request, env, body) {
   const old = body.id ? await find(env, body.id) : null;
+  // The price and the rating aren't shown next to links to Amazon, so they can be left empty there.
+  const { way } = await readSelling(env);
+  const canSkip = (...fields) => way === "affiliate" && fields.every((field) => !String(body[field] ?? "").trim());
   const product = {
+    state: "selling",
+    asin: readAsin(body.amazon),
+    why: maybe(body, "why", 600, "reason"),
     name: line(body, "name", 60, "a name"),
     maker: line(body, "maker", 60, "who makes it"),
     category: line(body, "category", 40, "a category"),
-    price: readPrice(body.price),
+    price: canSkip("price") ? 0 : readPrice(body.price),
     description: line(body, "description", 400, "a description"),
     details: readDetails(body.details),
-    rating: {
+    rating: canSkip("stars", "count", "source", "link", "date") ? { stars: 0, count: "", source: "", link: "", date: "" } : {
       stars: readStars(body.stars),
       count: line(body, "count", 40, "how many ratings there are"),
       source: line(body, "source", 60, "who reported the rating"),
@@ -74,9 +89,9 @@ export async function saveProduct(request, env, body) {
   if (path) product.photo.path = path;
 
   if (old) {
-    const { name, maker, category, price, description, details, photo, rating } = product;
-    await env.DB.prepare("UPDATE products SET name = ?, maker = ?, category = ?, price = ?, description = ?, details = ?, photo = ?, rating = ? WHERE id = ?")
-      .bind(name, maker, category, Math.round(price * 100), description, JSON.stringify(details), JSON.stringify(photo), JSON.stringify(rating), old.id).run();
+    const { name, maker, category, price, description, details, photo, rating, asin, why } = product;
+    await env.DB.prepare("UPDATE products SET name = ?, maker = ?, category = ?, price = ?, description = ?, details = ?, photo = ?, rating = ?, asin = ?, why = ? WHERE id = ?")
+      .bind(name, maker, category, Math.round(price * 100), description, JSON.stringify(details), JSON.stringify(photo), JSON.stringify(rating), asin, why, old.id).run();
     return json({ id: old.id });
   }
 

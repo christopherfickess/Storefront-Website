@@ -49,6 +49,8 @@ shop-admin { display: block; min-height: 70vh; }
 .admin-moves { display: flex; gap: 6px; }
 .admin-moves .button { width: 44px; padding: 0; }
 .admin-form { margin-top: 20px; }
+.admin-choice { align-items: start; }
+.admin-choice input { margin-top: 3px; }
 .admin-photo { display: flex; align-items: center; gap: 20px; }
 .admin-photo .tile { flex: none; width: 130px; }
 .admin-photo .account-hint { margin-top: 8px; }

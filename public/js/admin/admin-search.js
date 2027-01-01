@@ -21,7 +21,7 @@ const groupsOf = ({ orders, messages, products, replies }, typed) => [
     .map((message) => [message.name, `${STATUS[message.status]}, ${day(message.createdAt)}`, `#messages=${message.id}`])],
   ["Products", products
     .filter((product) => matches(typed, [product.name, product.maker, product.category, product.description]))
-    .map((product) => [product.name, `${STATES[product.state]}, ${dollars(Math.round(product.price * 100))}`, `#product=${product.id}`])],
+    .map((product) => [product.name, `${STATES[product.state]}, ${product.price ? dollars(Math.round(product.price * 100)) : "no price"}`, `#product=${product.id}`])],
   ["Saved replies", replies.filter((reply) => matches(typed, [reply.name, reply.text])).map((reply) => [reply.name, "", "#replies"])],
 ].filter(([, found]) => found.length);
 
@@ -40,7 +40,7 @@ const FILES = {
   },
   products: {
     columns: { name: "Name", maker: "Maker", category: "Category", price: "Price", state: "State", stars: "Stars", source: "Rating from" },
-    rows: ({ products }) => products.map((product) => ({ ...product, price: product.price.toFixed(2), state: STATES[product.state], stars: product.rating.stars, source: product.rating.source })),
+    rows: ({ products }) => products.map((product) => ({ ...product, price: product.price ? product.price.toFixed(2) : "", state: STATES[product.state], stars: product.rating.stars || "", source: product.rating.source })),
   },
 };
 

@@ -30,6 +30,8 @@ export function addToBag({ id, quantity }) {
 }
 
 export function showCount() {
+  const shown = document.querySelector("#bag-count");
+  if (!shown) return; // the shop links to Amazon
   const count = readBag().reduce((sum, line) => sum + line.quantity, 0);
-  document.querySelector("#bag-count").textContent = count || "";
+  shown.textContent = count || "";
 }

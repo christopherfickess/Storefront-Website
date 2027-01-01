@@ -45,13 +45,14 @@ const DONE = {
   "order-ordered": "Moved back to ordered:", "order-packed": "Packed", "order-shipped": "Shipped", "order-delivered": "Delivered", "order-deleted": "Deleted an order",
   "product-added": "Added", "product-changed": "Changed", "product-selling": "Put on sale:", "product-sold-out": "Marked as sold out:", "product-hidden": "Hid", "product-moved": "Moved on the list:", "product-deleted": "Deleted a product",
   "reply-added": "Saved the reply", "reply-changed": "Changed the saved reply", "reply-deleted": "Deleted a saved reply",
+  "shop-demo": "Set the shop to its demo checkout", "shop-affiliate": "Set the shop to Amazon links",
   "list-downloaded": "Downloaded a spreadsheet",
   "admin-added": "An admin was added on GitHub", "admin-removed": "An admin was removed on GitHub",
 };
 
 export function whatWasDone({ action, subject, title }) {
   const words = DONE[action] ?? action;
-  if (action.startsWith("admin-") || action.endsWith("-deleted") || action === "list-downloaded") return words;
+  if (/^(admin|shop)-/.test(action) || action.endsWith("-deleted") || action === "list-downloaded") return words;
   if (!title) return `${words} ${{ order: "an order", message: "somebody", product: "a product", reply: "" }[action.split("-")[0]]} (deleted since)`;
   return action.startsWith("product-") ? html`${words} <a href="#product=${subject}">${title}</a>` : `${words} ${title}`;
 }

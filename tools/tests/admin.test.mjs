@@ -10,6 +10,7 @@ import { sha256 } from "../../worker/account/http.js";
 import { PROTECTED_PATHS } from "../../worker/admin/index.js";
 import worker from "../../worker/index.js";
 import { deleteLoosePhotos } from "../../worker/shop.js";
+import { amazonLink, asinFrom } from "../../worker/selling.js";
 import { dayOf, deleteOldVisits } from "../../worker/visits.js";
 import { pages } from "../../worker/pages.js";
 import { customersOf, fillReply, matches, spreadsheet } from "../../public/js/admin/admin-data.js";
@@ -49,7 +50,7 @@ beforeEach(async () => {
   const now = Math.floor(Date.now() / 1000);
   const run = (sql) => env.DB.prepare(sql);
   await env.DB.batch([
-    ...["users", "orders", "products", "product_photos", "admin_activity", "visits", "saved_replies", "messages"].map((table) => run(`DELETE FROM ${table}`)),
+    ...["users", "orders", "products", "product_photos", "admin_activity", "visits", "saved_replies", "messages", "settings"].map((table) => run(`DELETE FROM ${table}`)),
     run("INSERT INTO users (id, name, created_at) VALUES ('gwen', 'Gwen', 1), ('pat', 'Pat', 1)"),
     run("INSERT INTO admins (user_id, since) VALUES ('gwen', 1)"),
     ...(await Promise.all(["gwen", "pat"].map(async (id) => env.DB.prepare("INSERT INTO sessions (token_hash, user_id, device, created_at, last_seen_at, verified_at, expires_at) VALUES (?, ?, '', ?3, ?3, ?3, ?3 + 9999)").bind(await sha256(id), id, now)))),
@@ -273,4 +274,63 @@ test("the admin page's own sums: search words, first names, customers and spread
   const messages = [{ email: "pat@example.com", name: "Pat Lee", account: "pat", createdAt: 3 }, { email: "new@example.com", name: "New", createdAt: 4 }];
   assert.deepEqual(customersOf({ orders, messages }).map(({ name, account, orders: count, spent, messages: sent }) => [name, account, count, spent, sent]), [["New", "", 0, 0, 1], ["Pat Lee", "pat", 2, 800, 1]]);
   assert.equal(spreadsheet({ a: "A", b: "B" }, [{ a: '=HYPERLINK("x")', b: 'Say "hi"\nthere', c: "left out" }]), '\ufeff"A","B"\r\n"\'=HYPERLINK(""x"")","Say ""hi""\nthere"\r\n');
+});
+
+const sell = (way, tag = "") => admin("/selling", { way, tag });
+const productForm = (product, more) => ({ ...product, ...product.rating, ...product.photo, details: "", amazon: product.asin, ...more });
+
+test("with Amazon links, no page shows a price, a rating, a bag or a checkout", async () => {
+  await page("/");
+  assert.equal((await sell("affiliate")).status, 200);
+  const content = { shop: JSON.parse(readFileSync("content/shop.json", "utf8")), products: (await overview()).products };
+  const paths = pages(content, SITE).map(({ path }) => path).filter((path) => !["/admin/", "/404.html"].includes(path));
+  for (const path of paths) {
+    const response = await send("GET", path);
+    if (["/bag/", "/checkout/"].includes(path)) { assert.equal(response.status, 404, path); continue; }
+    const text = (await response.text()).replace(/<script type="application.*?<\/script>/gs, "");
+    assert.equal(response.status, 200, path);
+    assert.doesNotMatch(text, /\$\d|class="rating"|from [\d,]+\+ ratings|href="\/bag\/"|As an Amazon Associate|4\.5/, path);
+  }
+  for (const path of ["/sitemap.xml", "/js/catalog.js"]) assert.doesNotMatch(await page(path), /\/bag\/|"price"/, path);
+  const shown = await page("/shop/airtag/");
+  assert.match(shown, /href="https:\/\/www\.amazon\.com\/s\?k=Apple\+AirTag" rel="nofollow noopener">View on Amazon</);
+  assert.equal((await order([{ id: "airtag", quantity: 1 }], 3499)).status, 404);
+  await sell("demo");
+  assert.equal(await page("/shop/airtag/"), readFileSync("public/shop/airtag/index.html", "utf8").replaceAll("https://shop.starlight-dogfood.me", SITE), "switching back leaves nothing behind");
+  assert.deepEqual((await overview()).latest.map(({ action }) => action), ["shop-demo", "shop-affiliate"]);
+});
+
+test("once the owner has an Associates ID, every link carries it and every page says so", async () => {
+  await page("/");
+  for (const tag of ["shop", "shop-2", "a b-20", '"><b>-20']) assert.equal((await (await sell("affiliate", tag)).json()).field, "tag", tag);
+  await sell("affiliate", " myshop-20 ");
+  const airtag = (await overview()).products.find(({ id }) => id === "airtag");
+  assert.equal((await admin("/products/save", productForm(airtag, { amazon: "https://www.amazon.com/Apple-AirTag/dp/b0abcd1234/ref=x?tag=other-20", why: "Because <i>keys</i>." }))).status, 200);
+  const shown = await page("/shop/airtag/");
+  assert.match(shown, /href="https:\/\/www\.amazon\.com\/dp\/B0ABCD1234\?tag=myshop-20" rel="sponsored nofollow noopener"/);
+  assert.match(shown, /Because &#60;i&#62;keys/);
+  for (const path of ["/", "/shop/", "/shop/airtag/", "/help/", "/privacy/", "/contact/"]) assert.match(await page(path), /As an Amazon Associate I earn from qualifying purchases\./, path);
+});
+
+test("a product can be added without a price for Amazon links, and stays out of the demo checkout until it has one", async () => {
+  await page("/");
+  const newPhoto = await addPhoto();
+  const bare = { ...NEW, newPhoto, price: "", stars: "", count: "", source: "", link: "", date: "" };
+  assert.equal((await (await admin("/products/save", bare)).json()).field, "price");
+  await sell("affiliate");
+  assert.equal((await (await admin("/products/save", { ...bare, stars: "4.7" })).json()).field, "count", "half a rating is a mistake");
+  assert.equal((await admin("/products/save", bare)).status, 200);
+  assert.equal((await send("GET", "/shop/kindle-paperwhite/")).status, 200);
+  await sell("demo");
+  assert.equal((await send("GET", "/shop/kindle-paperwhite/")).status, 404);
+  assert.doesNotMatch(await page("/js/catalog.js"), /kindle/);
+  assert.equal((await order([{ id: "kindle-paperwhite", quantity: 1 }], 599)).status, 400);
+});
+
+test("Amazon addresses are read, and others are refused", async () => {
+  for (const text of ["B0ABCD1234", "b0abcd1234", "https://www.amazon.com/dp/B0ABCD1234", "amazon.com/gp/product/B0ABCD1234?th=1", "https://www.amazon.com/Some-Name/dp/B0ABCD1234/ref=sr_1_1"]) assert.equal(asinFrom(text), "B0ABCD1234", text);
+  for (const text of ["https://amazon.com.evil.example/dp/B0ABCD1234", "https://evil.example/dp/B0ABCD1234", "https://amzn.to/abc", "https://www.amazon.com/", "javascript:alert(1)", "http://["]) assert.equal(asinFrom(text), null, text);
+  assert.equal(amazonLink({ asin: "", maker: "Apple, 1st generation", name: "A&B" }, "x-20"), "https://www.amazon.com/s?k=Apple+A%26B&tag=x-20");
+  const airtag = (await overview()).products.find(({ id }) => id === "airtag");
+  assert.equal((await (await admin("/products/save", productForm(airtag, { amazon: "https://amzn.to/abc" }))).json()).field, "amazon");
 });
