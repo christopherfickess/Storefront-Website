@@ -150,12 +150,14 @@ input[aria-invalid="true"] { border: 2px solid #b3261e; }
 .track .done { border-color: var(--accent); }
 #details .box { max-width: 560px; margin-bottom: 28px; }
 #details h2 { font-size: 20px; }
+.order-question { margin-bottom: 12px; }
 
 /* Pages of text */
 .questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 64px; margin-top: 32px; }
 .questions h2, .text h2 { font-size: 19px; letter-spacing: -0.015em; line-height: 1.3; }
 .questions p, .text p, .text li { color: #3d3d3d; }
 .questions p { margin-top: 6px; }
+.more { margin-top: 32px; }
 .text h2 { margin: 28px 0 6px; }
 .text li { padding: 8px 0; overflow-wrap: anywhere; }
 

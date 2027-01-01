@@ -37,6 +37,7 @@ jobs:
       - name: Set up Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CONTACT_TO: ${{ secrets.CONTACT_TO }}
         run: node tools/setup-cloudflare.mjs
       - name: Change the admins
         env:

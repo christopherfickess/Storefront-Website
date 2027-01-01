@@ -4,7 +4,7 @@
 .account h2 { font-size: 23px; }
 .account h2:focus { outline: none; }
 .account p + form, .account p + details { margin-top: 20px; }
-shop-account, shop-security { display: block; min-height: 340px; }
+shop-account, shop-security, shop-contact { display: block; min-height: 340px; }
 .demo-note { display: block; max-width: 700px; margin-bottom: 32px; }
 
 /* Panels */
@@ -58,6 +58,10 @@ shop-account, shop-security { display: block; min-height: 340px; }
 .show-password svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 .show-password[aria-pressed="false"] .eye-slash { display: none; }
 
+.account textarea, .account select { width: 100%; padding: 11px 14px; border: 1px solid var(--edge); border-radius: 10px; background: #fff; color: inherit; font: inherit; }
+.account textarea[aria-invalid="true"] { border: 2px solid var(--alert); }
+.field small { font-weight: 400; }
+
 /* Parts that open */
 .account details { margin-top: 20px; padding-top: 8px; border-top: 1px solid var(--line); }
 .account summary { padding: 10px 0; font-size: 15px; font-weight: 500; cursor: pointer; }
@@ -93,6 +97,20 @@ shop-account, shop-security { display: block; min-height: 340px; }
 .saved-product { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .saved-product:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .saved-product .tile { flex: none; width: 68px; border-radius: 10px; }
+
+/* Conversations, also on the admin page */
+.talk { display: grid; gap: 10px; margin-top: 16px; }
+.talk-entry { justify-self: start; max-width: 90%; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; overflow-wrap: anywhere; }
+.talk-entry.is-mine { justify-self: end; border-color: var(--tile); background: var(--tile); }
+.talk-from { font-size: 14px; font-weight: 600; }
+.talk-from span { margin-left: 6px; color: var(--soft); font-weight: 400; }
+.talk-text { margin-top: 4px; white-space: pre-line; overflow-wrap: anywhere; }
+.talk-files { margin-top: 4px; font-size: 14px; }
+.account .talk-entry details { margin-top: 8px; padding-top: 0; border-top: 0; }
+.account .security-list .account-talk { margin-top: 4px; }
+.account-talk form { margin-top: 20px; }
+.talk-new { margin-left: 8px; padding: 2px 11px; border-radius: 99px; background: var(--accent); font-size: 13px; font-weight: 600; }
+.account .talk-notice { margin: 4px 0 0; font-weight: 600; }
 
 /* Backup codes and the authenticator app */
 .code-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px 24px; margin-bottom: 20px; padding: 16px; border-radius: 10px; background: var(--tile); }

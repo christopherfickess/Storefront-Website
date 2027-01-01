@@ -2,11 +2,12 @@ import { callAccount } from "../account/account-api.js";
 import { AccountView } from "../account/account-view.js";
 import { html } from "../account/core.js";
 import { dollars } from "../price-rules.js";
+import { needsAnswer, showMessages } from "./admin-messages.js";
 import { showOrders, stageOf } from "./admin-orders.js";
 import { activityList, day, icon } from "./admin-parts.js";
 import { showProduct, showProducts } from "./admin-products.js";
 
-const TABS = [["overview", "Overview"], ["orders", "Orders"], ["products", "Products"], ["activity", "Activity"]];
+const TABS = [["overview", "Overview"], ["orders", "Orders"], ["messages", "Messages"], ["products", "Products"], ["activity", "Activity"]];
 const MONTH = 30 * 24 * 60 * 60;
 
 // <shop-admin>
@@ -33,10 +34,10 @@ export class AdminPage extends AccountView {
   // Shows a view with the menu above it. tab is the menu entry it belongs to.
   showTab(tab, view, options) {
     this.unsaved = false;
-    const waiting = { orders: this.data.orders.filter((order) => stageOf(order) === "ordered").length };
+    const waiting = { orders: this.data.orders.filter((order) => stageOf(order) === "ordered").length, messages: this.data.messages.filter(needsAnswer).length };
     this.show(html`
       <nav class="admin-tabs" aria-label="Admin">
-        ${TABS.map(([name, label]) => html`<a href="#${name}"${name === tab ? html` aria-current="page"` : ""}>${icon(name)}<span>${label}</span>${waiting[name] ? html`<span class="admin-count">${waiting[name]}<span class="unseen"> to pack</span></span>` : ""}</a>`)}
+        ${TABS.map(([name, label]) => html`<a href="#${name}"${name === tab ? html` aria-current="page"` : ""}>${icon(name)}<span>${label}</span>${waiting[name] ? html`<span class="admin-count">${waiting[name]}<span class="unseen"> waiting</span></span>` : ""}</a>`)}
       </nav>
       ${view}
     `, options);
@@ -60,6 +61,7 @@ export class AdminPage extends AccountView {
     if (this.data.state !== "ok") return this.showClosed(this.data.state);
     const [, name, value] = window.location.hash.match(/^#([a-z-]+)(?:=([\w-]+))?$/) || [];
     if (name === "orders") return showOrders(this, options, value);
+    if (name === "messages") return showMessages(this, options, value);
     if (name === "products") return showProducts(this, options);
     if (name === "product" && value) return showProduct(this, value, options);
     if (name === "new-product") return showProduct(this, "", options);
@@ -80,11 +82,13 @@ export class AdminPage extends AccountView {
   }
 
   showOverview(options) {
-    const { orders, products, latest } = this.data;
+    const { messages, orders, products, latest } = this.data;
+    const unanswered = messages.filter(needsAnswer);
     const at = (stage) => orders.filter((order) => stageOf(order) === stage);
     const recent = orders.filter((order) => stageOf(order) !== "not-paid" && order.createdAt > Date.now() / 1000 - MONTH);
     const toDo = [...at("ordered"), ...at("packed")].sort((a, b) => a.id - b.id);
     const tiles = [
+      [unanswered.length, "to answer", "#messages"],
       [at("ordered").length, "to pack", "#orders"],
       [at("packed").length, "to ship", "#orders"],
       [dollars(recent.reduce((sum, { total }) => sum + total, 0)), "demo sales in 30 days", "#orders"],
@@ -96,7 +100,7 @@ export class AdminPage extends AccountView {
       <div class="security-grid">
         <section class="panel" aria-labelledby="to-do-title">
           <h3 id="to-do-title">Next up</h3>
-          ${toDo.length ? html`<ul class="security-list">${toDo.slice(0, 6).map(({ id, number, name, status, createdAt }) => html`<li><a href="#orders=${id}">Order ${number}, ${name}</a><p class="security-when">${status === "ordered" ? "To pack" : "To ship"}, placed ${day(createdAt)}</p></li>`)}</ul>` : html`<p class="account-hint">All caught up. New orders show up here.</p>`}
+          ${toDo.length || unanswered.length ? html`<ul class="security-list">${unanswered.slice(0, 4).map(({ id, name, createdAt }) => html`<li><a href="#messages=${id}">Message from ${name}</a><p class="security-when">To answer, sent ${day(createdAt)}</p></li>`)}${toDo.slice(0, 6).map(({ id, number, name, status, createdAt }) => html`<li><a href="#orders=${id}">Order ${number}, ${name}</a><p class="security-when">${status === "ordered" ? "To pack" : "To ship"}, placed ${day(createdAt)}</p></li>`)}</ul>` : html`<p class="account-hint">All caught up. New orders and messages show up here.</p>`}
         </section>
         <section class="panel" aria-labelledby="latest-title">
           <h3 id="latest-title">Latest changes</h3>

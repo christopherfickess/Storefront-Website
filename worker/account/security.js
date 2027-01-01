@@ -7,6 +7,7 @@ import { acceptPassword, hasPassword, newPassword, replacePassword } from "./pas
 import { readPhoto } from "./photo.js";
 import { readProfile } from "./profile.js";
 import { newRecoveryCodes } from "./recovery.js";
+import { exportMessages } from "../messages.js";
 import { listSaved } from "./saved.js";
 import { endSession, findSession, markVerified, requireFreshSession, requireSession, SESSION_COOKIE } from "./sessions.js";
 
@@ -154,6 +155,7 @@ export async function downloadData(request, env) {
     authenticatorApp: access.authenticatorOn,
     savedProducts: savedProducts.map(({ product, createdAt }) => ({ product, saved: asDate(createdAt) })),
     orders: orders.map(({ key, createdAt, ...rest }) => ({ ...rest, placed: asDate(createdAt) })),
+    messages: await exportMessages(env, session.user_id),
   });
 }
 

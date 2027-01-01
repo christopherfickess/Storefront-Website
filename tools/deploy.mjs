@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const SECRETS = ["RESEND_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "TURNSTILE_SITE_KEY", "TURNSTILE_SECRET"];
+const SECRETS = ["CONTACT_TO", "RESEND_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "TURNSTILE_SITE_KEY", "TURNSTILE_SECRET"];
 
 const run = (wranglerArguments) => spawnSync("npx", wranglerArguments, { stdio: "inherit" }).status ?? 1;
 
@@ -18,7 +18,8 @@ if (migrated !== 0) {
 }
 
 const secrets = Object.fromEntries(SECRETS.map((name) => [name, process.env[name]?.trim()]).filter(([, value]) => value));
-if (!secrets.RESEND_API_KEY) console.log("::warning::RESEND_API_KEY is not set, so the site can't send PINs or password resets unless an earlier deploy had it.");
+if (!secrets.CONTACT_TO) console.log("::warning::CONTACT_TO is not set, so you get no email about new messages unless an earlier deploy had it. They still show on the admin page.");
+if (!secrets.RESEND_API_KEY) console.log("::warning::RESEND_API_KEY is not set, so the site can't send PINs, password resets or replies unless an earlier deploy had it.");
 const wranglerArguments = ["wrangler", "deploy", ...process.argv.slice(2)];
 const folder = mkdtempSync(join(tmpdir(), "deploy-"));
 try {

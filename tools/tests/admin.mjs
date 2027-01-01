@@ -1,5 +1,5 @@
 // The admin page from start to finish in a real browser: adding an admin, adding a product with a photo, changing and
-// hiding one, and following an order until it is delivered. Runs against the real Worker and a throwaway local
+// hiding one, following an order until it is delivered, and answering a message. Runs against the real Worker and a throwaway local
 // database, and nothing leaves this machine. SHOTS=folder saves screenshots.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -26,7 +26,7 @@ const resend = createServer((request, response) => {
 }).listen(4539);
 const pinFor = (address) => until(`a PIN for ${address}`, () => clientEmails.find(({ to, subject }) => to[0] === address && subject.includes("is your PIN"))?.subject.slice(0, 6));
 
-const server = spawn(process.execPath, [wrangler, "dev", "--port", String(PORT), "--host", `localhost:${PORT}`, "--upstream-protocol", "http", "--persist-to", folder, "--var", "RESEND_API_KEY:test", "--var", "RESEND_URL:http://localhost:4539/", "--show-interactive-dev-session=false"], { stdio: "ignore" });
+const server = spawn(process.execPath, [wrangler, "dev", "--port", String(PORT), "--host", `localhost:${PORT}`, "--upstream-protocol", "http", "--persist-to", folder, "--var", "CONTACT_TO:inbox@example.com", "--var", "REPLIES_ON:yes", "--var", "RESEND_API_KEY:test", "--var", "RESEND_URL:http://localhost:4539/", "--show-interactive-dev-session=false"], { stdio: "ignore" });
 process.on("exit", () => { server.kill(); rmSync(folder, { recursive: true, force: true }); });
 await until("wrangler dev", async () => { try { return (await fetch(`${BASE}/api/account`)).ok; } catch { return false; } });
 
@@ -178,6 +178,42 @@ try {
     await pat.page.reload();
     await pat.page.locator(".track [aria-current]", { hasText: "Delivered" }).waitFor();
     ok("an order moves along, and its page follows");
+  }
+  {
+    await Promise.all([newAddress(), pat.newAddress()]);
+    await pat.page.click("text=Ask about this order");
+    await pat.page.locator("[name=order]").waitFor();
+    assert.deepEqual([await pat.page.inputValue("[name=order]"), await pat.page.inputValue("[name=email]")], ["1001", "pat@example.com"]);
+    await accessible(pat.page);
+    await noSidewaysScroll(pat.page);
+    await shot(pat.page, "contact");
+    await pat.page.fill("[name=name]", "Pat Lee");
+    await pat.page.fill("[name=message]", "Where is <b>my speaker</b>?");
+    await pat.page.click("[data-form=contact] [type=submit]");
+    await pat.heading("Your message is sent");
+    await page.click(".admin-tabs a[href='#messages']");
+    await heading("Messages");
+    await page.locator(".talk-text", { hasText: "Where is <b>my speaker</b>?" }).waitFor();
+    await page.click("summary:has-text('Reply')");
+    await page.fill("[data-form=answer-0] textarea", "It is on your doorstep.");
+    await page.click("[data-form=answer-0] [type=submit]");
+    await status("Sent to Pat Lee.");
+    assert.ok(clientEmails.some(({ to, subject }) => to[0] === "pat@example.com" && subject === "Your message to Shortlist"));
+    await pat.page.click("text=See your messages");
+    await pat.page.locator(".talk-entry", { hasText: "It is on your doorstep." }).waitFor();
+    await shot(pat.page, "account");
+    await pat.page.fill("[data-form=talk-0] textarea", "Found it, thanks!");
+    await pat.page.click("[data-form=talk-0] [type=submit]");
+    await pat.status("Sent.");
+    await accessible(pat.page);
+    await page.goto(`${BASE}/admin/#overview`);
+    await heading("Overview");
+    await page.click("text=Message from Pat Lee");
+    await page.locator(".talk-entry", { hasText: "Found it, thanks!" }).waitFor();
+    await look("messages");
+    await page.click("text=Mark as answered");
+    await status("Marked as answered.");
+    ok("a message about an order is answered from the admin page, read in the account, and answered back");
   }
   {
     await newAddress();

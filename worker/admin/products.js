@@ -1,5 +1,5 @@
 // Products on the admin page: adding, changing, hiding, ordering and deleting them, and their photos.
-import { ApiError, base64Url, FieldError, json, now, optionalText, tidyText } from "../account/http.js";
+import { ApiError, base64Url, FieldError, inField, json, now, optionalText, tidyText } from "../account/http.js";
 import { insertProduct } from "../shop.js";
 
 const MOST = 200;
@@ -7,14 +7,6 @@ const MAX_BYTES = { small: 300_000, large: 1_200_000 }; // the page makes them s
 const STATES = ["selling", "sold-out", "hidden"];
 const LOWEST_STARS = 4.5; // what the shop promises, also in tools/lib/check-content.mjs
 
-// Runs a check from account/http.js, and says which field it was about.
-function inField(field, check) {
-  try {
-    return check();
-  } catch (error) {
-    throw new FieldError(field, error.message);
-  }
-}
 const line = (body, field, maxLength, what) => inField(field, () => tidyText(body[field], maxLength, what));
 const maybe = (body, field, maxLength, what) => inField(field, () => optionalText(body[field], maxLength, what));
 

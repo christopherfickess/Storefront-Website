@@ -20,6 +20,15 @@ export class FieldError extends ApiError {
   }
 }
 
+// Runs one of the checks below, and says which field it was about.
+export function inField(field, check) {
+  try {
+    return check();
+  } catch (error) {
+    throw new FieldError(field, error.message);
+  }
+}
+
 export function json(body, { status = 200, cookies = [] } = {}) {
   const headers = new Headers({ "content-type": "application/json; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store" });
   for (const cookie of cookies) headers.append("set-cookie", cookie);

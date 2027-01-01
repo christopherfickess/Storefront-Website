@@ -1,6 +1,7 @@
 import { STEPS } from "../html.js";
 import { dollars, findProduct } from "../pricing.js";
 import { html } from "./core.js";
+import { accountTalk, isWriting, newReplies, openReplies, watchAccountTalk } from "./account-conversation.js";
 import { callAccount } from "./account-api.js";
 import { setAccountHint } from "./account-hint.js";
 import { startBotCheck } from "./bot-check.js";
@@ -50,15 +51,24 @@ export class AccountPage extends AccountView {
     if (this.resetToken) return this.showReset();
     const account = await callAccount();
     this.signedOut = !account.signedIn;
+    if (window.location.hash === "#replies") this.wantsReplies = true; // also after signing in
     this.botCheckKey = account.botCheck;
     setAccountHint(account.signedIn ? { photo: account.photo } : null);
     if (account.signedIn) {
       // Drop #sign-in from the address, or signing out would open that form again.
       history.replaceState(null, "", window.location.pathname);
       this.showAccount(account, options);
+      if (this.wantsReplies) this.goToReplies();
     } else {
       this.showSignedOut();
     }
+  }
+
+  // Emails with a reply link here with #replies.
+  goToReplies() {
+    this.wantsReplies = false;
+    history.replaceState(null, "", window.location.pathname);
+    openReplies(this, this.account.messages);
   }
 
   // Shows the account again, but only if something is different.
@@ -69,13 +79,13 @@ export class AccountPage extends AccountView {
 
   // An open form or half a PIN is typing that isn't saved yet.
   isEditing() {
-    return Boolean(this.view.querySelector("details[open]") || this.view.querySelector("[data-form=email-pin]")?.elements.code.value);
+    return Boolean(this.view.querySelector("details[open]:not(.account-talk, .account-talk *)") || isWriting(this.view) || this.view.querySelector("[data-form=email-pin]")?.elements.code.value);
   }
 
   showSignedOut() {
     this.account = null;
     if (window.location.hash === "#sign-up") this.showSignUp();
-    else if (window.location.hash === "#sign-in") this.showSignIn();
+    else if (window.location.hash === "#sign-in" || this.wantsReplies) this.showSignIn();
     else this.showStart();
     if (window.location.hash === "#signed-out") {
       history.replaceState(null, "", window.location.pathname);
@@ -312,6 +322,30 @@ export class AccountPage extends AccountView {
     `;
   }
 
+  pastMessages(messages) {
+    return html`
+      <section class="panel" aria-labelledby="messages-title">
+        <h2 id="messages-title">Your messages</h2>
+        ${messages.length ? "" : html`<p>Messages you send while signed in show up here, with the answers. <a href="/contact/">Write to us</a>.</p>`}
+        <ul class="security-list">
+          ${messages.map(
+            (message, index) => html`
+              <li>
+                <div class="security-row">
+                  <div>
+                    <p class="talk-text">${message.message.length > 200 ? `${message.message.slice(0, 200)}\u2026` : message.message}</p>
+                    <p class="security-when">Sent ${day(message.createdAt)}${message.order ? `, about order ${message.order}` : ""}</p>
+                  </div>
+                  <button class="button compact ghost" type="button" data-action="remove-message-${index}">Remove<span class="unseen"> the message from ${day(message.createdAt)}</span></button>
+                </div>
+                ${accountTalk(message, index)}
+              </li>`
+          )}
+        </ul>
+      </section>
+    `;
+  }
+
   // The PIN form, for the last step of signing up and for the account page.
   // Phones may drop this page while the email is open, so it has to be in both.
   pinPanel(email, later) {
@@ -383,6 +417,7 @@ export class AccountPage extends AccountView {
           <div>
             <h2 id="account-title" tabindex="-1">Hello, ${account.name}</h2>
             <p>Member since ${day(account.createdAt)}</p>
+            ${newReplies(account.messages)}
           </div>
         </div>
         <div class="account-actions">
@@ -397,6 +432,7 @@ export class AccountPage extends AccountView {
         </div>
       </section>
       ${this.pastOrders(account.orders)}
+      ${this.pastMessages(account.messages)}
       ${this.savedProducts(account.savedProducts)}
       ${this.details(account)}
     `, options);
@@ -407,6 +443,14 @@ export class AccountPage extends AccountView {
         this.say("Removed from your saved products.");
       })
     );
+    account.messages.forEach((message, index) => {
+      watchAccountTalk(this, message, index, "messages");
+      this.onClick(`remove-message-${index}`, async () => {
+        await callAccount("/messages/remove", { id: message.id });
+        await this.load();
+        this.say("Removed from your account. We still have the message itself.");
+      });
+    });
     this.onSubmit("profile", async (fields) => {
       const { pinSent } = await callAccountVerified("/profile", typedProfile(fields));
       if (pinSent) return this.showPinStep(fields.email.value);
