@@ -3,8 +3,10 @@
 import { ApiError, json } from "../account/http.js";
 import { photoPath } from "../catalog.js";
 import { readProducts } from "../shop.js";
+import { canReply, sendReply } from "../conversation/index.js";
 import { adminOnly, findAdmin } from "./access.js";
 import { latestActivity, listActivity } from "./activity.js";
+import { deleteMessage, listMessages, markMessage } from "./messages.js";
 import { deleteOrder, listOrders, markOrder } from "./orders.js";
 import { addPhoto, deleteProduct, moveProduct, saveProduct, setState } from "./products.js";
 
@@ -13,13 +15,16 @@ async function overview(request, env) {
   const admin = await findAdmin(request, env);
   if (!admin) throw new ApiError(404, "Not found.");
   if (!admin.ready) return json({ state: "needs-two-steps" });
-  const [orders, products, latest] = await Promise.all([listOrders(env), readProducts(env), latestActivity(env, 5)]);
-  return json({ state: "ok", orders, products: products.map((product) => ({ state: "selling", ...product, picture: photoPath(product) })), latest });
+  const [messages, orders, products, latest] = await Promise.all([listMessages(env), listOrders(env), readProducts(env), latestActivity(env, 5)]);
+  return json({ state: "ok", canReply: canReply(env), messages, orders, products: products.map((product) => ({ state: "selling", ...product, picture: photoPath(product) })), latest });
 }
 
 // What each one does, and its name in the activity list if it changes something.
 const PROTECTED_ROUTES = {
   "GET /api/account/admin/activity": [listActivity],
+  "POST /api/account/admin/messages/mark": [markMessage, ({ status }) => `message-${status}`],
+  "POST /api/account/admin/messages/reply": [sendReply, "message-replied"],
+  "POST /api/account/admin/messages/delete": [deleteMessage, "message-deleted"],
   "POST /api/account/admin/orders/mark": [markOrder, ({ status }) => `order-${status}`],
   "POST /api/account/admin/orders/delete": [deleteOrder, "order-deleted"],
   "POST /api/account/admin/products/save": [saveProduct, ({ id }) => (id ? "product-changed" : "product-added")],

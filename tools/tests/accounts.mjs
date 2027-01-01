@@ -35,11 +35,12 @@ process.on("exit", () => { server.kill(); rmSync(folder, { recursive: true, forc
 for (let i = 0; ; i++) { try { if ((await fetch(`${BASE}/api/account`)).ok) break; } catch {} if (i > 120) throw new Error("wrangler dev did not start"); await new Promise((r) => setTimeout(r, 500)); }
 
 {
-  // Only the page with the sign-up form may load Cloudflare's bot check and open photos.
+  // Only the pages with the sign-up and contact forms may load Cloudflare's bot check and open photos.
   const policyOf = async (path) => (await fetch(BASE + path)).headers.get("content-security-policy");
   const [form, other] = [await policyOf("/account/"), await policyOf("/account/security/")];
   assert.equal(form.replace(" blob:", "").replace(" https://challenges.cloudflare.com", "").replace(" frame-src https://challenges.cloudflare.com;", ""), other);
   assert.ok(!other.includes("challenges"));
+  assert.equal(await policyOf("/contact/"), form.replace(" blob:", ""));
 }
 
 const ok = (message) => console.log("ok " + message);
@@ -453,6 +454,15 @@ try {
     await page.click("[data-action=passkey]");
     await status("doesn't know that passkey");
     ok("the data downloads, and a deleted account can't be signed in to");
+  }
+  {
+    const { page, heading, newAddress } = phone;
+    await newAddress();
+    await page.goto(`${BASE}/contact/`);
+    for (const [name, value] of Object.entries({ name: "Sam Lee", email: "sam@example.com", message: "Hello" })) await page.fill(`[name=${name}]`, value);
+    await page.click("[data-form=contact] [type=submit]");
+    await heading("Your message is sent");
+    ok("someone without an account can write after the bot check");
   }
   await phone.close();
 } finally { await browser.close(); server.kill(); resend.close(); }

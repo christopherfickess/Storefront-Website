@@ -6,6 +6,7 @@ const ICONS = {
   overview: "M4 11.5 12 5l8 6.5M6.5 10v9h11v-9",
   orders: "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8",
   products: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  messages: "M4 6h16v12H4zM4 7l8 6 8-6",
   activity: "M12 20a8 8 0 1 0-8-8M4 7v5h5M12 8v4.5l3 2",
 };
 export const icon = (name) => html`<svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}" /></svg>`;
@@ -36,6 +37,7 @@ export function watchFilters(root) {
 
 // The latest changes, on the overview and on the activity page. A product that is still there gets a link.
 const DONE = {
+  "message-new": "Reopened the message from", "message-answered": "Answered", "message-closed": "Closed the message from", "message-replied": "Replied to", "message-deleted": "Deleted a message",
   "order-ordered": "Moved back to ordered:", "order-packed": "Packed", "order-shipped": "Shipped", "order-delivered": "Delivered", "order-deleted": "Deleted an order",
   "product-added": "Added", "product-changed": "Changed", "product-selling": "Put on sale:", "product-sold-out": "Marked as sold out:", "product-hidden": "Hid", "product-moved": "Moved on the list:", "product-deleted": "Deleted a product",
   "admin-added": "An admin was added on GitHub", "admin-removed": "An admin was removed on GitHub",
@@ -44,7 +46,7 @@ const DONE = {
 export function whatWasDone({ action, subject, title }) {
   const words = DONE[action] ?? action;
   if (action.startsWith("admin-") || action.endsWith("-deleted")) return words;
-  if (!title) return `${words} ${action.startsWith("order-") ? "an order" : "a product"} (deleted since)`;
+  if (!title) return `${words} ${{ order: "an order", message: "somebody", product: "a product" }[action.split("-")[0]]} (deleted since)`;
   return action.startsWith("product-") ? html`${words} <a href="#product=${subject}">${title}</a>` : `${words} ${title}`;
 }
 export const whoDid = ({ who, action }) => who ?? (action.startsWith("admin-") ? "GitHub" : "A deleted account");

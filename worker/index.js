@@ -1,8 +1,10 @@
 // The site's server code. Cloudflare sends /api/*, /admin/ and the pages with products here (see run_worker_first in wrangler.jsonc),
-// serves every other path from public/, and runs scheduled() once a day.
+// serves every other path from public/, runs scheduled() once a day, and email() when a visitor answers an email.
 import { handleAccount } from "./account/index.js";
 import { adminPage } from "./admin/access.js";
 import { json, sameOrigin, tooMany } from "./http.js";
+import { receiveAnswer } from "./conversation/index.js";
+import { deleteOldMessages } from "./messages.js";
 import { deleteOldOrders, paymentNotice, placeOrder, showOrder } from "./orders.js";
 import { deleteLoosePhotos, showPhoto, showShop } from "./shop.js";
 import { paymentsOn } from "./stripe.js";
@@ -37,8 +39,14 @@ export default {
     }
   },
 
+  // An email to REPLY_ADDRESS (wrangler.jsonc): a visitor answered.
+  async email(message, env) {
+    await receiveAnswer(message, env);
+  },
+
   async scheduled(event, env) {
     await deleteOldOrders(env);
+    await deleteOldMessages(env);
     await deleteLoosePhotos(env, Math.floor(Date.now() / 1000));
   },
 };

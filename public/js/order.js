@@ -20,7 +20,8 @@ function show(order) {
     ? "If you just paid, this page updates by itself. If you left the payment page, your bag is still here and you can check out again."
     : `This is demo order ${order.number}, so nothing will be sent. Keep this page's address to come back to it.`;
   details.innerHTML = `${waiting ? "" : track(order.status)}
-    <div class="box"><h2>Going to ${escapeHtml(order.city)}, ${escapeHtml(order.state)}</h2>${lineList(order.lines)}${sums(order)}</div>`;
+    <div class="box"><h2>Going to ${escapeHtml(order.city)}, ${escapeHtml(order.state)}</h2>${lineList(order.lines)}${sums(order)}</div>
+    <p class="order-question"><a class="text-link" href="/contact/?order=${order.number}">Ask about this order</a></p>`;
 }
 
 function notFound() {

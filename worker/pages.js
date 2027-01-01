@@ -48,7 +48,7 @@ function page(site, origin, { path, title, description, main, scripts = [], list
 ${main()}
   </main>
   <footer class="band">
-    <nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/help/">Delivery and returns</a><a href="/privacy/">Privacy</a><a href="/credits/">Photo credits</a></nav>
+    <nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/help/">Delivery and returns</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/credits/">Photo credits</a></nav>
     <p class="small">A demo with sample prices and policies. The products are real, and their names belong to their makers, who have nothing to do with this site.</p>
   </footer>
 </body>
@@ -207,9 +207,12 @@ const account = accountPage("Your account", "<shop-account></shop-account>", `<p
 const security = accountPage("Security settings", "<shop-security></shop-security>", `<p><a class="text-link account-back" href="/account/">Your account</a></p>
       `);
 
+const contact = accountPage("Write to us", "<shop-contact></shop-contact>").replace("Accounts need", "This form needs");
+
 const help = ({ shop }) => `    <section class="band">
       <h1>Delivery and returns</h1>
       <div class="questions">${shop.questions.map(({ question, answer }) => `<div><h2>${escapeHtml(question)}</h2><p>${escapeHtml(answer)}</p></div>`).join("")}</div>
+      <p class="lead more">Is your question not here? <a href="/contact/">Write to us</a>.</p>
     </section>`;
 
 const privacy = `    <article class="band text">
@@ -220,9 +223,12 @@ const privacy = `    <article class="band text">
       <h2>Demo orders</h2>
       <p>When you place a demo order we save the email address, name, delivery address and products, so its page can show them. We don't email you, and nobody else gets your details. The people who run the shop see it on their own page, to follow the order. An order is deleted after 12 months, or after three days if its test payment was never made. The database can be put back to an earlier moment for up to 30 days, so a deleted order can remain there that long.</p>
       <p>If you are signed in when you order, the order is also in your account, and is deleted with it.</p>
+      <h2>Messages</h2>
+      <p>When you write to us we keep your name, email address, order number and message for 12 months, so we can answer. We get a copy by email. If we answer from the site, it keeps the emails between us with your message, and deletes them together. Our answers go out through Resend and yours come back through Cloudflare. Files you attach only go to our inbox.</p>
+      <p>If you were signed in, the message and our answers are also in your account, and are deleted with it. If you weren't, Cloudflare's Turnstile looks at your browser to tell people from bots.</p>
       <h2 id="accounts">Demo accounts</h2>
-      <p>An account is optional. It asks for a username and an email address. Your full name, phone number, home city and photo are optional. We only email you to confirm the address, to reset your password, and to warn you about sign-ins and changes. Those emails go through Resend.</p>
-      <p>The account also holds a scrambled copy of your password that can't be turned back, the public half of each passkey, scrambled copies of your backup codes, the secret for your authenticator app if you turn one on, the browser and time of each sign-in, the products you save, and your orders. Your fingerprint or face stays on your device and is never sent to us.</p>
+      <p>An account is optional. It asks for a username and an email address. Your full name, phone number, home city and photo are optional. We only email you about the account to confirm the address, to reset your password, and to warn you about sign-ins and changes. Those emails go through Resend.</p>
+      <p>The account also holds a scrambled copy of your password that can't be turned back, the public half of each passkey, scrambled copies of your backup codes, the secret for your authenticator app if you turn one on, the browser and time of each sign-in, the products you save, your orders and your messages. Your fingerprint or face stays on your device and is never sent to us.</p>
       <p>Creating an account runs Cloudflare's Turnstile, which looks at your browser to tell people from bots. To stop abuse we also keep a scrambled copy of your network address for about a day. The security settings have a button to download your data and one to delete the account at once.</p>
       <h2>Payments</h2>
       <p>If the test payment page is switched on, it is run by Stripe in its test mode. It takes pretend cards only, and we never see a card number. Stripe receives your email address and the products.</p>
@@ -263,6 +269,7 @@ export function pages(content, origin) {
     make({ path: "/account/security/", title: "Security settings", description: "Passkeys, devices, backup codes and your data.", main: () => security, scripts: ["account"], head: ACCOUNT_CSS }),
     make({ path: "/admin/", title: "Admin", description: "For the people who run the shop.", main: () => admin, scripts: ["admin"], head: `${ACCOUNT_CSS}\n  <link rel="stylesheet" href="/css/admin.css">` }),
     make({ path: "/help/", title: "Delivery and returns", description: "Delivery times and costs, returns, and where the ratings come from.", main: () => help(shown), listed: true }),
+    make({ path: "/contact/", title: "Write to us", description: "Ask about a product or a demo order.", main: () => contact, scripts: ["contact"], head: ACCOUNT_CSS, listed: true }),
     make({ path: "/privacy/", title: "Privacy", description: "What this demo shop does with what you type.", main: () => privacy, listed: true }),
     make({ path: "/credits/", title: "Photo credits", description: "Who took the photos in this shop, and their licenses.", main: () => credits(shown), listed: true }),
     make({ path: "/404.html", title: "Page not found", description: "This page does not exist.", main: () => notFound }),

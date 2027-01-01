@@ -6,7 +6,8 @@ name: Deploy
 #
 # Repository secrets (README.md explains how to get each one):
 #   CLOUDFLARE_API_TOKEN  lets this pipeline work in your Cloudflare account
-#   RESEND_API_KEY        sends visitors their PINs, password resets and alerts (optional)
+#   CONTACT_TO            your inbox, for emails about new messages (optional)
+#   RESEND_API_KEY        sends visitors their PINs, password resets, alerts and your replies (optional)
 #   STRIPE_SECRET_KEY     opens Stripe's test payment page (optional, test keys only)
 on:
   push:
@@ -39,6 +40,7 @@ jobs:
       - name: Set up Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CONTACT_TO: ${{ secrets.CONTACT_TO }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
         run: node tools/setup-cloudflare.mjs
 
@@ -47,9 +49,17 @@ jobs:
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CONTACT_TO: ${{ secrets.CONTACT_TO }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
         run: npm run deploy
+
+      # Lets the admin page send replies and receive the answers. A problem here is only a warning.
+      - name: Set up replies
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: node tools/setup-replies.mjs
 
       # A 403 counts as an answer: the site is up, but Cloudflare can refuse
       # automated visits from GitHub's servers.

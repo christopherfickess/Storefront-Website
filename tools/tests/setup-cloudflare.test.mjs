@@ -5,8 +5,8 @@ import { checkStripeKey, setUpCloudflare, setUpStripe } from "../setup-cloudflar
 
 const BOT_CHECK = { sitekey: "site-key", secret: "bot-secret" };
 
-function fakeCloudflare({ widgetsWork = true, zones = [{ id: "zone1", account: { id: "account1" } }], secrets } = {}) {
-  const databases = [], widgets = [], warnings = [];
+function fakeCloudflare({ widgetsWork = true, emailWorks = true, inbox = "owner@inbox.example", zones = [{ id: "zone1", account: { id: "account1" } }], secrets } = {}) {
+  const senders = [], inboxes = [], databases = [], widgets = [], warnings = [];
   const call = async (path, body) => {
     const { pathname } = new URL(path, "https://fake");
     if (pathname === "/zones") return zones;
@@ -16,10 +16,17 @@ function fakeCloudflare({ widgetsWork = true, zones = [{ id: "zone1", account: {
       if (body) widgets.push({ ...body, sitekey: "site-key" });
       return body || pathname.endsWith("/site-key") ? BOT_CHECK : widgets;
     }
+    if (pathname.includes("/email/")) {
+      if (!emailWorks) throw new Error("no permission");
+      const list = pathname.endsWith("/subdomains") ? senders : inboxes;
+      if (!body) return list;
+      list.push({ ...body, enabled: true });
+      return list.at(-1);
+    }
     if (secrets) return secrets;
     throw Object.assign(new Error("not found"), { status: 404 }); // the site was never deployed
   };
-  return { databases, widgets, warnings, run: () => setUpCloudflare({ call, domain: "site.example", host: "shop.site.example", worker: "site", database: "site-db", log: () => {}, warn: (text) => warnings.push(text) }) };
+  return { senders, inboxes, databases, widgets, warnings, run: () => setUpCloudflare({ call, domain: "site.example", host: "shop.site.example", worker: "site", database: "site-db", inbox, log: () => {}, warn: (text) => warnings.push(text) }) };
 }
 
 test("setup: the database and the bot check are created once", async () => {
@@ -39,6 +46,20 @@ test("setup: without the permission for the bot check the deploy goes on with a 
   const { warnings, run } = fakeCloudflare({ widgetsWork: false });
   assert.equal((await run()).botCheck, undefined);
   assert.match(warnings.join(), /Turnstile/);
+});
+
+test("setup: email is set up once, never prints the inbox, and its problems don't stop the deploy", async () => {
+  const { senders, inboxes, warnings, run } = fakeCloudflare();
+  await run();
+  await run();
+  assert.deepEqual([senders.length, senders[0].name, inboxes.length], [1, "site.example", 1]);
+  assert.match(warnings[0], /One click left/);
+  assert.ok(!warnings.join().includes("owner@inbox"));
+  for (const options of [{ inbox: undefined }, { emailWorks: false }]) {
+    const site = fakeCloudflare(options);
+    assert.equal((await site.run()).accountId, "account1");
+    assert.equal(site.warnings.length, 1);
+  }
 });
 
 test("setup: only Stripe's test keys are accepted", () => {

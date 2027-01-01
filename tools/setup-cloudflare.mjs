@@ -1,10 +1,11 @@
 // Prepares Cloudflare, and Stripe if there is a key for it, before a deploy. Run by .github/workflows/deploy.yml.
 //   1. Finds the account that holds the site's domain, for the deploy step.
 //   2. Creates the free database for orders and accounts.
-//   3. Creates the free bot check for sign-up.
-//   4. Tells Stripe where to send payment notices, once. Only test keys are accepted.
+//   3. Turns on email sending for the domain, and registers the owner's inbox. Cloudflare emails a new inbox a link to click.
+//   4. Creates the free bot check.
+//   5. Tells Stripe where to send payment notices, once. Only test keys are accepted.
 // It reads first and only adds what is missing, so running it again is safe.
-// A problem with the bot check is only a warning. Any other problem stops the deploy, and the site stays as it was.
+// A problem with email or the bot check is only a warning. Any other problem stops the deploy, and the site stays as it was.
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
@@ -41,6 +42,27 @@ async function setUpDatabase(call, accountId, name, log) {
   } catch (error) {
     throw new Error(`The database can't be set up, so nothing was deployed. Add the permission Account > D1 > Edit to the API token at https://dash.cloudflare.com/profile/api-tokens, then run this again. ${error.message}`);
   }
+}
+
+async function setUpEmailSending(call, zoneId, domain, log) {
+  const sendingPath = `/zones/${zoneId}/email/sending/subdomains`;
+  const sender = ((await call(sendingPath)) || []).find((candidate) => candidate.name === domain);
+  if (sender?.enabled) {
+    log(`Email sending is already on for ${domain}.`);
+    return;
+  }
+  await call(sendingPath, { name: domain }); // Cloudflare adds the DNS records itself
+  log(`Turned on email sending for ${domain}.`);
+}
+
+async function registerInbox(call, accountId, inbox, log, warn) {
+  const addressesPath = `/accounts/${accountId}/email/routing/addresses`;
+  const registered = (await call(`${addressesPath}?per_page=50`)) || [];
+  let address = registered.find((candidate) => candidate.email.toLowerCase() === inbox.toLowerCase());
+  if (!address) address = await call(addressesPath, { email: inbox });
+  // The address itself is never printed: logs can be read by anyone who can see the repository.
+  if (address.verified) log("The owner's inbox is confirmed.");
+  else warn("One click left: open the email Cloudflare sent to your CONTACT_TO inbox and confirm the address. You get no emails about messages until you do.");
 }
 
 // Returns the keys of the bot check. The secret is never printed.
@@ -94,10 +116,17 @@ export async function setUpStripe({ call, host, siteHasSecret, log }) {
 }
 
 // Returns the account's id, the names of the secrets the site already has and, if it could be set up, the bot check's keys.
-export async function setUpCloudflare({ call, domain, host, worker, database, log, warn }) {
+export async function setUpCloudflare({ call, domain, host, worker, database, inbox, log, warn }) {
   const [zone] = (await call(`/zones?name=${domain}`)) || [];
   if (!zone) throw new Error(`The API token can't see ${domain}. Check that the token's zone and account settings include it.`);
   await setUpDatabase(call, zone.account.id, database, log);
+  try {
+    await setUpEmailSending(call, zone.id, domain, log);
+    if (inbox) await registerInbox(call, zone.account.id, inbox, log, warn);
+    else warn("The CONTACT_TO secret is not set, so you get no emails about messages. They still show on the admin page.");
+  } catch (error) {
+    warn(`Emails to you about messages are not set up. Give the API token Account > Email Sending > Edit and Account > Email Routing Addresses > Edit, then run this again. ${error.message}`);
+  }
   let botCheck;
   try {
     botCheck = await setUpBotCheck(call, zone.account.id, `${database} sign-up`, host, log);
@@ -113,7 +142,7 @@ export function checkStripeKey(key) {
 }
 
 async function main() {
-  const { CLOUDFLARE_API_TOKEN, STRIPE_SECRET_KEY, GITHUB_ENV } = process.env;
+  const { CLOUDFLARE_API_TOKEN, CONTACT_TO, STRIPE_SECRET_KEY, GITHUB_ENV } = process.env;
   if (!CLOUDFLARE_API_TOKEN) throw new Error("The CLOUDFLARE_API_TOKEN secret is not set. README.md explains how to create it.");
   const stripeKey = STRIPE_SECRET_KEY?.trim();
   checkStripeKey(stripeKey);
@@ -126,6 +155,7 @@ async function main() {
     host,
     worker: config.name,
     database: config.d1_databases[0].database_name,
+    inbox: CONTACT_TO?.trim(),
     log: console.log,
     warn: (message) => console.log(`::warning::${message}`),
   });

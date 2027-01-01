@@ -4,7 +4,8 @@ A demo online shop for popular tech. It is a website template, not a real busine
 payments only work in Stripe's test mode. The products are real, the prices are samples.
 
 It is plain HTML, CSS and JavaScript, plus a small Cloudflare Worker that keeps the products and demo orders
-in a database and runs the demo accounts and the admin page. Two packages run in the Worker: `@simplewebauthn/server` checks passkeys and `uqr` draws a QR code.
+in a database and runs the demo accounts, messages and the admin page. Three packages run in the Worker: `@simplewebauthn/server` checks passkeys, `uqr` draws a QR code and
+`postal-mime` reads emails.
 `libheif-js` opens HEIC photos in the browser. The others in `package.json` are only for checking and deploying.
 
 ## Run it on your computer
@@ -45,8 +46,7 @@ database, and deploys to the address in `wrangler.jsonc`. It only adds what is m
 1. **Get a Cloudflare API token.** The one from the portfolio, the travel site or Fox & Fern works here too, if you
    saved it. To make a new one, open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=Storefront%20deploy).
    It fills in the first six permissions. Add the last four yourself, and choose only `starlight-dogfood.me` under
-   Zone Resources. The shop needs the email ones once it has messages, so adding them now saves
-   changing the token later.
+   Zone Resources.
 
    | Scope | Permission | Access | Why |
    | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ database, and deploys to the address in `wrangler.jsonc`. It only adds what is m
    | Zone | DNS | Edit | Add DNS records |
    | Zone | Zone | Read | Find the domain |
    | Account | D1 | Edit | Create and update the database |
-   | Account | **Turnstile** | Edit | Create the bot check for sign-up |
+   | Account | **Turnstile** | Edit | Create the bot check for sign-up and messages |
    | Account | **Email Sending** | Edit | Send messages to your inbox |
    | Account | **Email Routing Addresses** | Edit | Register your inbox |
    | Zone | **Email Routing Rules** | Edit | Bring answers to your replies back to the shop |
@@ -71,10 +71,11 @@ The shop works without these. Add the secrets in the same place, then run the wo
 
 | What it turns on | Secret | Where it comes from |
 | --- | --- | --- |
-| PINs, password resets and security alerts by email | `RESEND_API_KEY` | A [Resend key](https://resend.com/api-keys) with sending access to `mail.starlight-dogfood.me`, the domain the portfolio, the travel site and Fox & Fern use too |
+| An email to you when someone writes | `CONTACT_TO` | Your inbox. If it is new to Cloudflare, it gets an email with a link to click once |
+| PINs, password resets, security alerts and your replies by email | `RESEND_API_KEY` | A [Resend key](https://resend.com/api-keys) with sending access to `mail.starlight-dogfood.me`, the domain the portfolio, the travel site and Fox & Fern use too |
 | Stripe's test payment page | `STRIPE_SECRET_KEY` | A [test key](https://dashboard.stripe.com/test/apikeys), which starts with `sk_test_` |
 
-Without Resend, visitors can still sign up and sign in, and use a backup code if they forget their password.
+Without `CONTACT_TO`, messages still show on the admin page. Without Resend, visitors can still sign up and sign in, and use a backup code if they forget their password.
 Without Stripe an order is saved with no payment step. The workflow tells Stripe where to send payment notices.
 A key that takes real money stops the deploy, and the site ignores one too.
 
@@ -117,9 +118,27 @@ authenticator app, backup codes, a data download and a delete button.
 - **Orders** move from ordered to packed, shipped and delivered. The order's page and the customer's account follow.
 - **Products** can be added with a photo, changed, reordered, marked as sold out, hidden or deleted. The browser
   shrinks photos before it sends them, and they are kept in the database.
+- **Messages** are what the contact form sent, and can be answered there (see below).
 - **Activity** lists what admins changed, for 12 months.
 
 `npm run admin` tests all of it in a browser.
+
+## Messages
+
+The contact form at `/contact/` keeps each message in the database for 12 months and emails you a copy. Visitors
+without an account pass the bot check first.
+
+- **Your reply** goes out through Resend and counts toward its free 100 emails a day.
+- **Their answer** goes to `REPLY_ADDRESS` (`wrangler.jsonc`) with a key after a `+` that says which message it is
+  about. Cloudflare's Email Routing hands it to `worker/conversation/`, which keeps it under the message and emails
+  you that it came. Files aren't kept: the original email is forwarded to `CONTACT_TO`, and so is any answer that
+  can't be saved.
+- **In their account**, visitors who were signed in when they wrote also see the replies and can answer there, up to
+  20 times a day.
+- **Setup** is done by the deploy: `tools/setup-cloudflare.mjs` registers your inbox and `tools/setup-replies.mjs`
+  sends the reply address to the shop. Email Routing and its **subaddressing** setting have to be on for the domain,
+  and they are since the owner's other sites use them. Until replies work, **Reply by email** opens your own mail program.
+- `worker/conversation/` is the same on all four sites, except for `site.js`.
 
 ## Structure
 
@@ -132,6 +151,8 @@ public/             the site, published as it is. The build writes the pages, js
   js/admin/         the admin page
 worker/             server code: shop.js (products), pages.js (every page as HTML), orders.js, stripe.js, and
                     index.js with every /api/ address
+  messages.js       the contact form
+  conversation/     replies to messages, and the answers
   admin/            the admin page's server code, and who may open it
   account/          visitor accounts
 migrations/         the database, one file per change
