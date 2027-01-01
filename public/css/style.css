@@ -159,7 +159,7 @@ input[aria-invalid="true"] { border: 2px solid #b3261e; }
 .questions p { margin-top: 6px; }
 .more { margin-top: 32px; }
 .text h2 { margin: 28px 0 6px; }
-.text li { padding: 8px 0; overflow-wrap: anywhere; }
+.text li { max-width: 62ch; padding: 8px 0; overflow-wrap: anywhere; }
 
 footer { display: grid; gap: 14px; background: var(--tile); margin-top: auto; }
 footer nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
