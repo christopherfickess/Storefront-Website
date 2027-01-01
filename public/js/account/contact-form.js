@@ -1,5 +1,6 @@
 import { callAccount } from "./account-api.js";
 import { AccountView } from "./account-view.js";
+import { shop } from "../catalog.js";
 import { startBotCheck } from "./bot-check.js";
 import { html } from "./core.js";
 
@@ -18,7 +19,7 @@ export class ContactForm extends AccountView {
       <form class="panel" data-form="contact" aria-label="Write to us">
         <label class="field"><span>Your name</span><input name="name" value="${profile?.fullName}" required maxlength="100" autocomplete="name" /></label>
         <label class="field"><span>Email</span><input name="email" type="email" value="${profile?.email}" required maxlength="254" autocomplete="email" /></label>
-        <label class="field"><span>Order number <small>(optional)</small></span><input name="order" value="${/^\d{4,10}$/.test(order) ? order : ""}" inputmode="numeric" pattern="[0-9]{4,10}" title="An order number has only digits, like 1001." maxlength="10" autocomplete="off" /></label>
+        ${shop.affiliate && !order ? html`<input name="order" type="hidden" value="" />` : html`<label class="field"><span>Order number <small>(optional)</small></span><input name="order" value="${/^\d{4,10}$/.test(order) ? order : ""}" inputmode="numeric" pattern="[0-9]{4,10}" title="An order number has only digits, like 1001." maxlength="10" autocomplete="off" /></label>`}
         <label class="field"><span>Message</span><textarea name="message" rows="7" required maxlength="${MOST}"></textarea></label>
         <div class="unseen" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label></div>
         ${botCheck ? html`<div class="bot-check" data-bot-check></div>` : ""}

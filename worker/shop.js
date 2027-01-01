@@ -1,16 +1,17 @@
 // The products, in the database, and the pages that show them. The build puts the same pages in public/, drawn from
 // content/. Those are what visitors get if the database is down.
-import firstProducts from "../content/products.json" with { type: "json" };
-import shop from "../content/shop.json" with { type: "json" };
+import productsFile from "../content/products.json" with { type: "json" };
 import { pricesFor } from "../public/js/price-rules.js";
 import { catalogOf, catalogScript, cents } from "./catalog.js";
 import { pages, sitemap } from "./pages.js";
+import { readSelling, shopWith } from "./selling.js";
 
-const COLUMNS = ["id", "position", "state", "name", "maker", "category", "price", "description", "details", "photo", "rating"];
+const firstProducts = productsFile.map((product) => ({ state: "selling", asin: "", why: "", ...product }));
+const COLUMNS = ["id", "position", "state", "name", "maker", "category", "price", "description", "details", "photo", "rating", "asin", "why"];
 
 export function insertProduct(env, product, position) {
-  const { state = "selling", price, details, photo, rating } = product;
-  const row = { ...product, position, state, price: cents(price), details: JSON.stringify(details), photo: JSON.stringify(photo), rating: JSON.stringify(rating) };
+  const { price, details, photo, rating } = product;
+  const row = { ...product, position, price: cents(price), details: JSON.stringify(details), photo: JSON.stringify(photo), rating: JSON.stringify(rating) };
   return env.DB.prepare(`INSERT INTO products (${COLUMNS.join(", ")}) VALUES (${COLUMNS.map(() => "?").join(", ")}) ON CONFLICT DO NOTHING`).bind(...COLUMNS.map((name) => row[name]));
 }
 
@@ -24,19 +25,24 @@ export async function readProducts(env) {
   return firstProducts;
 }
 
-export const readCatalog = async (env) => catalogOf({ shop, products: await readProducts(env) });
+// The products with the words that go with how the shop sells.
+async function readContent(env) {
+  const [products, selling] = await Promise.all([readProducts(env), readSelling(env)]);
+  return { shop: shopWith(selling), products };
+}
+export const readCatalog = async (env) => catalogOf(await readContent(env));
 export const readPrices = async (env) => pricesFor(await readCatalog(env));
 
-// The shop's own pages, the visitor's list of prices and the sitemap.
+// The site's pages, the visitor's list of prices and the sitemap.
 export async function showShop(request, env) {
   const { origin, pathname, href } = new URL(request.url);
   if (!["GET", "HEAD"].includes(request.method)) return env.ASSETS.fetch(request);
   const file = (path = href) => env.ASSETS.fetch(new Request(new URL(path, origin)));
-  const [asset, products] = await Promise.all([
+  const [asset, content] = await Promise.all([
     file(),
-    readProducts(env).catch((error) => console.error("The products couldn't be read, so the page from the last build is shown:", error.message)),
+    readContent(env).catch((error) => console.error("The products couldn't be read, so the page from the last build is shown:", error.message)),
   ]);
-  if (!products || (asset.status >= 300 && asset.status < 400)) return asset;
+  if (!content || (asset.status >= 300 && asset.status < 400)) return asset;
 
   // The file brings its headers along (public/_headers).
   const draw = (text, { headers: fileHeaders }) => {
@@ -44,14 +50,13 @@ export async function showShop(request, env) {
     for (const name of ["etag", "content-length"]) headers.delete(name); // they were about the file
     return new Response(text, { headers });
   };
-  const content = { shop, products };
   if (pathname === "/js/catalog.js") return draw(catalogScript(catalogOf(content)), asset);
   const all = pages(content, origin);
   if (pathname === "/sitemap.xml") return draw(sitemap(all, origin), asset);
   const page = all.find(({ path }) => path === pathname);
   if (page) return draw(page.html, asset.ok ? asset : await file("/shop/")); // a product added on the admin page has no file
   if (all.some(({ path }) => path === `${pathname}/`)) return Response.redirect(`${origin}${pathname}/`, 307);
-  return asset.ok ? file("/no-such-page") : asset; // a hidden product still has a file
+  return asset.ok ? file("/no-such-page") : asset; // a hidden product still has a file, and so has the bag when the shop links to Amazon
 }
 
 // /api/photos/<id>-400.webp or -900.webp. The type is the one it was uploaded with. A new photo gets a new id.

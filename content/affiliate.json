@@ -1,0 +1,21 @@
+{
+  "tagline": "Tech worth keeping",
+  "description": "A short list of tech we'd suggest to a friend, with links to buy it on Amazon.",
+  "lead": "A few things we'd suggest to a friend, and why. When you find one you like, you buy it on Amazon.",
+  "promises": [
+    { "title": "Picked by people", "text": "Each product is here because somebody chose it." },
+    { "title": "You buy on Amazon", "text": "Their checkout, their delivery and their returns." },
+    { "title": "Today's price, over there", "text": "Prices change all day, so you see the real one on Amazon." }
+  ],
+  "howItWorks": [
+    { "title": "It does one job well", "text": "We say what it is good at, and who it is for." },
+    { "title": "The list stays short", "text": "A handful of products we'd suggest to a friend, not a wall of lookalikes." },
+    { "title": "It can lose its place", "text": "When something better comes along, the product comes off." }
+  ],
+  "questions": [
+    { "question": "Can I buy it here?", "answer": "No. Each product has a link to Amazon, and you order it there." },
+    { "question": "Why are there no prices?", "answer": "Amazon changes its prices all day. The one you see there is always the right one." },
+    { "question": "Who handles delivery and returns?", "answer": "Amazon does. Your order, payment and address never come through this site." },
+    { "question": "Are you connected to these brands?", "answer": "No. We only write about their products." }
+  ]
+}

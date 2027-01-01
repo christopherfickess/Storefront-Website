@@ -1,4 +1,5 @@
 import { STEPS } from "../html.js";
+import { shop } from "../catalog.js";
 import { dollars, findProduct } from "../pricing.js";
 import { html } from "./core.js";
 import { accountTalk, isWriting, newReplies, openReplies, watchAccountTalk } from "./account-conversation.js";
@@ -99,7 +100,7 @@ export class AccountPage extends AccountView {
         <section class="panel account-start" aria-labelledby="start-title">
           <span class="account-picture">${personIcon}</span>
           <h2 id="start-title" tabindex="-1">Welcome</h2>
-          <p>Save products for later and follow your orders on any device.</p>
+          <p>Save products for later${shop.affiliate ? "" : " and follow your orders"} on any device.</p>
           <a class="button" href="#sign-in">Sign in</a>
           <a class="button ghost" href="#sign-up">Create account</a>
         </section>
@@ -290,7 +291,7 @@ export class AccountPage extends AccountView {
               <li class="security-row">
                 <a class="saved-product" href="/shop/${id}/">
                   <span class="tile"><img src="${photo}-400.webp" alt="" width="400" height="400" loading="lazy" /></span>
-                  <span><b>${name}</b><span class="security-when">${soldOut ? "Sold out" : dollars(price)}, saved ${day(createdAt)}</span></span>
+                  <span><b>${name}</b><span class="security-when">${shop.affiliate ? "Saved" : `${soldOut ? "Sold out" : dollars(price)}, saved`} ${day(createdAt)}</span></span>
                 </a>
                 <button class="button compact ghost" type="button" data-action="remove-saved-${index}">Remove<span class="unseen"> ${name}</span></button>
               </li>`;
@@ -301,6 +302,7 @@ export class AccountPage extends AccountView {
   }
 
   pastOrders(orders) {
+    if (shop.affiliate && !orders.length) return ""; // it takes no new ones
     return html`
       <section class="panel" aria-labelledby="orders-title">
         <h2 id="orders-title">Your orders</h2>

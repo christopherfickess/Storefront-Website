@@ -261,6 +261,54 @@ try {
     ok("visits are counted, and orders are found and downloaded");
   }
   {
+    await Promise.all([newAddress(), pat.newAddress()]);
+    await page.goto(`${BASE}/admin/#products`);
+    await heading("Products");
+    await page.click("text=How the shop sells");
+    await heading("How the shop sells");
+    await page.check("[value=affiliate]");
+    await look("selling");
+    await page.click("[data-form=selling] [type=submit]");
+    await status("The shop links to Amazon now.");
+    await page.goto(`${BASE}/admin/#product=airtag`);
+    await heading("AirTag");
+    await page.fill("[name=amazon]", "https://www.amazon.com/Some-Name/dp/B0ABCD1234/ref=sr_1_1");
+    await page.fill("[name=why]", "It is small enough to forget about, which is the point of it.");
+    await page.click("[data-form=product] [type=submit]");
+    await status("Saved.");
+    const visitor = pat.page;
+    for (const [path, name] of [["/", "affiliate-home"], ["/shop/", "affiliate-list"], ["/shop/airtag/", "affiliate-product"], ["/help/"], ["/privacy/"], ["/security/"], ["/contact/"], ["/account/"]]) {
+      await visitor.goto(BASE + path);
+      await visitor.locator("h1").waitFor();
+      await accessible(visitor);
+      await noSidewaysScroll(visitor);
+      if (name) { await shot(visitor, name); await shot(visitor, `${name}-phone`, { width: 390 }); }
+    }
+    await visitor.goto(`${BASE}/shop/`);
+    await visitor.click("[data-category=Audio]");
+    await visitor.locator("#count", { hasText: "products shown" }).waitFor({ state: "attached" });
+    await visitor.goto(`${BASE}/shop/airtag/`);
+    assert.equal(await visitor.getAttribute(".amazon a", "href"), "https://www.amazon.com/dp/B0ABCD1234");
+    await visitor.click("#save");
+    await visitor.locator("#saved", { hasText: "Saved." }).waitFor();
+    await visitor.goto(`${BASE}/account/`);
+    await visitor.locator(".saved-product", { hasText: "AirTag" }).waitFor();
+    assert.ok(!(await visitor.textContent(".saved-product")).includes("$"));
+    await page.goto(`${BASE}/admin/#selling`);
+    await heading("How the shop sells");
+    await page.fill("[name=tag]", "myshop-20");
+    await page.click("[data-form=selling] [type=submit]");
+    await status("Saved.");
+    await visitor.goto(`${BASE}/shop/airtag/`);
+    assert.equal(await visitor.getAttribute(".amazon a", "href"), "https://www.amazon.com/dp/B0ABCD1234?tag=myshop-20");
+    await accessible(visitor);
+    await shot(visitor, "affiliate-product-with-id");
+    await page.check("[value=demo]");
+    await page.click("[data-form=selling] [type=submit]");
+    await status("The shop has its demo checkout.");
+    ok("the shop switches to Amazon links and back");
+  }
+  {
     await newAddress();
     await page.goto(`${BASE}/admin/#products`);
     await heading("Products");

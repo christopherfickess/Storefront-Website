@@ -7,7 +7,7 @@ import { checkContent } from "../lib/check-content.mjs";
 const publicFolder = new URL("../../public/", import.meta.url);
 const read = (name) => JSON.parse(readFileSync(new URL(`../../content/${name}.json`, import.meta.url), "utf8"));
 const problemsAfter = (change) => {
-  const content = { shop: read("shop"), products: read("products") };
+  const content = { shop: read("shop"), products: read("products"), affiliate: read("affiliate") };
   change(content);
   return checkContent(content, publicFolder);
 };
@@ -21,6 +21,7 @@ test("content: mistakes are found", () => {
     "the same product twice": ({ products }) => { products.push(products[0]); },
     "a hero that isn't sold": ({ shop }) => { shop.hero = "gold"; },
     "no source for the rating": ({ products }) => { delete products[0].rating.link; },
+    "a price next to Amazon links": ({ affiliate }) => { affiliate.lead = "From $29."; },
     "a rating under 4.5": ({ products }) => { products[0].rating.stars = 4.2; },
   };
   for (const [name, change] of Object.entries(mistakes)) assert.notEqual(problemsAfter(change).length, 0, name);

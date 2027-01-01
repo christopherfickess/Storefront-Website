@@ -6,14 +6,17 @@ import { dollars } from "../price-rules.js";
 import { filterBar, mark, watchFilters } from "./admin-parts.js";
 
 export const STATES = { selling: "For sale", "sold-out": "Sold out", hidden: "Hidden" };
-const priceOf = ({ price }) => dollars(Math.round(price * 100));
+const priceOf = ({ price }) => (price ? dollars(Math.round(price * 100)) : "No price");
+const noDemo = ({ price, rating }) => !price || !rating.stars;
 
 export function showProducts(page, options) {
-  const { products } = page.data;
+  const { products, selling } = page.data;
+  const affiliate = selling.way === "affiliate";
   page.showTab("products", html`
     <h2 class="admin-title" tabindex="-1">Products</h2>
     <p class="account-hint">In the order the shop lists them. Changes show on the site at once.</p>
-    <div class="account-actions admin-first"><a class="button compact" href="#new-product">Add a product</a></div>
+    <div class="account-actions admin-first"><a class="button compact" href="#new-product">Add a product</a><a class="button compact ghost" href="#selling">How the shop sells: ${affiliate ? "Amazon links" : "demo checkout"}</a></div>
+    ${!affiliate && products.some(noDemo) ? html`<p class="account-hint">Products without a price or rating aren't in the shop until you add them.</p>` : ""}
     ${filterBar(Object.entries(STATES), products.map(({ state }) => state))}
     <ul class="admin-products">
       ${products.map((product, index) => html`
@@ -58,7 +61,8 @@ const area = (label, name, value, rows, { hint, required = true, maxlength }) =>
 export function showProduct(page, id, options) {
   const product = page.data.products.find((one) => one.id === id);
   if (id && !product) return showProducts(page, options);
-  const { name, maker, category, price, description, details = [], photo = {}, rating = {}, state, picture } = product ?? {};
+  const { name, maker, category, price, description, asin, why, details = [], photo = {}, rating = {}, state, picture } = product ?? {};
+  const affiliate = page.data.selling.way === "affiliate";
   const categories = [...new Set(page.data.products.map((one) => one.category))];
   page.showTab("products", html`
     <p><a class="text-link" href="#products">All products</a></p>
@@ -78,20 +82,22 @@ export function showProduct(page, id, options) {
       </div>
       <div class="field-row">
         ${input("Name", "name", name, { maxlength: 60, hint: product ? "The page keeps its address when the name changes." : "" })}
-        ${input("Price in dollars", "price", price?.toFixed(2), { inputmode: "decimal", maxlength: 10, placeholder: "79.99" })}
+        ${input("Price in dollars", "price", price ? price.toFixed(2) : "", { required: !affiliate, hint: affiliate ? "Not shown next to Amazon links." : "", inputmode: "decimal", maxlength: 10, placeholder: "79.99" })}
         ${input("Maker", "maker", maker, { maxlength: 60 })}
         ${input("Category", "category", category, { maxlength: 40, list: "categories" })}
         <datalist id="categories">${categories.map((one) => html`<option value="${one}"></option>`)}</datalist>
       </div>
       ${area("Description", "description", description, 3, { maxlength: 400 })}
+      ${area("Why it's on the list", "why", why, 3, { required: false, maxlength: 600, hint: "In your own words: who it is for, what you like, and what you don't." })}
+      ${input("Its address on Amazon", "amazon", asin ? `https://www.amazon.com/dp/${asin}` : "", { required: false, maxlength: 1000, hint: "For Amazon links. Open the product on amazon.com and copy the address. Without one, the button searches Amazon for the name." })}
       ${area("Facts", "details", details.map((fact) => `${fact.name}: ${fact.value}`).join("\n"), 5, { required: false, maxlength: 3000, hint: "One on each line, like “Battery: About 40 hours”." })}
       <fieldset class="account-optional">
-        <legend>Rating <span>on Amazon, as reported by a news site</span></legend>
-        ${input("Stars", "stars", rating.stars, { type: "number", min: 4.5, max: 5, step: 0.1 })}
-        ${input("How many", "count", rating.count, { maxlength: 40, placeholder: "8,600+ ratings" })}
-        ${input("Reported by", "source", rating.source, { maxlength: 60 })}
-        ${input("When", "date", rating.date, { maxlength: 30, placeholder: "June 2026" })}
-        ${input("Address of the report", "link", rating.link, { type: "url", maxlength: 500, placeholder: "https://" })}
+        <legend>Rating <span>on Amazon, as reported by a news site${affiliate ? ". Not shown next to Amazon links, so it can stay empty." : ""}</span></legend>
+        ${input("Stars", "stars", rating.stars || "", { required: !affiliate, type: "number", min: 4.5, max: 5, step: 0.1 })}
+        ${input("How many", "count", rating.count, { required: !affiliate, maxlength: 40, placeholder: "8,600+ ratings" })}
+        ${input("Reported by", "source", rating.source, { required: !affiliate, maxlength: 60 })}
+        ${input("When", "date", rating.date, { required: !affiliate, maxlength: 30, placeholder: "June 2026" })}
+        ${input("Address of the report", "link", rating.link, { required: !affiliate, type: "url", maxlength: 500, placeholder: "https://" })}
       </fieldset>
       <fieldset class="account-optional">
         <legend>About the photo</legend>
@@ -141,9 +147,9 @@ export function showProduct(page, id, options) {
   });
 
   page.onSubmit("product", async (fields) => {
-    const values = Object.fromEntries(["name", "price", "maker", "category", "description", "details", "stars", "count", "source", "date", "link", "alt", "by", "page", "license"].map((field) => [field, fields[field].value]));
+    const values = Object.fromEntries(["name", "price", "maker", "category", "description", "why", "amazon", "details", "stars", "count", "source", "date", "link", "alt", "by", "page", "license"].map((field) => [field, fields[field].value]));
     const saved = await callAccount("/admin/products/save", { ...values, id, newPhoto });
-    await page.go(`#product=${saved.id}`, product ? "Saved. It is on the site now." : "Added. It is at the end of the list, and for sale.");
+    await page.go(`#product=${saved.id}`, product ? "Saved. It is on the site now." : "Added. It is at the end of the list.");
   });
   if (!product) return;
   for (const [value, label] of Object.entries(STATES)) {

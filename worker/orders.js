@@ -1,7 +1,8 @@
 // Demo orders: placing one, looking one up, and hearing from Stripe that one was paid.
 import { buyer } from "./account/saved.js";
 import { json, readJson } from "./http.js";
-import { readPrices } from "./shop.js";
+import { pricesFor } from "../public/js/price-rules.js";
+import { readCatalog } from "./shop.js";
 import { isFromStripe, paymentsOn, startPayment } from "./stripe.js";
 
 const DAY = 24 * 60 * 60;
@@ -36,7 +37,9 @@ export function readOrder(body, readLine) {
 export async function placeOrder(request, env) {
   const body = await readJson(request);
   if (body?.website) return json(400, { error: "not-accepted" }); // a field people don't see, so a program filled it in
-  const { findProduct, readLine, priceOfLine, totals } = await readPrices(env);
+  const catalog = await readCatalog(env);
+  if (catalog.shop.affiliate) return json(404, { error: "no-checkout" }); // it links to Amazon now
+  const { findProduct, readLine, priceOfLine, totals } = pricesFor(catalog);
   const { details, lines, problem } = readOrder(body, readLine);
   if (problem) return json(400, problem);
 

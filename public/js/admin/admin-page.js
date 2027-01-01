@@ -8,6 +8,7 @@ import { activityList, day, icon } from "./admin-parts.js";
 import { showProduct, showProducts } from "./admin-products.js";
 import { showReplies } from "./admin-replies.js";
 import { showSearch } from "./admin-search.js";
+import { showSelling } from "./admin-selling.js";
 import { showVisitors } from "./admin-visitors.js";
 
 const TABS = [["overview", "Overview"], ["orders", "Orders"], ["messages", "Messages"], ["products", "Products"], ["replies", "Replies"], ["visitors", "Visitors"], ["search", "Search"], ["activity", "Activity"]];
@@ -68,6 +69,7 @@ export class AdminPage extends AccountView {
     if (name === "products") return showProducts(this, options);
     if (name === "product" && value) return showProduct(this, value, options);
     if (name === "new-product") return showProduct(this, "", options);
+    if (name === "selling") return showSelling(this, options);
     if (name === "replies") return showReplies(this, options);
     if (name === "visitors") return showVisitors(this, value, options);
     if (name === "search") return showSearch(this, options);
@@ -88,17 +90,20 @@ export class AdminPage extends AccountView {
   }
 
   showOverview(options) {
-    const { messages, orders, products, views, latest } = this.data;
+    const { messages, orders, products, views, selling, latest } = this.data;
     const unanswered = messages.filter(needsAnswer);
     const at = (stage) => orders.filter((order) => stageOf(order) === stage);
     const recent = orders.filter((order) => stageOf(order) !== "not-paid" && order.createdAt > Date.now() / 1000 - MONTH);
     const toDo = [...at("ordered"), ...at("packed")].sort((a, b) => a.id - b.id);
     const tiles = [
       [unanswered.length, "to answer", "#messages"],
-      [at("ordered").length, "to pack", "#orders"],
-      [at("packed").length, "to ship", "#orders"],
-      [dollars(recent.reduce((sum, { total }) => sum + total, 0)), "demo sales in 30 days", "#orders"],
-      [products.filter(({ state }) => state === "selling").length, "products for sale", "#products"],
+      // Without a checkout no new orders come in.
+      ...(selling.way === "affiliate" && !toDo.length ? [] : [
+        [at("ordered").length, "to pack", "#orders"],
+        [at("packed").length, "to ship", "#orders"],
+        [dollars(recent.reduce((sum, { total }) => sum + total, 0)), "demo sales in 30 days", "#orders"],
+      ]),
+      [products.filter(({ state }) => (selling.way === "affiliate" ? state !== "hidden" : state === "selling")).length, selling.way === "affiliate" ? "products listed" : "products for sale", "#products"],
       [views.toLocaleString("en-US"), "page views in 30 days", "#visitors"],
     ];
     this.showTab("overview", html`

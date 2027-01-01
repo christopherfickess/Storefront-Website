@@ -107,6 +107,9 @@ header nav a:hover { text-decoration: underline; }
 .product > .tile { aspect-ratio: 1 / 0.92; }
 .product-text { display: grid; gap: 20px; }
 .product-text h1 { margin-top: 4px; font-size: clamp(32px, 3.8vw, 46px); }
+.product-text h2 { margin-bottom: 4px; font-size: 19px; }
+.amazon { display: grid; justify-items: start; gap: 10px; }
+.disclosure { margin: 10px 0 0; }
 .price { font-size: 24px; font-weight: 500; }
 #buy { display: flex; gap: 10px; }
 #buy .button { flex: 1; }

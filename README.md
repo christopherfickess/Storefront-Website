@@ -31,6 +31,7 @@ Chrome you already have.
 For the rest, edit the files in `content/`, run `npm run build`, and commit the result.
 
 - `content/shop.json`: the name, words, delivery price and questions
+- `content/affiliate.json`: the words when it links to Amazon
 - `content/products.json`: the products a new database starts with, and what visitors see if the database is
   down. Changing it later does nothing to products that are in the database already. Each needs two square photos with a see-through background,
   `public/img/products/<id>-400.webp` and `<id>-900.webp`, the photo's author and license, and where its rating
@@ -118,6 +119,7 @@ authenticator app, backup codes, a data download and a delete button.
 - **Orders** move from ordered to packed, shipped and delivered. The order's page and the customer's account follow.
 - **Products** can be added with a photo, changed, reordered, marked as sold out, hidden or deleted. The browser
   shrinks photos before it sends them, and they are kept in the database.
+- **How the shop sells** (on Products) switches between the demo checkout and Amazon links (see below).
 - **Messages** are what the contact form sent, and can be answered there (see below).
 - **Replies** are answers you send often. Pick one under a message, and it starts with the customer's first name.
 - **Visitors** has the page views of the last 90 days. They are counted without cookies, and nothing about the
@@ -127,6 +129,22 @@ authenticator app, backup codes, a data download and a delete button.
 - **Activity** lists what admins changed, for 12 months.
 
 `npm run admin` tests all of it in a browser.
+
+## Amazon links
+
+Instead of the demo checkout, the shop can send visitors to Amazon and earn its owner a commission. Switch it on the
+admin page, under **Products**, **How the shop sells**. Nothing is lost by switching back.
+
+- **Without an Associates ID** the links work and earn nothing, so the shop can be set up before you apply.
+- **With one**, every link carries it, and every page has the sentence Amazon requires.
+- **Each product** can have its address on Amazon and your own reason for listing it. Without an address, its button
+  searches Amazon for the name.
+- **No prices or star ratings.** Amazon only allows them through its own service, which needs sales first, so this
+  mode leaves them out. If the database is down, visitors see the last build, which is the demo shop.
+- **Before you apply**, take the demo notes off the site (the banner and footer in `worker/pages.js`) and read
+  [Amazon's rules](https://affiliate-program.amazon.com/help/operating/policies).
+
+The words for this mode are in `content/affiliate.json`, and the code is in `worker/selling.js`.
 
 ## Messages
 
@@ -158,6 +176,7 @@ worker/             server code: shop.js (products), pages.js (every page as HTM
                     index.js with every /api/ address
   messages.js       the contact form
   visits.js         counts page views
+  selling.js        the demo checkout or Amazon links
   conversation/     replies to messages, and the answers
   admin/            the admin page's server code, and who may open it
   account/          visitor accounts

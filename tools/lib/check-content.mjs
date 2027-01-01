@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 const isText = (value) => typeof value === "string" && value.trim() !== "";
 const isPrice = (value) => Number.isFinite(value) && value >= 0 && Number.isInteger(Math.round(value * 1e6) / 1e4);
 
-export function checkContent({ shop, products }, publicFolder) {
+export function checkContent({ shop, products, affiliate }, publicFolder) {
   const problems = [];
   const need = (ok, problem) => ok || problems.push(problem);
 
@@ -12,6 +12,13 @@ export function checkContent({ shop, products }, publicFolder) {
   need(isPrice(shop.delivery?.price) && isPrice(shop.delivery?.freeFrom), "shop: delivery needs a price and freeFrom in dollars");
   need(Number.isInteger(shop.maxOfOneProduct) && shop.maxOfOneProduct > 0, "shop: maxOfOneProduct must be a whole number above 0");
   need(products.some(({ id }) => id === shop.hero), `shop: hero "${shop.hero}" is not one of the products`);
+
+  // The words for when the shop links to Amazon, whose rules don't allow typed-in prices and ratings there.
+  need(["tagline", "description", "lead"].every((field) => isText(affiliate?.[field])), "affiliate: needs a tagline, description and lead");
+  for (const [list, fields] of Object.entries({ promises: ["title", "text"], howItWorks: ["title", "text"], questions: ["question", "answer"] })) {
+    need(affiliate?.[list]?.length && affiliate[list].every((item) => fields.every((field) => isText(item[field]))), `affiliate: every one of its ${list} needs ${fields.join(" and ")}`);
+  }
+  need(!/\$\d|\bstars?\b/i.test(JSON.stringify(affiliate)), "affiliate: leave out prices and star ratings");
 
   const ids = new Set();
   for (const product of products) {

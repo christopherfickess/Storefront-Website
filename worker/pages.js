@@ -3,6 +3,7 @@
 import { escapeHtml } from "../public/js/html.js";
 import { dollars } from "../public/js/price-rules.js";
 import { cents, photoPath } from "./catalog.js";
+import { amazonLink, DISCLOSURE, isListed } from "./selling.js";
 
 const STAR = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg>';
 const LOGO = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M0 2h22v4H0zM0 9h15v4H0z"/><path fill="#ff5a1f" d="M0 16h8v4H0z"/></svg>';
@@ -42,14 +43,14 @@ function page(site, origin, { path, title, description, main, scripts = [], list
   <aside class="demo" aria-label="About this website"><strong>Demo website template.</strong> Not a real business.</aside>
   <header>
     <a class="logo" href="/">${LOGO}${escapeHtml(site.name)}</a>
-    <nav aria-label="Main"><a href="/shop/">Shop</a><a href="/help/">Help</a><a href="/bag/">Bag <span id="bag-count"></span></a><a href="/account/" id="account-link" aria-label="Your account">${PERSON}</a></nav>
+    <nav aria-label="Main"><a href="/shop/">Shop</a><a href="/help/">Help</a>${site.affiliate ? "" : '<a href="/bag/">Bag <span id="bag-count"></span></a>'}<a href="/account/" id="account-link" aria-label="Your account">${PERSON}</a></nav>
   </header>
   <main id="main">
 ${main()}
   </main>
   <footer class="band">
-    <nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/help/">Delivery and returns</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><a href="/credits/">Photo credits</a></nav>
-    <p class="small">A demo with sample prices and policies. The products are real, and their names belong to their makers, who have nothing to do with this site.</p>
+    <nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/help/">${site.affiliate ? "How it works" : "Delivery and returns"}</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><a href="/credits/">Photo credits</a></nav>
+    ${site.tag ? `<p>${DISCLOSURE}</p>` : ""}<p class="small">${site.affiliate ? "A demo website. The products are real, and their names belong to their makers, who don't run this site." : "A demo with sample prices and policies. The products are real, and their names belong to their makers, who have nothing to do with this site."}</p>
   </footer>
 </body>
 </html>
@@ -58,12 +59,15 @@ ${main()}
 
 const rating = ({ stars, count }) => `<span class="rating">${STAR}<span><b>${stars}</b> from ${escapeHtml(count)} on Amazon</span></span>`;
 
-const card = (product) => `<a class="card" href="/shop/${product.id}/" data-in="${escapeHtml(product.category)}" data-price="${product.price}" data-stars="${product.rating.stars}">
+const card = (product, { affiliate }) => affiliate ? `<a class="card" href="/shop/${product.id}/" data-in="${escapeHtml(product.category)}">
+        <span class="tile"><img src="${photoPath(product)}-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <b>${escapeHtml(product.name)}</b><span class="small">${escapeHtml(product.maker)}</span>
+      </a>` : `<a class="card" href="/shop/${product.id}/" data-in="${escapeHtml(product.category)}" data-price="${product.price}" data-stars="${product.rating.stars}">
         <span class="tile"><img src="${photoPath(product)}-400.webp" alt="" width="400" height="400" loading="lazy"></span>
         <span class="card-top"><b>${escapeHtml(product.name)}</b><span>${product.state === "sold-out" ? "Sold out" : price(product)}</span></span>
         ${rating(product.rating)}
       </a>`;
-const cards = (products) => products.map(card).join("\n      ");
+const cards = (products, shop) => products.map((product) => card(product, shop)).join("\n      ");
 
 // The big photo is of one product. When the owner hides it, the first one on the list takes its place.
 function heroFigure(shop, products) {
@@ -74,28 +78,31 @@ function heroFigure(shop, products) {
   return `
       <figure>
         <img ${photo} alt="${escapeHtml(hero.photo.alt)}" width="${chosen ? 1016 : 900}" height="${chosen ? 820 : 900}" fetchpriority="high">
-        <figcaption><a href="/shop/${hero.id}/">${escapeHtml(hero.name)}</a>, ${price(hero)}</figcaption>
+        <figcaption><a href="/shop/${hero.id}/">${escapeHtml(hero.name)}</a>${shop.affiliate ? "" : `, ${price(hero)}`}</figcaption>
       </figure>`;
 }
 
 function home({ shop, products }) {
-  const best = products.filter(({ state }) => state !== "sold-out").sort((a, b) => b.rating.stars - a.rating.stars).slice(0, 4);
+  const best = (shop.affiliate ? products : products.filter(({ state }) => state !== "sold-out").sort((a, b) => b.rating.stars - a.rating.stars)).slice(0, 4);
+  const promises = shop.promises ?? [
+    { title: `Free delivery from $${shop.delivery.freeFrom}`, text: `$${shop.delivery.price} below that, anywhere in the US.` },
+    { title: "30 days to change your mind", text: "Send it back for a full refund." },
+    { title: "The rating behind every pick", text: "With where it came from, and when." },
+  ];
   return `    <section class="hero band">
       <div>
         <h1>${escapeHtml(shop.tagline)}</h1>
-        <p>Every product is rated 4.5 stars or more by thousands of buyers. No endless scrolling, no mystery brands.</p>
+        <p>${escapeHtml(shop.lead ?? "Every product is rated 4.5 stars or more by thousands of buyers. No endless scrolling, no mystery brands.")}</p>
         <a class="button" href="/shop/">See the list</a>
       </div>${heroFigure(shop, products)}
     </section>
     <section class="band promises" aria-label="What you get">
-      <p><b>Free delivery from $${shop.delivery.freeFrom}</b>$${shop.delivery.price} below that, anywhere in the US.</p>
-      <p><b>30 days to change your mind</b>Send it back for a full refund.</p>
-      <p><b>The rating behind every pick</b>With where it came from, and when.</p>
+      ${promises.map(({ title, text }) => `<p><b>${escapeHtml(title)}</b>${escapeHtml(text)}</p>`).join("\n      ")}
     </section>
     <section class="band">
       <div class="section-top"><h2>Top of the list</h2><a class="text-link" href="/shop/">See all ${products.length}</a></div>
       <div class="grid">
-      ${cards(best)}
+      ${cards(best, shop)}
       </div>
     </section>
     <section class="band dark how">
@@ -104,17 +111,17 @@ function home({ shop, products }) {
     </section>`;
 }
 
-function list({ products }) {
+function list({ shop, products }) {
   const categories = [...new Set(products.map(({ category }) => category))];
   return `    <section class="band">
-      <h1>The list</h1>
+      <h1>The list</h1>${shop.tag ? `\n      <p class="small disclosure">${DISCLOSURE}</p>` : ""}
       <div class="section-top filters">
         <div class="chips" role="group" aria-label="Category"><button type="button" data-category="" aria-pressed="true">All</button>${categories.map((name) => `<button type="button" data-category="${escapeHtml(name)}" aria-pressed="false">${escapeHtml(name)}</button>`).join("")}</div>
-        <select id="sort" aria-label="Sort"><option value="ours">Our order</option><option value="stars">Highest rated</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select>
+        ${shop.affiliate ? "" : `<select id="sort" aria-label="Sort"><option value="ours">Our order</option><option value="stars">Highest rated</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select>`}
       </div>
       <p id="count" class="unseen" role="status"></p>
       <div class="grid" id="products">
-      ${cards(products)}
+      ${cards(products, shop)}
       </div>
     </section>`;
 }
@@ -124,7 +131,10 @@ const buy = ({ id }) => `<form id="buy" data-product="${id}">
             <button class="button">Add to bag</button>
           </form>`;
 
-function detail(product, products) {
+const onAmazon = (product, { tag }) => `<div class="amazon"><a class="button" href="${escapeHtml(amazonLink(product, tag))}" rel="${tag ? "sponsored " : ""}nofollow noopener">View on Amazon</a>
+            <p class="small">${tag ? `Paid link. ${DISCLOSURE} ` : ""}You see today's price there, and buy it from Amazon.</p></div>`;
+
+function detail(product, products, shop) {
   const sameKind = (other) => Number(other.category === product.category);
   const others = products.filter((other) => other !== product).sort((a, b) => sameKind(b) - sameKind(a)).slice(0, 4);
   return `    <section class="band product-band">
@@ -133,20 +143,18 @@ function detail(product, products) {
         <div class="tile"><img src="${photoPath(product)}-900.webp" srcset="${photoPath(product)}-400.webp 400w, ${photoPath(product)}-900.webp 900w" sizes="(max-width: 760px) 80vw, 45vw" alt="${escapeHtml(product.photo.alt)}" width="900" height="900" fetchpriority="high"></div>
         <div class="product-text">
           <div><p class="small">${escapeHtml(product.maker)}</p><h1>${escapeHtml(product.name)}</h1></div>
-          <p class="price">${price(product)}</p>
-          <p>${escapeHtml(product.description)}</p>
-          ${product.state === "sold-out" ? `<p class="box"><b>Sold out right now.</b> Save it for later, and it will be in your account.</p>` : buy(product)}
+${shop.affiliate ? "" : `          <p class="price">${price(product)}</p>\n`}          <p>${escapeHtml(product.description)}</p>
+          ${product.why ? `<div><h2>Why it's on the list</h2><p>${escapeHtml(product.why)}</p></div>\n          ` : ""}${shop.affiliate ? onAmazon(product, shop) : product.state === "sold-out" ? `<p class="box"><b>Sold out right now.</b> Save it for later, and it will be in your account.</p>` : buy(product)}
           <div id="added" role="status"></div>
           <p class="save"><button type="button" class="text-button" id="save" data-product="${product.id}">Save for later</button><span id="saved" role="status"></span></p>
-          <div class="box">${rating(product.rating)}<p class="small">As reported by <a href="${escapeHtml(product.rating.link)}">${escapeHtml(product.rating.source)}</a>, ${escapeHtml(product.rating.date)}.</p></div>
-          <dl>${product.details.map(({ name, value }) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
+${shop.affiliate ? "" : `          <div class="box">${rating(product.rating)}<p class="small">As reported by <a href="${escapeHtml(product.rating.link)}">${escapeHtml(product.rating.source)}</a>, ${escapeHtml(product.rating.date)}.</p></div>\n`}          <dl>${product.details.map(({ name, value }) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
         </div>
       </div>
     </section>
     <section class="band also">
       <h2>Also on the list</h2>
       <div class="grid">
-      ${cards(others)}
+      ${cards(others, shop)}
       </div>
     </section>`;
 }
@@ -210,19 +218,22 @@ const security = accountPage("Security settings", "<shop-security></shop-securit
 const contact = accountPage("Write to us", "<shop-contact></shop-contact>").replace("Accounts need", "This form needs");
 
 const help = ({ shop }) => `    <section class="band">
-      <h1>Delivery and returns</h1>
-      <div class="questions">${shop.questions.map(({ question, answer }) => `<div><h2>${escapeHtml(question)}</h2><p>${escapeHtml(answer)}</p></div>`).join("")}</div>
+      <h1>${shop.affiliate ? "How it works" : "Delivery and returns"}</h1>
+      <div class="questions">${[...shop.questions, ...(shop.affiliate ? [{ question: "Do you earn money from this?", answer: shop.tag ? `Yes. ${DISCLOSURE} You pay the same either way.` : "No. This is a template, and its links to Amazon don't earn anything." }] : [])].map(({ question, answer }) => `<div><h2>${escapeHtml(question)}</h2><p>${escapeHtml(answer)}</p></div>`).join("")}</div>
       <p class="lead more">Is your question not here? <a href="/contact/">Write to us</a>.</p>
     </section>`;
 
-const privacy = `    <article class="band text">
+const privacy = ({ shop: { affiliate, tag } }) => `    <article class="band text">
       <h1>Privacy</h1>
       <p class="lead">This is a demo shop, so please don't enter real details. Here is what happens to what you type.</p>
-      <h2>Your bag</h2>
+${affiliate ? `      <h2>Links to Amazon</h2>
+      <p>You buy on Amazon, not here. When you follow a link there, Amazon learns that you came from this site${tag ? ", and may set a cookie so that we earn a commission" : ""}. Amazon's own privacy notice covers what happens next.${tag ? " Amazon tells us what was bought through our links, but not by whom." : ""}</p>
+      <h2>Demo orders</h2>
+      <p>This shop takes no orders. It may still hold demo orders from when it had a practice checkout: the email address, name, delivery address and products that were typed in. Each one is deleted 12 months after it was placed, and one in an account is deleted with it. The database can be put back to an earlier moment for up to 30 days, so a deleted order can remain there that long.</p>` : `      <h2>Your bag</h2>
       <p>What you put in your bag stays in your browser. We only receive it when you place an order.</p>
       <h2>Demo orders</h2>
       <p>When you place a demo order we save the email address, name, delivery address and products, so its page can show them. We don't email you, and nobody else gets your details. The people who run the shop see it on their own page, to follow the order. An order is deleted after 12 months, or after three days if its test payment was never made. The database can be put back to an earlier moment for up to 30 days, so a deleted order can remain there that long.</p>
-      <p>If you are signed in when you order, the order is also in your account, and is deleted with it.</p>
+      <p>If you are signed in when you order, the order is also in your account, and is deleted with it.</p>`}
       <h2>Messages</h2>
       <p>When you write to us we keep your name, email address, order number and message for 12 months, so we can answer. We get a copy by email. If we answer from the site, it keeps the emails between us with your message, and deletes them together. Our answers go out through Resend and yours come back through Cloudflare. Files you attach only go to our inbox.</p>
       <p>If you were signed in, the message and our answers are also in your account, and are deleted with it. If you weren't, Cloudflare's Turnstile looks at your browser to tell people from bots.</p>
@@ -230,18 +241,17 @@ const privacy = `    <article class="band text">
       <p>An account is optional. It asks for a username and an email address. Your full name, phone number, home city and photo are optional. We only email you about the account to confirm the address, to reset your password, and to warn you about sign-ins and changes. Those emails go through Resend.</p>
       <p>The account also holds a scrambled copy of your password that can't be turned back, the public half of each passkey, scrambled copies of your backup codes, the secret for your authenticator app if you turn one on, the browser and time of each sign-in, the products you save, your orders and your messages. Your fingerprint or face stays on your device and is never sent to us.</p>
       <p>Creating an account runs Cloudflare's Turnstile, which looks at your browser to tell people from bots. To stop abuse we also keep a scrambled copy of your network address for about a day. The security settings have a button to download your data and one to delete the account at once.</p>
-      <h2>Payments</h2>
-      <p>If the test payment page is switched on, it is run by Stripe in its test mode. It takes pretend cards only, and we never see a card number. Stripe receives your email address and the products.</p>
-      <h2>Cookies and tracking</h2>
+${affiliate ? "" : `      <h2>Payments</h2>
+      <p>If the test payment page is switched on, it is run by Stripe in its test mode. It takes pretend cards only, and we never see a card number. Stripe receives your email address and the products.</p>\n`}      <h2>Cookies and tracking</h2>
       <p>Without an account there are no cookies. Signing in sets one that keeps you signed in for up to 30 days, one that recognizes this browser for up to a year, so we can warn you about a new one, and one that lasts a few minutes while your sign-in is checked. Your browser also keeps a note that you are signed in, which shows your photo at the top of the page.</p>
       <p>We count how often each page is opened. The count has the page and, if you came from a link on another site, that site's name. It has nothing about you, stores nothing in your browser, and is deleted after 90 days. If your browser sends Do Not Track or Global Privacy Control, your visit isn't counted.</p>
-      <p>There is no advertising, and nothing follows you around. The site is hosted by Cloudflare, which handles your IP address to deliver pages and stop abuse.</p>
+      <p>${affiliate ? "Nothing on this site follows you around." : "There is no advertising, and nothing follows you around."} The site is hosted by Cloudflare, which handles your IP address to deliver pages and stop abuse.</p>
     </article>`;
 
 // This page is public: it says what is protected and why, but not exact limits, the admin page or Cloudflare's rules.
 // It describes the rest of worker/, public/_headers and .github/workflows/, so change it when they do.
 const protections = (items) => `<ul>${items.map(([name, text]) => `<li><b>${name}</b> ${text}</li>`).join("")}</ul>`;
-const protection = `    <article class="band text">
+const protection = ({ shop: { affiliate } }) => `    <article class="band text">
       <h1>How this site is protected</h1>
       <p class="lead">Shortlist is a demo shop, but the protection is real. This is how it works, and what happens when part of it fails.</p>
       <h2>Signing in</h2>
@@ -253,16 +263,20 @@ const protection = `    <article class="band text">
         ["A warning by email.", "A sign-in from a new device or a changed password sends an email to your confirmed address."],
         ["No hints for strangers.", "A wrong password and an unknown username get the same answer. So does asking for a reset link, whether or not the account exists."],
       ])}
-      <h2>Orders and payments</h2>
+${affiliate ? `      <h2>Buying</h2>
+      ${protections([
+        ["You buy on Amazon.", "No card number or delivery address is ever typed in here."],
+        ["Links say where they go.", "They lead straight to amazon.com, without a stop in between."],
+      ])}` : `      <h2>Orders and payments</h2>
       ${protections([
         ["No real money.", "This demo has no payment step, or Stripe's test mode, which only takes pretend cards. If somebody adds a key for real payments, the site refuses to use it."],
         ["Card details never reach the site.", "When the test payment is on, you pay on Stripe's own page."],
         ["The site sets the price.", "It adds up the order itself from its own list, so changing the page in your browser doesn't change the total."],
         ["Payment notices are checked.", "An order only counts as paid when Stripe's signature on the notice is right, so nobody can fake a payment."],
         ["A private link for each order.", "Its key is long and random, so it can't be worked out from the order number. The page leaves out your email address and street, in case you pass the link on."],
-      ])}
+      ])}`}
       <h2>Slowing down abuse</h2>
-      <p>Orders, messages and accounts limit how many requests one network can send, and refuse requests sent from other websites. Creating an account, or writing to us without one, also needs Cloudflare's Turnstile, which tells people from bots. Account emails have limits too, so nobody can use the site to flood an inbox.</p>
+      <p>${affiliate ? "Messages" : "Orders, messages"} and accounts limit how many requests one network can send, and refuse requests sent from other websites. Creating an account, or writing to us without one, also needs Cloudflare's Turnstile, which tells people from bots. Account emails have limits too, so nobody can use the site to flood an inbox.</p>
       <p>Wrong passwords are counted by account and by network. Too many pause password sign-in for a while. Passkeys and backup codes keep working, so someone else's guessing doesn't lock you out.</p>
       <h2>What your browser is told to refuse</h2>
       <p>The pages come with security headers, which are instructions for your browser.</p>
@@ -277,8 +291,8 @@ const protection = `    <article class="band text">
       <h2>When something fails</h2>
       ${protections([
         ["The bot check.", "New accounts, and messages sent without one, wait until it is back. Nobody gets through unchecked, and existing accounts sign in as usual."],
-        ["The database.", "Signing in, ordering and writing to us stop, and the page says that it didn't work. The shop shows its last published list, so you can still look around."],
-        ["Stripe.", "The order isn't placed, and your bag stays as it was."],
+        ["The database.", `Signing in${affiliate ? "" : ", ordering"} and writing to us stop, and the page says that it didn't work. The shop shows its last published list, so you can still look around.`],
+        ...(affiliate ? [] : [["Stripe.", "The order isn't placed, and your bag stays as it was."]]),
         ["Emails to you.", "Signing in still works, and a backup code covers a forgotten password. Our answers also show in your account if you were signed in when you wrote."],
         ["A test.", "Tests try to break these rules on every change, and again before it goes live. If one fails then, the version that is already live stays up."],
       ])}
@@ -305,24 +319,26 @@ const admin = accountPage("Admin", "<shop-admin></shop-admin>");
 
 export function pages(content, origin) {
   const { shop } = content;
-  const products = content.products.filter(({ state }) => state !== "hidden");
+  const products = content.products.filter((product) => isListed(product, shop));
   const shown = { shop, products };
   const make = (fields) => page(shop, origin, fields);
   const productData = (product) => `\n  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: product.name, brand: product.maker.split(",")[0], description: product.description, image: `${origin}${photoPath(product)}-900.webp` }).replace(/</g, "\\u003c")}</script>`;
   return [
     make({ path: "/", description: shop.description, main: () => home(shown), listed: true }),
-    make({ path: "/shop/", title: "The list", description: `All ${products.length} products, with prices and where each rating comes from.`, main: () => list(shown), scripts: ["shop"], listed: true }),
-    ...products.map((product) => make({ path: `/shop/${product.id}/`, title: product.name, description: product.description, main: () => detail(product, products), scripts: ["product"], listed: true, head: productData(product) })),
-    make({ path: "/bag/", title: "Your bag", description: "What you picked so far.", main: () => bag, scripts: ["bag-page"] }),
-    make({ path: "/checkout/", title: "Check out", description: "Place a demo order.", main: () => checkout, scripts: ["checkout"] }),
+    make({ path: "/shop/", title: "The list", description: `All ${products.length} products, ${shop.affiliate ? "with links to buy them on Amazon" : "with prices and where each rating comes from"}.`, main: () => list(shown), scripts: ["shop"], listed: true }),
+    ...products.map((product) => make({ path: `/shop/${product.id}/`, title: product.name, description: product.description, main: () => detail(product, products, shop), scripts: ["product"], listed: true, head: productData(product) })),
+    ...(shop.affiliate ? [] : [
+      make({ path: "/bag/", title: "Your bag", description: "What you picked so far.", main: () => bag, scripts: ["bag-page"] }),
+      make({ path: "/checkout/", title: "Check out", description: "Place a demo order.", main: () => checkout, scripts: ["checkout"] }),
+    ]),
     make({ path: "/order/", title: "Your order", description: "Where your demo order is.", main: () => order, scripts: ["order"] }),
     make({ path: "/account/", title: "Your account", description: "Sign in, or create a demo account.", main: () => account, scripts: ["account"], head: ACCOUNT_CSS }),
     make({ path: "/account/security/", title: "Security settings", description: "Passkeys, devices, backup codes and your data.", main: () => security, scripts: ["account"], head: ACCOUNT_CSS }),
     make({ path: "/admin/", title: "Admin", description: "For the people who run the shop.", main: () => admin, scripts: ["admin"], head: `${ACCOUNT_CSS}\n  <link rel="stylesheet" href="/css/admin.css">` }),
-    make({ path: "/help/", title: "Delivery and returns", description: "Delivery times and costs, returns, and where the ratings come from.", main: () => help(shown), listed: true }),
-    make({ path: "/contact/", title: "Write to us", description: "Ask about a product or a demo order.", main: () => contact, scripts: ["contact"], head: ACCOUNT_CSS, listed: true }),
-    make({ path: "/privacy/", title: "Privacy", description: "What this demo shop does with what you type.", main: () => privacy, listed: true }),
-    make({ path: "/security/", title: "How this site is protected", description: "How this demo shop protects accounts and orders, and what happens when part of it fails.", main: () => protection, listed: true }),
+    make({ path: "/help/", title: shop.affiliate ? "How it works" : "Delivery and returns", description: shop.affiliate ? "How buying on Amazon works, and what this site earns." : "Delivery times and costs, returns, and where the ratings come from.", main: () => help(shown), listed: true }),
+    make({ path: "/contact/", title: "Write to us", description: `Ask about a product${shop.affiliate ? "" : " or a demo order"}.`, main: () => contact, scripts: ["contact"], head: ACCOUNT_CSS, listed: true }),
+    make({ path: "/privacy/", title: "Privacy", description: "What this demo shop does with what you type.", main: () => privacy(shown), listed: true }),
+    make({ path: "/security/", title: "How this site is protected", description: "How this demo shop protects accounts and orders, and what happens when part of it fails.", main: () => protection(shown), listed: true }),
     make({ path: "/credits/", title: "Photo credits", description: "Who took the photos in this shop, and their licenses.", main: () => credits(shown), listed: true }),
     make({ path: "/404.html", title: "Page not found", description: "This page does not exist.", main: () => notFound }),
   ];

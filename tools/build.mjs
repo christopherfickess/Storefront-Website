@@ -8,7 +8,7 @@ import { siteOrigin } from "./lib/site-origin.mjs";
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../content/${name}.json`, import.meta.url), "utf8"));
 const publicFolder = new URL("../public/", import.meta.url);
-const content = { shop: read("shop"), products: read("products") };
+const content = { shop: read("shop"), products: read("products"), affiliate: read("affiliate") };
 const problems = checkContent(content, publicFolder);
 if (problems.length) {
   console.error("Content problems:\n- " + problems.join("\n- "));
