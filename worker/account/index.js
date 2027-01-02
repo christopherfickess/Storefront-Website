@@ -13,7 +13,7 @@ import { removePhoto, savePhoto, showPhoto } from "./photo.js";
 import { checkProfile, confirmEmail, newProfile, readProfile, resendPin, saveProfile } from "./profile.js";
 import { newRecoveryCodes, useRecoveryCode } from "./recovery.js";
 import * as settings from "./security.js";
-import { listSaved, removeProduct, saveProduct } from "./saved.js";
+import { listSaved, removeProduct, removeSetup, saveProduct, saveSetup } from "./saved.js";
 import { endSession, findSession, recogniseDevice, requireFreshSession, startSession } from "./sessions.js";
 
 async function overview(request, env) {
@@ -177,6 +177,8 @@ const ROUTES = {
   "POST /api/account/authenticator/turn-off": settings.turnOffAuthenticator,
   "POST /api/account/saved": saveProduct,
   "POST /api/account/saved/remove": removeProduct,
+  "POST /api/account/setups": saveSetup,
+  "POST /api/account/setups/remove": removeSetup,
   "POST /api/account/messages": sendMessage,
   "POST /api/account/messages/read": readFromAccount,
   "POST /api/account/messages/answer": answerFromAccount,

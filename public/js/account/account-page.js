@@ -301,6 +301,22 @@ export class AccountPage extends AccountView {
     `;
   }
 
+  savedSetups(setups) {
+    return html`
+      <section class="panel" aria-labelledby="setups-title">
+        <h2 id="setups-title">Your setups</h2>
+        ${setups.length ? "" : html`<p>None yet. Pick a goal and choose the parts in <a href="/setups/">Setups</a>.</p>`}
+        <ul class="security-list">
+          ${setups.map(({ goal, name, parts, createdAt }, index) => html`
+            <li class="security-row">
+              <span><a href="/setups/${goal}/?parts=${parts.join(",")}"><b>${name}</b></a><span class="security-when">${parts.map((id) => findProduct(id).name).join(", ")}. Saved ${day(createdAt)}</span></span>
+              <button class="button compact ghost" type="button" data-action="remove-setup-${index}">Remove<span class="unseen"> ${name}, saved ${day(createdAt)}</span></button>
+            </li>`)}
+        </ul>
+      </section>
+    `;
+  }
+
   pastOrders(orders) {
     if (shop.affiliate && !orders.length) return ""; // it takes no new ones
     return html`
@@ -436,6 +452,7 @@ export class AccountPage extends AccountView {
       ${this.pastOrders(account.orders)}
       ${this.pastMessages(account.messages)}
       ${this.savedProducts(account.savedProducts)}
+      ${this.savedSetups(account.savedSetups)}
       ${this.details(account)}
     `, options);
     account.savedProducts.forEach(({ product }, index) =>
@@ -443,6 +460,13 @@ export class AccountPage extends AccountView {
         await callAccount("/saved/remove", { product });
         await this.load();
         this.say("Removed from your saved products.");
+      })
+    );
+    account.savedSetups.forEach(({ id }, index) =>
+      this.onClick(`remove-setup-${index}`, async () => {
+        await callAccount("/setups/remove", { id });
+        await this.load();
+        this.say("Removed from your setups.");
       })
     );
     account.messages.forEach((message, index) => {

@@ -413,6 +413,14 @@ try {
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await page.locator("text=Nothing saved yet").waitFor();
     await other.close();
+    await page.goto(`${BASE}/setups/travel-bag/?parts=airtag`);
+    await page.click("#setup-save");
+    await page.click("#setup-status a");
+    await page.click("[aria-labelledby=setups-title] li a");
+    await page.waitForFunction(() => document.querySelector("input[value=airtag]")?.checked);
+    await page.goBack();
+    await page.click("[data-action=remove-setup-0]");
+    await page.locator("text=None yet").waitFor();
     const visitor = await device();
     await visitor.page.goto(`${BASE}/shop/airtag/`);
     await visitor.page.click("#save");

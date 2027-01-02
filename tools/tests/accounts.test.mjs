@@ -246,16 +246,18 @@ test("the data download has no secrets, and deleting the account leaves nothing"
   await addPasskey("pat-1");
   const cookie = await signIn();
   await post("/saved", { product: "airtag" }, { cookie });
+  await post("/setups", { goal: "travel-bag", parts: ["airtag"] }, { cookie });
   await order(cookie);
   const { secret } = await (await post("/authenticator/setup", {}, { cookie })).json();
   const text = await (await worker.fetch(new Request(`${SITE}/api/account/data`, { headers: { cookie } }), env)).text();
   assert.equal(JSON.parse(text).username, "Pat");
   assert.equal(JSON.parse(text).passkeys.length, 1);
   assert.equal(JSON.parse(text).savedProducts[0].product, "airtag");
+  assert.deepEqual(JSON.parse(text).savedSetups[0].parts, ["airtag"]);
   assert.equal(JSON.parse(text).orders[0].total, 3499);
   assert.ok(!text.includes(secret) && !text.includes("hash") && !text.includes("public_key"));
   assert.equal((await post("/delete", {}, { cookie })).status, 200);
-  for (const table of ["users", "saved_products", "orders", "profiles", "known_devices", "passwords", "photos", "passkeys", "sessions", "recovery_codes", "authenticators"]) assert.equal((await env.DB.prepare(`SELECT COUNT(*) AS count FROM ${table}`).first()).count, 0, table);
+  for (const table of ["users", "saved_products", "saved_setups", "orders", "profiles", "known_devices", "passwords", "photos", "passkeys", "sessions", "recovery_codes", "authenticators"]) assert.equal((await env.DB.prepare(`SELECT COUNT(*) AS count FROM ${table}`).first()).count, 0, table);
 });
 
 // ---------- passwords ----------
@@ -380,6 +382,28 @@ test("a product saved on one device shows on another, once, and can be removed t
   assert.equal((await (await post("/saved", { product: "airtag" })).json()).code, "signed-out");
   await post("/saved/remove", { product: "airtag" }, { cookie: laptop });
   assert.deepEqual(await savedOn(phone), []);
+});
+
+test("a setup is saved once, with only the parts that belong to it, up to a limit", async () => {
+  const cookie = await signIn();
+  const save = (goal, parts) => post("/setups", { goal, parts }, { cookie });
+  const saved = async () => (await (await get(cookie)).json()).savedSetups;
+  for (let times = 0; times < 2; times++) assert.equal((await save("travel-bag", ["airpods-pro-3", "gold", "airtag", "mx-master-3s"])).status, 200);
+  const [setup, ...others] = await saved();
+  assert.deepEqual([setup.goal, setup.name, setup.parts, others], ["travel-bag", "Travel bag", ["airtag", "airpods-pro-3"], []]);
+  for (const [goal, parts] of [["travel-bag", ["gold"]], ["travel-bag", "airtag"], ["no-such-goal", ["airtag"]], ["travel-bag", undefined]]) assert.equal((await save(goal, parts)).status, 400);
+  assert.equal((await (await post("/setups", { goal: "travel-bag", parts: ["airtag"] })).json()).code, "signed-out");
+  // The product leaves the shop.
+  await env.DB.prepare("UPDATE products SET state = 'hidden' WHERE id = 'airtag'").run();
+  assert.deepEqual((await saved())[0].parts, ["airpods-pro-3"]);
+  await env.DB.prepare("UPDATE products SET state = 'selling' WHERE id = 'airtag'").run();
+  await env.DB.batch(Array.from({ length: 19 }, (_, index) => env.DB.prepare("INSERT INTO saved_setups (user_id, goal, parts, created_at) VALUES ('pat', 'travel-bag', ?, 1)").bind(`old-${index}`)));
+  assert.match((await (await save("travel-bag", ["airtag"])).json()).error, /up to 20/);
+  assert.equal((await save("travel-bag", ["airtag", "airpods-pro-3"])).status, 200, "one that is saved already is fine");
+  await env.DB.prepare("INSERT INTO users (id, name, created_at) VALUES ('sam', 'Sam', 1)").run();
+  await env.DB.prepare("UPDATE saved_setups SET user_id = 'sam' WHERE id = ?").bind(setup.id).run();
+  await post("/setups/remove", { id: setup.id }, { cookie });
+  assert.equal(await countIn("saved_setups"), 20, "somebody else's stays");
 });
 
 test("nobody sees or removes somebody else's products and orders", async () => {

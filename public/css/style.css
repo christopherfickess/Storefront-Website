@@ -59,7 +59,10 @@ header nav a:hover { text-decoration: underline; }
 /* Buttons and links */
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 500; text-decoration: none; }
 .button:hover { background: #3a3a3a; }
+.ghost { border: 1px solid var(--edge); background: #fff; color: var(--ink); }
+.ghost:hover { background: var(--tile); }
 .button:disabled { background: #6b6b6b; cursor: default; }
+.ghost:disabled { background: #fff; color: #6b6b6b; }
 .text-link, .text-button { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; }
 .text-button { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
 .stepper { display: inline-flex; align-items: center; border: 1px solid var(--edge); border-radius: 10px; }
@@ -124,6 +127,34 @@ header nav a:hover { text-decoration: underline; }
 .also { padding-top: 0; }
 .also h2 { margin-bottom: 24px; }
 
+/* Setups */
+.goals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 20px; }
+.goals a { display: block; text-decoration: none; }
+.goals h2 { margin: 14px 0 4px; font-size: 21px; }
+.goals a:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
+.goals p { color: var(--soft); }
+.goal-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 10px; padding: 30px 18px; border-radius: 14px; background: var(--tile); }
+.setup fieldset { margin: 0 0 32px; padding: 0; border: 0; }
+.setup legend { padding: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 14px; margin-top: 12px; }
+.choices li { display: grid; align-content: start; }
+.choices label { margin: 0; cursor: pointer; }
+.choices .tile { border: 2px solid transparent; }
+.choices label:has(:checked) .tile { border-color: var(--ink); background: #fff; }
+.choices label:has(:focus-visible) .tile { outline: 3px solid var(--accent); outline-offset: 3px; }
+.choice-name { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; line-height: 1.35; }
+.choice-name .small { display: block; font-weight: 400; }
+.choice-name input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 1px 0 0; accent-color: var(--ink); }
+.choices a { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; margin-left: 30px; }
+.setup aside { position: sticky; top: 84px; }
+.setup aside h2 { font-size: 22px; }
+.setup-actions { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.setup-actions :disabled { color: #6b6b6b; text-decoration: none; cursor: default; }
+#setup-status:empty { display: none; }
+.setups-band { display: grid; gap: 22px; padding-top: 0; }
+.setups-band p { margin-top: 8px; color: var(--soft); }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+
 /* Bag, checkout and order */
 .two { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: clamp(24px, 5vw, 72px); margin-top: 28px; }
 .line { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 18px; padding: 18px 0; border-top: 1px solid var(--line); }
@@ -136,6 +167,7 @@ header nav a:hover { text-decoration: underline; }
 .sums { display: grid; gap: 10px; }
 .short-lines + .sums { padding-top: 14px; border-top: 1px solid #c9c9c5; }
 .sums .total { padding-top: 14px; border-top: 1px solid #c9c9c5; font-size: 20px; font-weight: 600; }
+.sums .total:first-child { padding-top: 0; border-top: 0; }
 .sums + .small { margin-top: 10px; }
 #checkout { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
 #checkout > * { grid-column: span 6; }
@@ -179,6 +211,10 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; font
   .hero > div { gap: 16px; }
   .hero img { max-height: 330px; }
   .promises { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .wide { display: none !important; }
+  .goals { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .setup aside { position: static; }
   .how, .product, .two, .questions { grid-template-columns: minmax(0, 1fr); }
   .how li { grid-template-columns: minmax(0, 1fr); gap: 5px; }
   .grid { gap: 28px 12px; }

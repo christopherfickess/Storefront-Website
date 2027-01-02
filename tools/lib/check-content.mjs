@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 const isText = (value) => typeof value === "string" && value.trim() !== "";
 const isPrice = (value) => Number.isFinite(value) && value >= 0 && Number.isInteger(Math.round(value * 1e6) / 1e4);
 
-export function checkContent({ shop, products, affiliate }, publicFolder) {
+export function checkContent({ shop, products, affiliate, setups }, publicFolder) {
   const problems = [];
   const need = (ok, problem) => ok || problems.push(problem);
 
@@ -35,6 +35,17 @@ export function checkContent({ shop, products, affiliate }, publicFolder) {
     for (const field of ["count", "source", "link", "date"]) need(linkOnly ? product.rating[field] === "" : isText(product.rating?.[field]), problem(`the rating needs "${field}"`));
     need(linkOnly || (product.rating?.stars >= 4.5 && product.rating.stars <= 5), problem("the shop only lists ratings from 4.5 to 5"));
     for (const size of [400, 900]) need(existsSync(new URL(`img/products/${product.id}-${size}.webp`, publicFolder)), problem(`public/img/products/${product.id}-${size}.webp is missing`));
+  }
+
+  const goals = new Set();
+  for (const { id, name, text, parts } of setups) {
+    const problem = (words) => `setup "${id}": ${words}`;
+    need(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) && !goals.has(id), problem("the id is its web address, so it has to be unique, in small letters, numbers and dashes"));
+    goals.add(id);
+    need(isText(name) && isText(text) && parts.every((part) => isText(part.name)), problem("it needs a name and a text, and every part a name"));
+    const used = parts.flatMap((part) => part.products);
+    need(new Set(used).size === used.length, problem("a product is in it twice"));
+    for (const product of used) need(ids.has(product), problem(`"${product}" is not one of the products`));
   }
   return problems;
 }
