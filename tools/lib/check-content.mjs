@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 const isText = (value) => typeof value === "string" && value.trim() !== "";
 const isPrice = (value) => Number.isFinite(value) && value >= 0 && Number.isInteger(Math.round(value * 1e6) / 1e4);
 
-export function checkContent({ shop, products, affiliate, setups, searchWords }, publicFolder) {
+export function checkContent({ shop, products, affiliate, setups, searchWords, goesWith }, publicFolder) {
   const problems = [];
   const need = (ok, problem) => ok || problems.push(problem);
 
@@ -39,6 +39,7 @@ export function checkContent({ shop, products, affiliate, setups, searchWords },
   }
 
   for (const [id, words] of Object.entries(searchWords)) need(ids.has(id) && isText(words), `search words for "${id}": that is not one of the products, or the words are missing`);
+  for (const [id, others] of Object.entries(goesWith)) need([id, ...others].every((other) => ids.has(other)) && !others.includes(id), `goes with "${id}": use the ids of other products`);
 
   const goals = new Set();
   for (const { id, name, text, parts } of setups) {

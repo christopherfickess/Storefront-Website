@@ -7,7 +7,7 @@ import { checkContent } from "../lib/check-content.mjs";
 const publicFolder = new URL("../../public/", import.meta.url);
 const read = (name) => JSON.parse(readFileSync(new URL(`../../content/${name}.json`, import.meta.url), "utf8"));
 const problemsAfter = (change) => {
-  const content = { shop: read("shop"), products: read("products"), affiliate: read("affiliate"), setups: read("setups"), searchWords: read("search-words") };
+  const content = { shop: read("shop"), products: read("products"), affiliate: read("affiliate"), setups: read("setups"), searchWords: read("search-words"), goesWith: read("goes-with") };
   change(content);
   return checkContent(content, publicFolder);
 };
@@ -26,6 +26,8 @@ test("content: mistakes are found", () => {
     "a price without a rating": ({ products }) => { products[0].rating.stars = 0; },
     "a setup with a product that doesn't exist": ({ setups }) => { setups[0].parts[0].products.push("gold"); },
     "search words for a product that doesn't exist": ({ searchWords }) => { searchWords.gold = "shiny"; },
+    "a product that goes with one that doesn't exist": ({ goesWith }) => { goesWith.airtag = ["gold"]; },
+    "a product that goes with itself": ({ goesWith }) => { goesWith.airtag = ["airtag"]; },
     "a product twice in one setup": ({ setups }) => { setups[0].parts[1].products.push(setups[0].parts[0].products[0]); },
     "a rating without a price": ({ products }) => { products[0].price = 0; },
   };

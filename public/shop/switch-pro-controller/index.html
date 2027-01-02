@@ -34,9 +34,9 @@
     <section class="band product-band">
       <a class="text-link" href="/shop/">Back to the list</a>
       <div class="product">
-        <div class="tile"><img src="/img/products/switch-pro-controller-900.webp" srcset="/img/products/switch-pro-controller-400.webp 400w, /img/products/switch-pro-controller-900.webp 900w" sizes="(max-width: 760px) 80vw, 45vw" alt="Black Nintendo Switch Pro Controller" width="900" height="900" fetchpriority="high"></div>
+        <div class="tile" id="photo"><img src="/img/products/switch-pro-controller-900.webp" srcset="/img/products/switch-pro-controller-400.webp 400w, /img/products/switch-pro-controller-900.webp 900w" sizes="(max-width: 760px) 80vw, 45vw" alt="Black Nintendo Switch Pro Controller" width="900" height="900" fetchpriority="high"><button type="button" class="zoom-button" aria-label="Look closer at the photo" hidden><svg class="person-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.6 15.6l5 5"/></svg></button></div>
         <div class="product-text">
-          <div><p class="small">Nintendo</p><h1>Switch Pro Controller</h1></div>
+          <div><p class="small">Nintendo</p><h1 tabindex="-1">Switch Pro Controller</h1></div>
           <p class="price">$79.99</p>
           <p>A full-size controller for the Nintendo Switch, with proper grips and a battery that lasts for weeks of evenings.</p>
           <form id="buy" data-product="switch-pro-controller">
@@ -48,6 +48,26 @@
           <div class="box"><span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.8</b> from 73,900+ ratings on Amazon</span></span><p class="small">As reported by <a href="https://www.aol.com/lifestyle/5-best-gaming-controllers-buy-113000627.html">SlashGear</a>, 2026.</p></div>
           <dl><div><dt>Works with</dt><dd>Nintendo Switch</dd></div><div><dt>Battery</dt><dd>About 40 hours</dd></div><div><dt>Charging</dt><dd>USB-C</dd></div><div><dt>Extras</dt><dd>Motion controls, HD Rumble, amiibo</dd></div></dl>
         </div>
+      </div>
+    </section>
+    <section class="band also">
+      <div class="section-top"><h2>Goes well with</h2></div>
+      <div class="grid">
+      <a class="card" href="/shop/joy-con/" data-in="Gaming" data-price="89.99" data-stars="4.8">
+        <span class="tile"><img src="/img/products/joy-con-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>Joy-Con Pair</b><span>$89.99</span></span>
+        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.8</b> from 75,200+ ratings on Amazon</span></span>
+      </a>
+      <a class="card" href="/shop/airpods-pro-3/" data-in="On the go" data-price="249" data-stars="4.5">
+        <span class="tile"><img src="/img/products/airpods-pro-3-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>AirPods Pro 3</b><span>$249.00</span></span>
+        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.5</b> from 11,100+ ratings on Amazon</span></span>
+      </a>
+      <a class="card" href="/shop/airtag/" data-in="On the go" data-price="29" data-stars="4.7">
+        <span class="tile"><img src="/img/products/airtag-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>AirTag</b><span>$29.00</span></span>
+        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.7</b> from 45,700+ ratings on Amazon</span></span>
+      </a>
       </div>
     </section>
     <section class="band also">
@@ -63,17 +83,21 @@
         <span class="card-top"><b>DualSense</b><span>$74.99</span></span>
         <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.6</b> from 12,000+ ratings on Amazon</span></span>
       </a>
-      <a class="card" href="/shop/joy-con/" data-in="Gaming" data-price="89.99" data-stars="4.8">
-        <span class="tile"><img src="/img/products/joy-con-400.webp" alt="" width="400" height="400" loading="lazy"></span>
-        <span class="card-top"><b>Joy-Con Pair</b><span>$89.99</span></span>
-        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.8</b> from 75,200+ ratings on Amazon</span></span>
-      </a>
       <a class="card" href="/shop/mx-master-3s/" data-in="Home and desk" data-price="119.99" data-stars="4.5">
         <span class="tile"><img src="/img/products/mx-master-3s-400.webp" alt="" width="400" height="400" loading="lazy"></span>
         <span class="card-top"><b>MX Master 3S</b><span>$119.99</span></span>
         <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.5</b> from 8,600+ ratings on Amazon</span></span>
       </a>
+      <a class="card" href="/shop/echo-dot/" data-in="Home and desk" data-price="59.99" data-stars="4.7">
+        <span class="tile"><img src="/img/products/echo-dot-400.webp" alt="" width="400" height="400" loading="lazy"></span>
+        <span class="card-top"><b>Echo Dot with Clock</b><span>$59.99</span></span>
+        <span class="rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg><span><b>4.7</b> from 194,700+ ratings on Amazon</span></span>
+      </a>
       </div>
+    </section>
+    <section class="band also" id="seen" hidden>
+      <div class="section-top"><h2>You looked at</h2><button type="button" class="text-button">Clear</button></div>
+      <div class="grid"></div>
     </section>
   </main>
   <footer class="band">

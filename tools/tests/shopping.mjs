@@ -94,6 +94,22 @@ try {
   assert.equal(await page.locator("input[name=compare]:checked").count(), 2);
   ok("two products are compared side by side, and are still ticked after going back");
 
+  await page.goto(`${BASE}/shop/mx-master-3s/`);
+  await page.click("section:has-text('Goes well with') .card:has-text('Echo Dot')");
+  await heading("Echo Dot");
+  await page.locator("#seen .card", { hasText: "MX Master 3S" }).waitFor();
+  await page.click(".zoom-button");
+  const photo = page.locator(".zoom-photo");
+  const width = async () => (await photo.boundingBox()).width;
+  const small = await width();
+  await photo.click();
+  assert.ok((await width()) > small * 1.5);
+  await page.keyboard.press("Escape");
+  await photo.waitFor({ state: "detached" });
+  await page.click("#seen button");
+  assert.equal(await page.evaluate(() => localStorage.getItem("shortlist-seen")), null);
+  ok("a product shows what goes with it and what was seen before, and its photo zooms");
+
   await page.keyboard.press("/");
   await page.locator("dialog input").pressSequentially("plasytation");
   await page.locator("dialog li", { hasText: "DualSense" }).waitFor(); // one pair of letters is the wrong way round

@@ -1,7 +1,9 @@
-// Adding a product to the bag, and saving it for later.
+// Adding a product to the bag, saving it for later, a closer look at the photo and the products seen before.
 import { callAccount } from "./account/account-api.js";
 import { addToBag } from "./bag.js";
 import { shop } from "./catalog.js";
+import { showSeen } from "./seen.js";
+import { openZoom } from "./zoom.js";
 
 const form = document.querySelector("#buy"); // not there when it is sold out
 const added = document.querySelector("#added");
@@ -34,3 +36,9 @@ save.addEventListener("click", async () => {
   }
   save.disabled = false;
 });
+
+showSeen(document.querySelector("#seen"), save.dataset.product);
+
+const frame = document.querySelector("#photo");
+frame.querySelector("button").hidden = false;
+frame.addEventListener("click", () => openZoom(frame.querySelector("img")));
