@@ -7,6 +7,7 @@ import shop from "../content/shop.json" with { type: "json" };
 const WAYS = ["demo", "affiliate"];
 export const DISCLOSURE = "As an Amazon Associate I earn from qualifying purchases."; // Amazon's own wording
 const AMAZON = "https://www.amazon.com";
+const ANY_MAKER = "Various makers"; // for things like cables, where the brand doesn't matter
 
 // The words and settings the pages are drawn with.
 export const shopWith = ({ way, tag }) => (way === "affiliate" ? { ...shop, ...affiliateWords, affiliate: true, tag } : shop);
@@ -20,7 +21,8 @@ export async function readSelling(env) {
 // Without a tag it is a normal link that earns nothing.
 export function amazonLink({ asin, maker, name }, tag) {
   const link = new URL(asin ? `/dp/${asin}` : "/s", AMAZON);
-  if (!asin) link.searchParams.set("k", `${maker.split(",")[0]} ${name}`);
+  const [brand] = maker.split(",");
+  if (!asin) link.searchParams.set("k", maker === ANY_MAKER || name.startsWith(brand) ? name : `${brand} ${name}`);
   if (tag) link.searchParams.set("tag", tag);
   return link.href;
 }

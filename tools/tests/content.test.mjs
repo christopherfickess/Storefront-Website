@@ -23,6 +23,8 @@ test("content: mistakes are found", () => {
     "no source for the rating": ({ products }) => { delete products[0].rating.link; },
     "a price next to Amazon links": ({ affiliate }) => { affiliate.lead = "From $29."; },
     "a rating under 4.5": ({ products }) => { products[0].rating.stars = 4.2; },
+    "a price without a rating": ({ products }) => { products[0].rating.stars = 0; },
+    "a rating without a price": ({ products }) => { products[0].price = 0; },
   };
   for (const [name, change] of Object.entries(mistakes)) assert.notEqual(problemsAfter(change).length, 0, name);
 });

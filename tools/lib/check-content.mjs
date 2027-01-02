@@ -27,11 +27,13 @@ export function checkContent({ shop, products, affiliate }, publicFolder) {
     need(!ids.has(product.id), problem("the id is used twice"));
     ids.add(product.id);
     for (const field of ["name", "maker", "category", "description"]) need(isText(product[field]), problem(`needs a ${field}`));
-    need(isPrice(product.price) && product.price > 0, problem("needs a price in dollars"));
+    // Without a price and a rating it only shows when the shop links to Amazon (worker/selling.js). It can't have just one.
+    const linkOnly = product.price === 0 && product.rating?.stars === 0;
+    need(linkOnly || (isPrice(product.price) && product.price > 0), problem("needs a price in dollars"));
     need(product.details?.every(({ name, value }) => isText(name) && isText(value)), problem("every detail needs a name and a value"));
     for (const field of ["alt", "by", "page", "license"]) need(isText(product.photo?.[field]), problem(`the photo needs "${field}"`));
-    for (const field of ["count", "source", "link", "date"]) need(isText(product.rating?.[field]), problem(`the rating needs "${field}"`));
-    need(product.rating?.stars >= 4.5 && product.rating.stars <= 5, problem("the shop only lists ratings from 4.5 to 5"));
+    for (const field of ["count", "source", "link", "date"]) need(linkOnly ? product.rating[field] === "" : isText(product.rating?.[field]), problem(`the rating needs "${field}"`));
+    need(linkOnly || (product.rating?.stars >= 4.5 && product.rating.stars <= 5), problem("the shop only lists ratings from 4.5 to 5"));
     for (const size of [400, 900]) need(existsSync(new URL(`img/products/${product.id}-${size}.webp`, publicFolder)), problem(`public/img/products/${product.id}-${size}.webp is missing`));
   }
   return problems;
