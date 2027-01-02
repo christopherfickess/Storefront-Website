@@ -31,6 +31,7 @@ export function checkContent({ shop, products, affiliate, setups, searchWords },
     const linkOnly = product.price === 0 && product.rating?.stars === 0;
     need(linkOnly || (isPrice(product.price) && product.price > 0), problem("needs a price in dollars"));
     need(product.details?.every(({ name, value }) => isText(name) && isText(value)), problem("every detail needs a name and a value"));
+    need(/^[A-Z0-9]{10}$/.test(product.asin), problem("needs its code on Amazon as asin: the ten letters and digits after /dp/ in its address"));
     for (const field of ["alt", "by", "page", "license"]) need(isText(product.photo?.[field]), problem(`the photo needs "${field}"`));
     for (const field of ["count", "source", "link", "date"]) need(linkOnly ? product.rating[field] === "" : isText(product.rating?.[field]), problem(`the rating needs "${field}"`));
     need(linkOnly || (product.rating?.stars >= 4.5 && product.rating.stars <= 5), problem("the shop only lists ratings from 4.5 to 5"));
