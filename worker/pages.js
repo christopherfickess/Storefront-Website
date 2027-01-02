@@ -5,6 +5,7 @@ import { escapeHtml } from "../public/js/html.js";
 import { dollars } from "../public/js/price-rules.js";
 import { cents, photoPath } from "./catalog.js";
 import { guidesFrom, paragraph } from "./guides.js";
+import { kindOf, similarTo } from "./kinds.js";
 import { amazonLink, amazonRel, DISCLOSURE, isListed } from "./selling.js";
 import { setupsFrom } from "./setups.js";
 
@@ -127,6 +128,8 @@ function home({ shop, products, setups, guides }) {
     </section>`;
 }
 
+const tick = ({ id, name }, kind) => (kind ? `<label class="tick"><input type="checkbox" name="compare" value="${id}" data-kind="${escapeHtml(kind)}">Compare<span class="unseen"> ${escapeHtml(name)}</span></label>` : "");
+
 function list({ shop, products }) {
   const categories = [...new Set(products.map(({ category }) => category))];
   return `    <section class="band">
@@ -135,9 +138,10 @@ function list({ shop, products }) {
         <div class="chips" role="group" aria-label="Category"><button type="button" data-category="" aria-pressed="true">All</button>${categories.map((name) => `<button type="button" data-category="${escapeHtml(name)}" aria-pressed="false">${escapeHtml(name)}</button>`).join("")}</div>
         ${shop.affiliate ? "" : `<select id="sort" aria-label="Sort"><option value="ours">Our order</option><option value="stars">Highest rated</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select>`}
       </div>
+      <p class="compare-start"><a class="text-link" href="/compare/">Compare similar products</a></p>
       <p id="count" class="unseen" role="status"></p>
       <div class="grid" id="products">
-      ${products.map((product) => `<div class="item">${card(product, shop)}<label class="tick"><input type="checkbox" name="compare" value="${product.id}">Compare<span class="unseen"> ${escapeHtml(product.name)}</span></label></div>`).join("\n      ")}
+      ${products.map((product) => `<div class="item">${card(product, shop)}${tick(product, kindOf(product, products))}</div>`).join("\n      ")}
       </div>
       <div id="compare-bar" class="compare-bar" role="region" aria-label="Compare" hidden><p role="status"></p><a class="button compact" href="/compare/">Compare</a><button type="button" class="text-button">Clear</button></div>
     </section>`;
@@ -162,10 +166,10 @@ const compare = (shop) => `    <section class="band">
 
 function detail(product, products, shop, guides) {
   const reads = guides.filter((guide) => guide.products.includes(product));
-  const sameKind = (other) => Number(other.category === product.category);
+  const sameCategory = (other) => Number(other.category === product.category);
   const together = partners(product, products);
-  const similar = products.filter((other) => other !== product && sameKind(other)).slice(0, 3);
-  const others = products.filter((other) => other !== product && !together.includes(other)).sort((a, b) => sameKind(b) - sameKind(a)).slice(0, 4);
+  const similar = similarTo(product, products).slice(0, 3);
+  const others = products.filter((other) => other !== product && !together.includes(other)).sort((a, b) => sameCategory(b) - sameCategory(a)).slice(0, 4);
   return `    <section class="band product-band">
       <a class="text-link" href="/shop/">Back to the list</a>
       <div class="product">
@@ -425,7 +429,7 @@ export function pages(content, origin) {
     make({ path: "/", description: shop.description, main: () => home(shown), listed: true }),
     make({ path: "/shop/", title: "The list", description: `All ${products.length} products, ${shop.affiliate ? "with links to buy them on Amazon" : "with prices and where each rating comes from"}.`, main: () => list(shown), scripts: ["shop"], listed: true }),
     ...products.map((product) => make({ path: `/shop/${product.id}/`, title: product.name, description: product.description, main: () => detail(product, products, shop, guides), scripts: ["product"], listed: true, head: productData(product) })),
-    make({ path: "/compare/", title: "Compare", description: "Two to four products next to each other.", main: () => compare(shop), scripts: ["compare"] }),
+    make({ path: "/compare/", title: "Compare", description: "Two to four products of the same kind next to each other.", main: () => compare(shop), scripts: ["compare"] }),
     ...(setups.length ? [
       make({ path: "/setups/", title: "Build a setup", description: "Pick a goal, choose the parts, and share the whole setup with a link.", main: () => setupList({ setups }), listed: true }),
       ...setups.map((setup) => make({ path: `/setups/${setup.id}/`, title: `${setup.name} setup`, description: setup.text, main: () => setupPage(setup, shop), scripts: ["setup"], listed: true })),

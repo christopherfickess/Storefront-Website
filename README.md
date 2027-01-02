@@ -37,6 +37,7 @@ For the rest, edit the files in `content/`, run `npm run build`, and commit the 
 - `content/guides.json`: the guides. `[words](product-id)` links to a product, and turns into plain text while the product
   isn't on the list. A guide needs at least two products on the list to show
 - `content/goes-with.json`: products that go well together. Each pair works both ways, so write it once
+- `content/kinds.json`: which products can be compared with each other, like mice with mice. A kind shows once two of its products are on the list
 - `content/search-words.json`: other words people may type for a product, like "nas"
 - `content/products.json`: the products a new database starts with, and what visitors see if the database is
   down. Changing it later does nothing to products that are in the database already. Each needs two square photos with a see-through background,

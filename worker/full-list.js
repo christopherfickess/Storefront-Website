@@ -3,6 +3,7 @@
 import searchWords from "../content/search-words.json" with { type: "json" };
 import { cents, photoPath } from "./catalog.js";
 import { guidesFrom } from "./guides.js";
+import { kindOf } from "./kinds.js";
 import { amazonLink, amazonRel, isListed } from "./selling.js";
 import { setupsFrom } from "./setups.js";
 
@@ -12,7 +13,7 @@ export function fullListScript({ shop, products }) {
   const listed = products.filter((product) => isListed(product, shop));
   const list = listed.map((product) => {
     const { id, name, maker, category, description, details, rating } = product;
-    return { id, name, maker, category, photo: photoPath(product), text: [searchWords[id], description, ...details.map(({ value }) => value)].filter(Boolean).join(" "), details, ...(shop.affiliate ? { amazon: amazonLink(product, shop.tag), rel: amazonRel(shop.tag) } : { price: cents(product.price), soldOut: product.state === "sold-out", stars: rating.stars, count: rating.count }) };
+    return { id, name, maker, category, photo: photoPath(product), text: [searchWords[id], description, ...details.map(({ value }) => value)].filter(Boolean).join(" "), details, kind: kindOf(product, listed), ...(shop.affiliate ? { amazon: amazonLink(product, shop.tag), rel: amazonRel(shop.tag) } : { price: cents(product.price), soldOut: product.state === "sold-out", stars: rating.stars, count: rating.count }) };
   });
   const pages = [
     ...setupsFrom(listed).map(({ id, name, text }) => ({ path: `/setups/${id}/`, name: `${name} setup`, text })),
