@@ -32,6 +32,8 @@ For the rest, edit the files in `content/`, run `npm run build`, and commit the 
 
 - `content/shop.json`: the name, words, delivery price and questions
 - `content/affiliate.json`: the words when it links to Amazon
+- `content/setups.json`: the goals on the Setups page, and which products go with each. Products that aren't on the list
+  are left out, and so is a goal with fewer than two parts left
 - `content/products.json`: the products a new database starts with, and what visitors see if the database is
   down. Changing it later does nothing to products that are in the database already. Each needs two square photos with a see-through background,
   `public/img/products/<id>-400.webp` and `<id>-900.webp`, the photo's author and license, and where its rating
@@ -94,7 +96,7 @@ Orders are deleted after 12 months, and unpaid ones after three days.
 
 ## Accounts
 
-Visitors can sign up with a passkey or a password. An account holds saved products, the orders placed while
+Visitors can sign up with a passkey or a password. An account holds saved products and setups, the orders placed while
 signed in, and optional details and a photo. In its security settings are passkeys, signed-in devices, an
 authenticator app, backup codes, a data download and a delete button.
 

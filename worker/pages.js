@@ -4,6 +4,7 @@ import { escapeHtml } from "../public/js/html.js";
 import { dollars } from "../public/js/price-rules.js";
 import { cents, photoPath } from "./catalog.js";
 import { amazonLink, DISCLOSURE, isListed } from "./selling.js";
+import { setupsFrom } from "./setups.js";
 
 const STAR = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg>';
 const LOGO = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M0 2h22v4H0zM0 9h15v4H0z"/><path fill="#ff5a1f" d="M0 16h8v4H0z"/></svg>';
@@ -43,13 +44,13 @@ function page(site, origin, { path, title, description, main, scripts = [], list
   <aside class="demo" aria-label="About this website"><strong>Demo website template.</strong> Not a real business.</aside>
   <header>
     <a class="logo" href="/">${LOGO}${escapeHtml(site.name)}</a>
-    <nav aria-label="Main"><a href="/shop/">Shop</a><a href="/help/">Help</a>${site.affiliate ? "" : '<a href="/bag/">Bag <span id="bag-count"></span></a>'}<a href="/account/" id="account-link" aria-label="Your account">${PERSON}</a></nav>
+    <nav aria-label="Main"><a href="/shop/">Shop</a>${site.setups ? '<a href="/setups/">Setups</a>' : ""}<a href="/help/" class="wide">Help</a>${site.affiliate ? "" : '<a href="/bag/">Bag <span id="bag-count"></span></a>'}<a href="/account/" id="account-link" aria-label="Your account">${PERSON}</a></nav>
   </header>
   <main id="main">
 ${main()}
   </main>
   <footer class="band">
-    <nav aria-label="Footer"><a href="/shop/">Shop</a><a href="/help/">${site.affiliate ? "How it works" : "Delivery and returns"}</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><a href="/credits/">Photo credits</a></nav>
+    <nav aria-label="Footer"><a href="/shop/">Shop</a>${site.setups ? '<a href="/setups/">Setups</a>' : ""}<a href="/help/">${site.affiliate ? "How it works" : "Delivery and returns"}</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><a href="/credits/">Photo credits</a></nav>
     ${site.tag ? `<p>${DISCLOSURE}</p>` : ""}<p class="small">${site.affiliate ? "A demo website. The products are real, and their names belong to their makers, who don't run this site." : "A demo with sample prices and policies. The products are real, and their names belong to their makers, who have nothing to do with this site."}</p>
   </footer>
 </body>
@@ -82,7 +83,7 @@ function heroFigure(shop, products) {
       </figure>`;
 }
 
-function home({ shop, products }) {
+function home({ shop, products, setups }) {
   const best = (shop.affiliate ? products : products.filter(({ state }) => state !== "sold-out").sort((a, b) => b.rating.stars - a.rating.stars)).slice(0, 4);
   const promises = shop.promises ?? [
     { title: `Free delivery from $${shop.delivery.freeFrom}`, text: `$${shop.delivery.price} below that, anywhere in the US.` },
@@ -105,6 +106,10 @@ function home({ shop, products }) {
       ${cards(best, shop)}
       </div>
     </section>
+    ${setups.length ? `<section class="band setups-band">
+      <div><h2>Building something?</h2><p>Start from a goal, choose the parts, and share the setup with a link.</p></div>
+      <ul class="links">${setups.map(({ id, name }) => `<li><a class="button ghost" href="/setups/${id}/">${escapeHtml(name)}</a></li>`).join("")}</ul>
+    </section>` : ""}
     <section class="band dark how">
       <h2>How something gets on the list</h2>
       <ul>${shop.howItWorks.map(({ title, text }) => `<li><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></li>`).join("")}</ul>
@@ -131,7 +136,7 @@ const buy = ({ id }) => `<form id="buy" data-product="${id}">
             <button class="button">Add to bag</button>
           </form>`;
 
-const onAmazon = (product, { tag }) => `<div class="amazon"><a class="button" href="${escapeHtml(amazonLink(product, tag))}" rel="${tag ? "sponsored " : ""}nofollow noopener">View on Amazon</a>
+const onAmazon = (product, { tag }) => `<div class="amazon"><a class="button" href="${escapeHtml(amazonLink(product, tag))}" rel="${amazonRel(tag)}">View on Amazon</a>
             <p class="small">${tag ? `Paid link. ${DISCLOSURE} ` : ""}You see today's price there, and buy it from Amazon.</p></div>`;
 
 function detail(product, products, shop) {
@@ -158,6 +163,42 @@ ${shop.affiliate ? "" : `          <div class="box">${rating(product.rating)}<p 
       </div>
     </section>`;
 }
+
+const amazonRel = (tag) => `${tag ? "sponsored " : ""}nofollow noopener`;
+
+const setupList = ({ setups }) => `    <section class="band">
+      <h1>Build a setup</h1>
+      <p class="lead">Start from what you want to do. Pick the parts, then save the setup or send it to a friend.</p>
+      <ul class="goals">
+        ${setups.map(({ id, name, text, parts }) => {
+          const pictures = [...new Set(parts.map(({ products: [first] }) => first))].slice(0, 3);
+          return `<li><a href="/setups/${id}/"><span class="goal-photos">${pictures.map((product) => `<img src="${photoPath(product)}-400.webp" alt="" width="400" height="400" loading="lazy">`).join("")}</span><h2>${escapeHtml(name)}</h2><p>${escapeHtml(text)}</p></a></li>`;
+        }).join("\n        ")}
+      </ul>
+    </section>`;
+
+const setupPage = ({ id, name, text, parts }, shop) => `    <section class="band">
+      <a class="text-link" href="/setups/">All setups</a>
+      <h1>${escapeHtml(name)}</h1>
+      <p class="lead">${escapeHtml(text)}</p>
+      <div class="two setup">
+        <form id="setup" data-goal="${id}">
+          ${parts.map((part, index) => `<fieldset${part.hint ? ` aria-describedby="hint-${index}"` : ""}>
+            <legend>${escapeHtml(part.name)}</legend>${part.hint ? `\n            <p class="small" id="hint-${index}">${escapeHtml(part.hint)}</p>` : ""}
+            <ul class="choices">
+              ${part.products.map((product) => `<li><label><span class="tile"><img src="${photoPath(product)}-400.webp" alt="" width="400" height="400" loading="lazy"></span><span class="choice-name"><input type="checkbox" name="part" value="${product.id}" data-name="${escapeHtml(product.name)}"${shop.affiliate ? ` data-amazon="${escapeHtml(amazonLink(product, shop.tag))}" data-rel="${amazonRel(shop.tag)}"` : ""}><span><b>${escapeHtml(product.name)}</b><span class="small">${shop.affiliate ? escapeHtml(product.maker) : product.state === "sold-out" ? "Sold out" : price(product)}</span></span></span></label><a class="small" href="/shop/${product.id}/">Details<span class="unseen"> of ${escapeHtml(product.name)}</span></a></li>`).join("\n              ")}
+            </ul>
+          </fieldset>`).join("\n          ")}
+        </form>
+        <aside class="box" aria-labelledby="chosen-title">
+          <h2 id="chosen-title">Your setup</h2>
+          <div id="chosen"><noscript><p>Building a setup needs JavaScript.</p></noscript></div>
+          ${shop.affiliate ? "" : '<button type="button" class="button" id="setup-bag" data-needs-parts disabled>Add all to bag</button>\n          '}<div class="setup-actions"><button type="button" class="text-button" id="setup-share" data-needs-parts disabled>Copy link</button><button type="button" class="text-button" id="setup-save" data-needs-parts disabled>Save to account</button></div>
+          <input id="setup-link" aria-label="Link to this setup" readonly hidden>
+          <p id="setup-status" role="status"></p>${shop.tag ? `\n          <p class="small">Paid links. ${DISCLOSURE}</p>` : ""}
+        </aside>
+      </div>
+    </section>`;
 
 const bag = `    <section class="band">
       <h1 tabindex="-1">Your bag</h1>
@@ -239,7 +280,7 @@ ${affiliate ? `      <h2>Links to Amazon</h2>
       <p>If you were signed in, the message and our answers are also in your account, and are deleted with it. If you weren't, Cloudflare's Turnstile looks at your browser to tell people from bots.</p>
       <h2 id="accounts">Demo accounts</h2>
       <p>An account is optional. It asks for a username and an email address. Your full name, phone number, home city and photo are optional. We only email you about the account to confirm the address, to reset your password, and to warn you about sign-ins and changes. Those emails go through Resend.</p>
-      <p>The account also holds a scrambled copy of your password that can't be turned back, the public half of each passkey, scrambled copies of your backup codes, the secret for your authenticator app if you turn one on, the browser and time of each sign-in, the products you save, your orders and your messages. Your fingerprint or face stays on your device and is never sent to us.</p>
+      <p>The account also holds a scrambled copy of your password that can't be turned back, the public half of each passkey, scrambled copies of your backup codes, the secret for your authenticator app if you turn one on, the browser and time of each sign-in, the products and setups you save, your orders and your messages. Your fingerprint or face stays on your device and is never sent to us.</p>
       <p>Creating an account runs Cloudflare's Turnstile, which looks at your browser to tell people from bots. To stop abuse we also keep a scrambled copy of your network address for about a day. The security settings have a button to download your data and one to delete the account at once.</p>
 ${affiliate ? "" : `      <h2>Payments</h2>
       <p>If the test payment page is switched on, it is run by Stripe in its test mode. It takes pretend cards only, and we never see a card number. Stripe receives your email address and the products.</p>\n`}      <h2>Cookies and tracking</h2>
@@ -318,15 +359,20 @@ const notFound = `    <section class="band">
 const admin = accountPage("Admin", "<shop-admin></shop-admin>");
 
 export function pages(content, origin) {
-  const { shop } = content;
-  const products = content.products.filter((product) => isListed(product, shop));
-  const shown = { shop, products };
+  const products = content.products.filter((product) => isListed(product, content.shop));
+  const setups = setupsFrom(products);
+  const shop = { ...content.shop, setups: setups.length };
+  const shown = { shop, products, setups };
   const make = (fields) => page(shop, origin, fields);
   const productData = (product) => `\n  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: product.name, brand: product.maker.split(",")[0], description: product.description, image: `${origin}${photoPath(product)}-900.webp` }).replace(/</g, "\\u003c")}</script>`;
   return [
     make({ path: "/", description: shop.description, main: () => home(shown), listed: true }),
     make({ path: "/shop/", title: "The list", description: `All ${products.length} products, ${shop.affiliate ? "with links to buy them on Amazon" : "with prices and where each rating comes from"}.`, main: () => list(shown), scripts: ["shop"], listed: true }),
     ...products.map((product) => make({ path: `/shop/${product.id}/`, title: product.name, description: product.description, main: () => detail(product, products, shop), scripts: ["product"], listed: true, head: productData(product) })),
+    ...(setups.length ? [
+      make({ path: "/setups/", title: "Build a setup", description: "Pick a goal, choose the parts, and share the whole setup with a link.", main: () => setupList({ setups }), listed: true }),
+      ...setups.map((setup) => make({ path: `/setups/${setup.id}/`, title: `${setup.name} setup`, description: setup.text, main: () => setupPage(setup, shop), scripts: ["setup"], listed: true })),
+    ] : []),
     ...(shop.affiliate ? [] : [
       make({ path: "/bag/", title: "Your bag", description: "What you picked so far.", main: () => bag, scripts: ["bag-page"] }),
       make({ path: "/checkout/", title: "Check out", description: "Place a demo order.", main: () => checkout, scripts: ["checkout"] }),

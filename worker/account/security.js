@@ -140,7 +140,7 @@ export async function downloadData(request, env) {
   const session = await requireSession(request, env);
   const access = await listAccess(env, session);
   const photo = await readPhoto(env, session.user_id);
-  const { savedProducts, orders } = await listSaved(env, session.user_id);
+  const { savedProducts, savedSetups, orders } = await listSaved(env, session.user_id);
   const asDate = (seconds) => new Date(seconds * 1000).toISOString();
   const withDates = ({ id, current, createdAt, lastUsedAt, lastSeenAt, ...rest }) => ({ ...rest, created: asDate(createdAt), lastUsed: asDate(lastUsedAt ?? lastSeenAt) });
   return json({
@@ -154,6 +154,7 @@ export async function downloadData(request, env) {
     unusedRecoveryCodes: access.recoveryCodesLeft,
     authenticatorApp: access.authenticatorOn,
     savedProducts: savedProducts.map(({ product, createdAt }) => ({ product, saved: asDate(createdAt) })),
+    savedSetups: savedSetups.map(({ id, createdAt, ...rest }) => ({ ...rest, saved: asDate(createdAt) })),
     orders: orders.map(({ key, createdAt, ...rest }) => ({ ...rest, placed: asDate(createdAt) })),
     messages: await exportMessages(env, session.user_id),
   });

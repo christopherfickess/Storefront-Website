@@ -8,7 +8,7 @@ import { siteOrigin } from "./lib/site-origin.mjs";
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../content/${name}.json`, import.meta.url), "utf8"));
 const publicFolder = new URL("../public/", import.meta.url);
-const content = { shop: read("shop"), products: read("products"), affiliate: read("affiliate") };
+const content = { shop: read("shop"), products: read("products"), affiliate: read("affiliate"), setups: read("setups") };
 const problems = checkContent(content, publicFolder);
 if (problems.length) {
   console.error("Content problems:\n- " + problems.join("\n- "));
@@ -18,7 +18,7 @@ if (problems.length) {
 writeFileSync(new URL("js/catalog.js", publicFolder), catalogScript(catalogOf(content)));
 
 const { pages, sitemap } = await import("../worker/pages.js"); // it needs the catalog written above
-rmSync(new URL("shop/", publicFolder), { recursive: true, force: true }); // products that are gone
+for (const folder of ["shop/", "setups/"]) rmSync(new URL(folder, publicFolder), { recursive: true, force: true }); // products that are gone
 const written = pages(content, siteOrigin);
 for (const { path, html } of written) {
   const file = new URL(path.endsWith("/") ? `.${path}index.html` : `.${path}`, publicFolder);

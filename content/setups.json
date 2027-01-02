@@ -1,0 +1,64 @@
+[
+  {
+    "id": "home-lab",
+    "name": "Home lab",
+    "text": "A small rack of your own for learning, hosting and breaking things safely.",
+    "parts": [
+      { "name": "Computer", "hint": "One is enough to start. They all run Linux.", "products": ["dell-optiplex-3060-micro", "intel-nuc-10", "trigkey-s5", "minisforum-n40", "raspberry-pi-5"] },
+      { "name": "Fast drive", "hint": "Fits computers with an M.2 2280 NVMe slot. Check yours first: the N40 takes a shorter kind, and a Raspberry Pi needs an adapter.", "products": ["samsung-990-pro"] },
+      { "name": "Shared storage", "hint": "A box for files and backups. The drives are sold separately.", "products": ["synology-ds223j", "qnap-tvs-951x"] },
+      { "name": "Network", "hint": "A switch gives you more wired ports than your router has.", "products": ["tp-link-tl-sg1005d", "cat6-ethernet-cable", "network-cable-tester"] },
+      { "name": "Rack", "hint": "Only worth it once you own gear that is 19 inches wide.", "products": ["server-rack-cabinet", "keystone-patch-panel"] },
+      { "name": "Power", "hint": "Keeps everything running long enough to shut down properly.", "products": ["apc-back-ups"] },
+      { "name": "Sign-in", "hint": "A physical key for the accounts that run it all.", "products": ["yubikey-5-nfc"] }
+    ]
+  },
+  {
+    "id": "gaming-corner",
+    "name": "Gaming corner",
+    "text": "Controllers, a headset and sound, for a console or a PC.",
+    "parts": [
+      { "name": "Controller", "hint": "The Switch Pro Controller and the Joy-Con are for a Nintendo Switch. The DualSense is for a PlayStation 5, and works on a PC too.", "products": ["switch-pro-controller", "joy-con", "dualsense"] },
+      { "name": "Virtual reality", "hint": "Works by itself, with no console or PC.", "products": ["quest-3s"] },
+      { "name": "Mouse and keys", "products": ["mx-master-3s", "keychron-k8", "elgato-stream-deck-plus"] },
+      { "name": "Sound and screen", "products": ["airpods-pro-3", "echo-dot", "apple-tv-4k"] },
+      { "name": "Connection", "hint": "A cable beats Wi-Fi when every moment counts.", "products": ["cat6-ethernet-cable", "tp-link-tl-sg1005d", "tp-link-archer-ax10"] }
+    ]
+  },
+  {
+    "id": "work-desk",
+    "name": "Work desk",
+    "text": "A desk you can sit at all day, with your files backed up.",
+    "parts": [
+      { "name": "Computer", "hint": "Small enough to sit behind a monitor.", "products": ["trigkey-s5", "intel-nuc-10", "dell-optiplex-3060-micro"] },
+      { "name": "Mouse and keys", "products": ["mx-master-3s", "keychron-k8", "elgato-stream-deck-plus"] },
+      { "name": "Sound", "products": ["airpods-pro-3", "echo-dot"] },
+      { "name": "Backups", "hint": "Keep a second copy of anything you would miss.", "products": ["samsung-t7-shield", "sandisk-extreme-portable-ssd", "synology-ds223j"] },
+      { "name": "Safety", "hint": "A key that protects your accounts, and a battery that protects your work.", "products": ["yubikey-5-nfc", "apc-back-ups"] }
+    ]
+  },
+  {
+    "id": "home-network",
+    "name": "Home network",
+    "text": "Wi-Fi that reaches every room, and cables where they count.",
+    "parts": [
+      { "name": "Router", "products": ["tp-link-archer-ax10"] },
+      { "name": "More reach", "hint": "An access point adds Wi-Fi in a far room. It needs a network cable to get there.", "products": ["ubiquiti-uap-ac-lite"] },
+      { "name": "Wired ports", "products": ["tp-link-tl-sg1005d", "keystone-patch-panel"] },
+      { "name": "Cables", "hint": "Measure the way the cable will go, not the straight line.", "products": ["cat6-ethernet-cable", "network-cable-tester"] },
+      { "name": "Power", "hint": "Keeps the internet on in a short outage.", "products": ["apc-back-ups"] }
+    ]
+  },
+  {
+    "id": "travel-bag",
+    "name": "Travel bag",
+    "text": "The few things that earn their place in a small bag.",
+    "parts": [
+      { "name": "Find it again", "hint": "Needs an iPhone or iPad.", "products": ["airtag"] },
+      { "name": "Sound", "products": ["airpods-pro-3"] },
+      { "name": "Power", "products": ["anker-521-power-bank", "usb-a-to-usb-c-cable"] },
+      { "name": "Photos and files", "products": ["samsung-t7-shield", "sandisk-extreme-portable-ssd"] },
+      { "name": "Play", "hint": "For a Nintendo Switch.", "products": ["switch-pro-controller", "joy-con"] }
+    ]
+  }
+]

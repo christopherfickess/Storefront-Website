@@ -3,13 +3,14 @@
 import shop from "../content/shop.json" with { type: "json" };
 import { readJson } from "./http.js";
 import { pages } from "./pages.js";
+import { SETUP_PATHS } from "./setups.js";
 
 export const KEEP_DAYS = 90; // the privacy page says so
 const MOST_SOURCES = 100; // a day, because anyone can make up names
 const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|preview|curl|wget/i;
 const PRODUCT = /^\/shop\/([a-z0-9-]{1,80})\/$/;
 // Every page but the products', the admin page and the "not found" page.
-const PAGES = new Set(pages({ shop, products: [] }, "").map(({ path }) => path).filter((path) => path.endsWith("/") && path !== "/admin/"));
+const PAGES = new Set([...pages({ shop, products: [] }, "").map(({ path }) => path).filter((path) => path.endsWith("/") && path !== "/admin/"), ...SETUP_PATHS]);
 
 export const dayOf = (milliseconds) => new Date(milliseconds).toISOString().slice(0, 10);
 

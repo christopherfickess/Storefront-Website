@@ -81,6 +81,25 @@ try {
   assert.match(await visible.first().innerText(), /AirTag/);
   ok("the list can be filtered and sorted");
 
+  await page.goto(`${BASE}/setups/`);
+  await page.click("a:has-text('Travel bag')");
+  await page.check("input[value=airtag]");
+  await page.check("input[value=airpods-pro-3]");
+  await page.locator("#chosen", { hasText: "$278.00" }).waitFor();
+  const shared = page.url();
+  assert.match(shared, /\/setups\/travel-bag\/\?parts=airtag,airpods-pro-3$/);
+  const friend = await browser.newPage();
+  await friend.goto(`${shared},gold`);
+  await friend.locator("#setup-status", { hasText: "One part of this setup" }).waitFor();
+  assert.equal(await friend.locator("input:checked").count(), 2);
+  await friend.click("#setup-save");
+  await friend.locator("#setup-status", { hasText: "Sign in" }).waitFor();
+  await friend.click("#setup-bag");
+  await friend.goto(`${BASE}/bag/`);
+  await friend.locator("#sums", { hasText: "$278.00" }).waitFor();
+  await friend.close();
+  ok("a setup is shared by its address, and goes into the bag in one go");
+
   await addToBag("airtag");
   await page.goto(`${BASE}/bag/`);
   await page.locator("#sums", { hasText: "$34.99" }).waitFor();
