@@ -27,8 +27,8 @@ const groupsOf = ({ orders, messages, products, replies }, typed) => [
 
 const FILES = {
   orders: {
-    columns: { number: "Order", placed: "Placed", stage: "Status", paid: "Payment", name: "Name", email: "Email", street: "Street", city: "City", state: "State", zip: "ZIP code", products: "Products", items: "Items", delivery: "Delivery", total: "Total" },
-    rows: ({ orders }) => orders.map((order) => ({ ...order, placed: time(order.createdAt), stage: LABELS[stageOf(order)], paid: PAYMENTS[order.payment], products: order.lines.map(({ name, quantity }) => `${quantity} x ${name}`).join("; "), items: inCents(order.items), delivery: inCents(order.delivery), total: inCents(order.total) })),
+    columns: { number: "Order", placed: "Placed", stage: "Status", paid: "Payment", name: "Name", email: "Email", street: "Street", city: "City", state: "State", zip: "ZIP code", products: "Products", items: "Items", code: "Discount code", discount: "Discount", delivery: "Delivery", total: "Total" },
+    rows: ({ orders }) => orders.map((order) => ({ ...order, placed: time(order.createdAt), stage: LABELS[stageOf(order)], paid: PAYMENTS[order.payment], products: order.lines.map(({ name, quantity }) => `${quantity} x ${name}`).join("; "), items: inCents(order.items), discount: order.discount ? inCents(order.discount) : "", delivery: inCents(order.delivery), total: inCents(order.total) })),
   },
   messages: {
     columns: { sent: "Sent", status: "Status", name: "Name", email: "Email", order: "Order", message: "Message", emails: "Emails since" },
@@ -39,7 +39,7 @@ const FILES = {
     rows: (data) => customersOf(data).map((customer) => ({ ...customer, spent: inCents(customer.spent), latest: time(customer.latest) })),
   },
   products: {
-    columns: { name: "Name", maker: "Maker", category: "Category", price: "Price", state: "State", stars: "Stars", source: "Rating from" },
+    columns: { name: "Name", maker: "Maker", category: "Category", price: "Price", state: "State", stock: "In stock", stars: "Stars", source: "Rating from" },
     rows: ({ products }) => products.map((product) => ({ ...product, price: product.price ? product.price.toFixed(2) : "", state: STATES[product.state], stars: product.rating.stars || "", source: product.rating.source })),
   },
 };

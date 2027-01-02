@@ -3,7 +3,7 @@
 import goesWith from "../content/goes-with.json" with { type: "json" };
 import { escapeHtml } from "../public/js/html.js";
 import { dollars } from "../public/js/price-rules.js";
-import { cents, photoPath } from "./catalog.js";
+import { cents, isSoldOut, photoPath } from "./catalog.js";
 import { guidesFrom, paragraph } from "./guides.js";
 import { kindOf, similarTo } from "./kinds.js";
 import { amazonLink, amazonRel, DISCLOSURE, isListed } from "./selling.js";
@@ -69,7 +69,7 @@ const card = (product, { affiliate }) => affiliate ? `<a class="card" href="/sho
         <b>${escapeHtml(product.name)}</b><span class="small">${escapeHtml(product.maker)}</span>
       </a>` : `<a class="card" href="/shop/${product.id}/" data-in="${escapeHtml(product.category)}" data-price="${product.price}" data-stars="${product.rating.stars}">
         <span class="tile"><img src="${photoPath(product)}-400.webp" alt="" width="400" height="400" loading="lazy"></span>
-        <span class="card-top"><b>${escapeHtml(product.name)}</b><span>${product.state === "sold-out" ? "Sold out" : price(product)}</span></span>
+        <span class="card-top"><b>${escapeHtml(product.name)}</b><span>${isSoldOut(product) ? "Sold out" : price(product)}</span></span>
         ${rating(product.rating)}
       </a>`;
 const cards = (products, shop) => products.map((product) => card(product, shop)).join("\n      ");
@@ -92,7 +92,7 @@ const guideCards = (guides) => `<ul class="guides">
       </ul>`;
 
 function home({ shop, products, setups, guides }) {
-  const best = (shop.affiliate ? products : products.filter(({ state }) => state !== "sold-out").sort((a, b) => b.rating.stars - a.rating.stars)).slice(0, 4);
+  const best = (shop.affiliate ? products : products.filter((product) => !isSoldOut(product)).sort((a, b) => b.rating.stars - a.rating.stars)).slice(0, 4);
   const promises = shop.promises ?? [
     { title: `Free delivery from $${shop.delivery.freeFrom}`, text: `$${shop.delivery.price} below that, anywhere in the US.` },
     { title: "30 days to change your mind", text: "Send it back for a full refund." },
@@ -147,7 +147,8 @@ function list({ shop, products }) {
     </section>`;
 }
 
-const buy = ({ id }) => `<form id="buy" data-product="${id}">
+const FEW = 5;
+const buy = ({ id, stock }) => `${stock && stock <= FEW ? `<p class="few">Only ${stock} left.</p>\n          ` : ""}<form id="buy" data-product="${id}">
             <div class="stepper"><button type="button" data-step="-1" aria-label="One fewer">−</button><b id="quantity" aria-live="polite">1</b><button type="button" data-step="1" aria-label="One more">+</button></div>
             <button class="button">Add to bag</button>
           </form>`;
@@ -177,7 +178,7 @@ function detail(product, products, shop, guides) {
         <div class="product-text">
           <div><p class="small">${escapeHtml(product.maker)}</p><h1 tabindex="-1">${escapeHtml(product.name)}</h1></div>
 ${shop.affiliate ? "" : `          <p class="price">${price(product)}</p>\n`}          <p>${escapeHtml(product.description)}</p>
-          ${product.why ? `<div><h2>Why it's on the list</h2><p>${escapeHtml(product.why)}</p></div>\n          ` : ""}${shop.affiliate ? onAmazon(product, shop) : product.state === "sold-out" ? `<p class="box"><b>Sold out right now.</b> Save it for later, and it will be in your account.</p>` : buy(product)}
+          ${product.why ? `<div><h2>Why it's on the list</h2><p>${escapeHtml(product.why)}</p></div>\n          ` : ""}${shop.affiliate ? onAmazon(product, shop) : isSoldOut(product) ? `<p class="box"><b>Sold out right now.</b> Save it for later, and it will be in your account.</p>` : buy(product)}
           <div id="added" role="status"></div>
           <p class="save"><button type="button" class="text-button" id="save" data-product="${product.id}">Save for later</button><span id="saved" role="status"></span></p>
 ${shop.affiliate ? "" : `          <div class="box">${rating(product.rating)}<p class="small">As reported by <a href="${escapeHtml(product.rating.link)}">${escapeHtml(product.rating.source)}</a>, ${escapeHtml(product.rating.date)}.</p></div>\n`}          <dl>${product.details.map(({ name, value }) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>${reads.length ? `\n          <p class="small">Read more: ${reads.map(({ id, title }) => `<a href="/guides/${id}/">${escapeHtml(title)}</a>`).join(", ")}</p>` : ""}
@@ -221,7 +222,7 @@ const setupPage = ({ id, name, text, parts }, shop) => `    <section class="band
           ${parts.map((part, index) => `<fieldset${part.hint ? ` aria-describedby="hint-${index}"` : ""}>
             <legend>${escapeHtml(part.name)}</legend>${part.hint ? `\n            <p class="small" id="hint-${index}">${escapeHtml(part.hint)}</p>` : ""}
             <ul class="choices">
-              ${part.products.map((product) => `<li><label><span class="tile"><img src="${photoPath(product)}-400.webp" alt="" width="400" height="400" loading="lazy"></span><span class="choice-name"><input type="checkbox" name="part" value="${product.id}" data-name="${escapeHtml(product.name)}"${shop.affiliate ? ` data-amazon="${escapeHtml(amazonLink(product, shop.tag))}" data-rel="${amazonRel(shop.tag)}"` : ""}><span><b>${escapeHtml(product.name)}</b><span class="small">${shop.affiliate ? escapeHtml(product.maker) : product.state === "sold-out" ? "Sold out" : price(product)}</span></span></span></label><a class="small" href="/shop/${product.id}/">Details<span class="unseen"> of ${escapeHtml(product.name)}</span></a></li>`).join("\n              ")}
+              ${part.products.map((product) => `<li><label><span class="tile"><img src="${photoPath(product)}-400.webp" alt="" width="400" height="400" loading="lazy"></span><span class="choice-name"><input type="checkbox" name="part" value="${product.id}" data-name="${escapeHtml(product.name)}"${shop.affiliate ? ` data-amazon="${escapeHtml(amazonLink(product, shop.tag))}" data-rel="${amazonRel(shop.tag)}"` : ""}><span><b>${escapeHtml(product.name)}</b><span class="small">${shop.affiliate ? escapeHtml(product.maker) : isSoldOut(product) ? "Sold out" : price(product)}</span></span></span></label><a class="small" href="/shop/${product.id}/">Details<span class="unseen"> of ${escapeHtml(product.name)}</span></a></li>`).join("\n              ")}
             </ul>
           </fieldset>`).join("\n          ")}
         </form>
@@ -285,6 +286,7 @@ const checkout = `    <section class="band">
             { name: "zip", label: "ZIP code", autocomplete: "postal-code", more: 'maxlength="5" pattern="[0-9]{5}" inputmode="numeric"' },
           ].map(field).join("\n          ")}
           <div class="unseen" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+          <div id="code-field" hidden><label for="code">Discount code <span class="small">(optional)</span></label><div class="code-row"><input id="code" name="code" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-said"><button type="button" class="button ghost" id="use-code">Use it</button></div><p id="code-said" role="status"></p></div>
           <h2>Payment</h2>
           <p id="payment">There is no payment step on this demo. The order is saved, and no money moves.</p>
           <button class="button" id="place" disabled>Place demo order</button>
@@ -330,7 +332,7 @@ ${affiliate ? `      <h2>Links to Amazon</h2>
       <p>This shop takes no orders. It may still hold demo orders from when it had a practice checkout: the email address, name, delivery address and products that were typed in. Each one is deleted 12 months after it was placed, and one in an account is deleted with it. The database can be put back to an earlier moment for up to 30 days, so a deleted order can remain there that long.</p>` : `      <h2>Your bag</h2>
       <p>What you put in your bag stays in your browser. We only receive it when you place an order.</p>
       <h2>Demo orders</h2>
-      <p>When you place a demo order we save the email address, name, delivery address and products, so its page can show them. We don't email you, and nobody else gets your details. The people who run the shop see it on their own page, to follow the order. An order is deleted after 12 months, or after three days if its test payment was never made. The database can be put back to an earlier moment for up to 30 days, so a deleted order can remain there that long.</p>
+      <p>When you place a demo order we save the email address, name, delivery address and products, so its page can show them. If you use a discount code, the order keeps that too. We don't email you, and nobody else gets your details. The people who run the shop see it on their own page, to follow the order. An order is deleted after 12 months, or after three days if its test payment was never made. The database can be put back to an earlier moment for up to 30 days, so a deleted order can remain there that long.</p>
       <p>If you are signed in when you order, the order is also in your account, and is deleted with it.</p>`}
       <h2>Products you looked at</h2>
       <p>Your browser remembers the last five, so a product's page can show them again. The list stays in your browser, and the Clear button next to it deletes it.</p>

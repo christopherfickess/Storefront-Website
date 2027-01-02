@@ -1,7 +1,7 @@
 // Adding a product to the bag, saving it for later, a closer look at the photo and the products seen before.
 import { callAccount } from "./account/account-api.js";
 import { addToBag } from "./bag.js";
-import { shop } from "./catalog.js";
+import { mostOf } from "./pricing.js";
 import { showSeen } from "./seen.js";
 import { openZoom } from "./zoom.js";
 
@@ -11,7 +11,7 @@ let quantity = 1;
 
 for (const button of form?.querySelectorAll("[data-step]") ?? []) {
   button.addEventListener("click", () => {
-    quantity = Math.min(shop.maxOfOneProduct, Math.max(1, quantity + Number(button.dataset.step)));
+    quantity = Math.min(mostOf(form.dataset.product), Math.max(1, quantity + Number(button.dataset.step)));
     document.querySelector("#quantity").textContent = quantity;
     added.innerHTML = "";
   });

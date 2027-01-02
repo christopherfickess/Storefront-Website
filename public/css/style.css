@@ -170,6 +170,7 @@ header nav a:hover { text-decoration: underline; }
 .amazon { display: grid; justify-items: start; gap: 10px; }
 .disclosure { margin: 10px 0 0; }
 .price { font-size: 24px; font-weight: 500; }
+.few { font-weight: 600; }
 #buy { display: flex; gap: 10px; }
 #buy .button { flex: 1; }
 #added:empty { display: none; }
@@ -239,7 +240,10 @@ header nav a:hover { text-decoration: underline; }
 #checkout > .city, #checkout > .state, #checkout > .zip { grid-column: span 2; }
 #checkout h2 { margin-top: 10px; font-size: 22px; }
 #checkout .box { gap: 0; max-width: none; justify-items: start; }
-#message:empty { display: none; }
+.code-row { display: flex; gap: 10px; }
+.code-row .button { flex: none; min-height: 48px; }
+#code-said { margin-top: 6px; font-size: 14px; }
+#code-said:empty, #message:empty { display: none; }
 label { display: block; margin-bottom: 5px; font-size: 15px; font-weight: 500; }
 input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 10px; background: #fff; }
 input[aria-invalid="true"] { border: 2px solid #b3261e; }

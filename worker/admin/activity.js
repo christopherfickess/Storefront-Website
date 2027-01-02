@@ -21,7 +21,7 @@ export async function remember(env, userId, action, subject) {
 export async function latestActivity(env, most = SHOWN) {
   const { results } = await env.DB.prepare(
     `SELECT admin_activity.id, users.name AS who, action, subject, admin_activity.created_at AS createdAt,
-      CASE WHEN action LIKE 'product-%' THEN (SELECT name FROM products WHERE id = subject)
+      CASE WHEN action LIKE 'discount-%' THEN subject WHEN action LIKE 'product-%' THEN (SELECT name FROM products WHERE id = subject)
         WHEN action LIKE 'message-%' THEN (SELECT name FROM messages WHERE id = CAST(subject AS INTEGER))
         WHEN action LIKE 'reply-%' THEN (SELECT name FROM saved_replies WHERE id = CAST(subject AS INTEGER))
         WHEN action LIKE 'order-%' THEN (SELECT 'order ' || (1000 + id) FROM orders WHERE id = CAST(subject AS INTEGER)) END AS title

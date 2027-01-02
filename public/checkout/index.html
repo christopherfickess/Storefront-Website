@@ -34,6 +34,7 @@
           <div class="field state"><label for="state">State</label><input id="state" name="state" type="text" autocomplete="address-level1" aria-describedby="state-error" required maxlength="2" pattern="[A-Za-z]{2}" autocapitalize="characters"><p id="state-error" class="error"></p></div>
           <div class="field zip"><label for="zip">ZIP code</label><input id="zip" name="zip" type="text" autocomplete="postal-code" aria-describedby="zip-error" required maxlength="5" pattern="[0-9]{5}" inputmode="numeric"><p id="zip-error" class="error"></p></div>
           <div class="unseen" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+          <div id="code-field" hidden><label for="code">Discount code <span class="small">(optional)</span></label><div class="code-row"><input id="code" name="code" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-said"><button type="button" class="button ghost" id="use-code">Use it</button></div><p id="code-said" role="status"></p></div>
           <h2>Payment</h2>
           <p id="payment">There is no payment step on this demo. The order is saved, and no money moves.</p>
           <button class="button" id="place" disabled>Place demo order</button>

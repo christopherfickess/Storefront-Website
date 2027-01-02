@@ -3,8 +3,18 @@
 // All amounts are in cents.
 export const dollars = (cents) => (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 
+// What a discount takes off products that cost this much. Something is always left to pay, because Stripe can't take nothing.
+const LEAST_TO_PAY = 100;
+export function takenOff(discount, items) {
+  if (!discount || items < discount.least) return 0;
+  return Math.max(0, Math.min(discount.percent ? Math.round((items * discount.percent) / 100) : discount.amount, items - LEAST_TO_PAY));
+}
+
 export function pricesFor({ shop, products }) {
   const findProduct = (id) => products.find((product) => product.id === id);
+
+  // The most of one product that an order can have. left is only there when few are.
+  const mostOf = (id) => Math.min(shop.maxOfOneProduct, findProduct(id)?.left ?? Infinity);
 
   // A line of an order from anything a browser sent or stored, or null if it can't be bought.
   function readLine(value) {
@@ -15,11 +25,12 @@ export function pricesFor({ shop, products }) {
 
   const priceOfLine = ({ id, quantity }) => findProduct(id).price * quantity;
 
-  function totals(lines) {
+  function totals(lines, discount) {
     const items = lines.reduce((sum, line) => sum + priceOfLine(line), 0);
     const delivery = items === 0 || items >= shop.delivery.freeFrom ? 0 : shop.delivery.price;
-    return { items, delivery, total: items + delivery };
+    const off = takenOff(discount, items);
+    return { items, ...(off && { discount: off }), delivery, total: items - off + delivery };
   }
 
-  return { findProduct, readLine, priceOfLine, totals };
+  return { findProduct, mostOf, readLine, priceOfLine, totals };
 }

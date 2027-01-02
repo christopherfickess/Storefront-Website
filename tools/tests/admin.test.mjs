@@ -9,6 +9,7 @@ import { getPlatformProxy } from "wrangler";
 import { sha256 } from "../../worker/account/http.js";
 import { PROTECTED_PATHS } from "../../worker/admin/index.js";
 import worker from "../../worker/index.js";
+import { deleteOldOrders } from "../../worker/orders.js";
 import { deleteLoosePhotos } from "../../worker/shop.js";
 import { amazonLink, asinFrom } from "../../worker/selling.js";
 import { dayOf, deleteOldVisits } from "../../worker/visits.js";
@@ -52,7 +53,7 @@ beforeEach(async () => {
   const now = Math.floor(Date.now() / 1000);
   const run = (sql) => env.DB.prepare(sql);
   await env.DB.batch([
-    ...["users", "orders", "products", "product_photos", "admin_activity", "visits", "saved_replies", "messages", "settings"].map((table) => run(`DELETE FROM ${table}`)),
+    ...["users", "orders", "products", "product_photos", "admin_activity", "visits", "saved_replies", "messages", "settings", "discounts"].map((table) => run(`DELETE FROM ${table}`)),
     run("INSERT INTO users (id, name, created_at) VALUES ('gwen', 'Gwen', 1), ('pat', 'Pat', 1)"),
     run("INSERT INTO admins (user_id, since) VALUES ('gwen', 1)"),
     ...(await Promise.all(["gwen", "pat"].map(async (id) => env.DB.prepare("INSERT INTO sessions (token_hash, user_id, device, created_at, last_seen_at, verified_at, expires_at) VALUES (?, ?, '', ?3, ?3, ?3, ?3 + 9999)").bind(await sha256(id), id, now)))),
@@ -75,7 +76,7 @@ function photo(start = "RIFF____WEBP") {
   return form;
 }
 const addPhoto = async () => (await (await admin("/products/photo", photo())).json()).id;
-const order = (lines, total) => send("POST", "/api/orders", { body: { email: "sam@example.com", name: "Sam", street: "1 Street", city: "Tulsa", state: "OK", zip: "74103", lines, total } });
+const order = (lines, total, code) => send("POST", "/api/orders", { body: { email: "sam@example.com", name: "Sam", street: "1 Street", city: "Tulsa", state: "OK", zip: "74103", lines, total, code } });
 
 test("the admin API and page don't exist for anyone else", async () => {
   for (const as of ["", "pat"]) {
@@ -195,6 +196,101 @@ test("orders move along, except unpaid ones, and what was done is listed", async
   assert.equal((await admin("/orders/mark", { id, status: "delivered" })).status, 404);
   assert.equal((await admin("/orders/delete", { id })).status, 200);
   assert.equal((await overview()).orders.length, 0);
+});
+
+const stockOf = async (id) => (await overview()).products.find((product) => product.id === id).stock;
+const setStock = (id, stock) => env.DB.prepare("UPDATE products SET stock = ? WHERE id = ?").bind(stock, id).run();
+const tried = async (response) => [response.status, (await response.json()).error];
+
+test("stock goes down with each order, and never below zero", async () => {
+  await page("/");
+  await setStock("airtag", 3);
+  assert.match(await page("/shop/airtag/"), /Only 3 left/);
+  assert.match(await page("/js/catalog.js"), /"left": 3/);
+  // Together they want more than there are, at the same moment.
+  const both = await Promise.all([order([{ id: "airtag", quantity: 2 }], 5800), order([{ id: "airtag", quantity: 2 }], 5800)]);
+  assert.deepEqual(both.map(({ status }) => status).sort(), [200, 409]);
+  assert.deepEqual([await stockOf("airtag"), (await overview()).orders.length], [1, 1]);
+  // Nothing of an order is taken when one part of it isn't there.
+  await setStock("dualsense", 5);
+  assert.deepEqual(await tried(await order([{ id: "dualsense", quantity: 1 }, { id: "airtag", quantity: 2 }], 13299)), [409, "not-enough"]);
+  assert.equal(await stockOf("dualsense"), 5);
+  await order([{ id: "airtag", quantity: 1 }], 3499);
+  assert.match(await page("/shop/airtag/"), /Sold out right now/);
+  assert.deepEqual(await tried(await order([{ id: "airtag", quantity: 1 }], 3499)), [400, "check-bag"]);
+  assert.equal(await stockOf("joy-con"), null, "nobody counts these");
+});
+
+test("an order that is never paid gives back its stock and its use of a code", async () => {
+  await page("/");
+  await setStock("airtag", 5);
+  await admin("/discounts/add", { id: "five", kind: "amount", value: "5", most: "2" });
+  assert.equal((await order([{ id: "airtag", quantity: 2 }], 5300, "FIVE")).status, 200);
+  assert.equal((await order([{ id: "airtag", quantity: 1 }], 2999, "FIVE")).status, 200);
+  const used = async () => (await overview()).discounts[0].used;
+  assert.deepEqual([await stockOf("airtag"), await used()], [2, 2]);
+  const [second, first] = (await overview()).orders;
+  await env.DB.prepare("UPDATE orders SET payment = 'waiting', created_at = 1 WHERE id = ?").bind(first.id).run();
+  await deleteOldOrders(env);
+  assert.deepEqual([await stockOf("airtag"), await used(), (await overview()).orders.length], [4, 1, 1]);
+  assert.equal((await admin("/orders/delete", { id: second.id })).status, 200);
+  assert.equal((await overview()).orders.length, 0);
+  assert.deepEqual([await stockOf("airtag"), await used()], [4, 1], "an order that went through keeps what it took");
+});
+
+test("the stock field changes the count only when it was touched", async () => {
+  await page("/");
+  const newPhoto = await addPhoto();
+  const { id } = await (await admin("/products/save", { ...NEW, newPhoto, stock: "7" })).json();
+  await setStock(id, 6); // one was ordered meanwhile
+  await admin("/products/save", { ...NEW, id });
+  assert.equal(await stockOf(id), 6);
+  await admin("/products/save", { ...NEW, id, stock: "" });
+  assert.equal(await stockOf(id), null);
+  assert.equal((await (await admin("/products/save", { ...NEW, id, stock: "-1" })).json()).field, "stock");
+});
+
+test("a discount code works by its rules, and the shop works out the total itself", async () => {
+  await page("/");
+  const check = async (code) => tried(await send("POST", "/api/discounts", { body: { code } }));
+  const asks = async () => (await (await send("GET", "/api/shop")).json()).codes;
+  assert.equal(await asks(), false);
+  assert.deepEqual(await (await admin("/discounts/add", { id: " welcome10 ", kind: "percent", value: "10%", least: "50", most: "2" })).json(), { id: "WELCOME10" });
+  assert.equal(await asks(), true);
+  assert.deepEqual(await (await send("POST", "/api/discounts", { body: { code: "Welcome10 " } })).json(), { code: "WELCOME10", percent: 10, amount: 0, least: 5000 });
+  const two = [{ id: "airtag", quantity: 2 }], one = [{ id: "airtag", quantity: 1 }];
+  assert.deepEqual(await tried(await order(two, 5800, "WELCOME10")), [409, "price-changed"], "the page has to show the discount");
+  assert.deepEqual(await tried(await order(two, 5220)), [409, "price-changed"], "no code, no discount");
+  assert.deepEqual(await tried(await order(two, 5220, "GUESS")), [409, "code-gone"]);
+  assert.equal((await order(one, 3499, "WELCOME10")).status, 200, "too small an order, so it pays in full");
+  const placed = await order(two, 5220, "WELCOME10");
+  const key = new URL((await placed.json()).url, SITE).searchParams.get("key");
+  const shown = await (await send("GET", `/api/orders?key=${key}`)).json();
+  assert.deepEqual([shown.items, shown.code, shown.discount, shown.total], [5800, "WELCOME10", 580, 5220]);
+  // One use is left, and two people want it.
+  const both = await Promise.all([order(two, 5220, "WELCOME10"), order(two, 5220, "WELCOME10")]);
+  assert.deepEqual(both.map(({ status }) => status).sort(), [200, 409]);
+  assert.deepEqual([await check("WELCOME10"), await asks()], [[404, "no-such-code"], false]);
+
+  await admin("/discounts/add", { id: "PAUSE", kind: "amount", value: "2.50" });
+  await admin("/discounts/pause", { id: "PAUSE", paused: true });
+  assert.deepEqual(await check("PAUSE"), [404, "no-such-code"]);
+  await admin("/discounts/pause", { id: "PAUSE", paused: false });
+  await env.DB.prepare("UPDATE discounts SET ends_at = 5 WHERE code = 'PAUSE'").run();
+  assert.deepEqual(await check("PAUSE"), [404, "no-such-code"]);
+  const { latest } = await overview();
+  assert.deepEqual(latest.slice(0, 2).map(({ action, title }) => [action, title]), [["discount-started", "PAUSE"], ["discount-paused", "PAUSE"]]);
+  assert.equal((await send("POST", "/api/discounts", { body: {}, origin: "https://evil.example" })).status, 403);
+});
+
+test("a discount code's mistakes are named", async () => {
+  const good = { id: "GOOD", kind: "percent", value: "10" };
+  assert.equal((await admin("/discounts/add", { ...good, ends: "2999-12-31" })).status, 200);
+  const wrong = { id: ["", "ab", "two words", "GOOD"], value: ["", "0", "91", "1.5", "ten", "1e1"], least: ["-1", "x"], most: ["0", "1.5"], ends: ["2020-01-01", "soon"] };
+  for (const [field, values] of Object.entries(wrong)) for (const value of values) {
+    const response = await admin("/discounts/add", { ...good, id: "OTHER", [field]: value });
+    assert.deepEqual([response.status, (await response.json()).field], [400, field], `${field}: ${value}`);
+  }
 });
 
 test("photos no product uses are deleted after a day", async () => {

@@ -1,13 +1,13 @@
 // Tests for prices, orders and payment notices. Run: npm test
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { totals, readLine } from "../../public/js/pricing.js";
 import worker from "../../worker/index.js";
 import { deleteOldOrders, readOrder } from "../../worker/orders.js";
-import { isFromStripe, paymentsOn } from "../../worker/stripe.js";
+import { isFromStripe, paymentsOn, shared } from "../../worker/stripe.js";
 
 const details = { email: "sam@example.com", name: "Sam  Sample ", street: "12 Example Street", city: "Tulsa", state: "ok", zip: "74103" };
 const airtag = { id: "airtag", quantity: 1 };
@@ -16,6 +16,23 @@ test("prices: delivery is added below $50 and free from there", () => {
   assert.deepEqual(totals([airtag]), { items: 2900, delivery: 599, total: 3499 });
   assert.deepEqual(totals([{ id: "airtag", quantity: 2 }]), { items: 5800, delivery: 0, total: 5800 });
   assert.deepEqual(totals([]), { items: 0, delivery: 0, total: 0 });
+});
+
+test("prices: a discount comes off the products, needs the smallest order, and always leaves a dollar", () => {
+  const two = [{ id: "airtag", quantity: 2 }]; // $58
+  assert.deepEqual(totals(two, { percent: 15, amount: 0, least: 5800 }), { items: 5800, discount: 870, delivery: 0, total: 4930 });
+  assert.deepEqual(totals(two, { percent: 15, amount: 0, least: 5801 }), totals(two));
+  assert.deepEqual(totals([airtag], { percent: 0, amount: 9900, least: 0 }), { items: 2900, discount: 2800, delivery: 599, total: 699 });
+});
+
+test("Stripe: the lines with a discount add up to the total, to the cent", () => {
+  const lines = [{ name: "A", quantity: 3, price: 1000 }, { name: "B", quantity: 1, price: 999 }, { name: "C", quantity: 1, price: 1 }];
+  for (const discount of [1, 333, 1900]) {
+    const charges = shared(lines, discount);
+    assert.equal(charges.reduce((sum, { each, quantity }) => sum + each * quantity, 0), 2000 - discount);
+    assert.ok(charges.every(({ each }) => Number.isInteger(each) && each >= 0));
+  }
+  assert.equal(shared(lines, 1)[0].name, "3 × A, with discount");
 });
 
 test("bag: only real products in whole, sensible numbers", () => {
@@ -61,7 +78,7 @@ test("orders: other sites, other addresses and too many tries are refused", asyn
 
 test("orders: old ones are deleted, and unpaid ones after three days", async () => {
   const database = new DatabaseSync(":memory:");
-  database.exec(readFileSync(new URL("../../migrations/0001_orders.sql", import.meta.url), "utf8"));
+  for (const file of readdirSync("migrations").sort()) database.exec(readFileSync(`migrations/${file}`, "utf8"));
   const now = Math.floor(Date.now() / 1000), day = 86400;
   const add = (key, payment, daysOld) => database.exec(`INSERT INTO orders (order_key, payment, email, name, street, city, state, zip, lines, items, delivery, total, created_at) VALUES ('${key}', '${payment}', '', '', '', '', '', '', '[]', 0, 0, 0, ${now - daysOld * day})`);
   add("paid", "paid", 364);
@@ -69,7 +86,7 @@ test("orders: old ones are deleted, and unpaid ones after three days", async () 
   add("demo", "none", 4);
   add("waiting", "waiting", 2);
   add("left", "waiting", 4);
-  const DB = { prepare: (sql) => ({ bind: (...values) => ({ run: async () => database.prepare(sql).run(...values) }) }) };
+  const DB = { prepare: (sql) => ({ bind: (...values) => () => database.prepare(sql).run(...values) }), batch: async (statements) => statements.forEach((run) => run()) };
   await deleteOldOrders({ DB });
   assert.deepEqual(database.prepare("SELECT order_key FROM orders ORDER BY id").all().map((row) => row.order_key), ["paid", "demo", "waiting"]);
 });

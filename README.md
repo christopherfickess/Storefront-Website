@@ -99,6 +99,9 @@ A key that takes real money stops the deploy, and the site ignores one too.
 
 Orders are deleted after 12 months, and unpaid ones after three days.
 
+Stock counts and discount codes are optional, and set on the admin page. An order takes its products and its use of a code
+in one step, so two people can't buy the last one. An order that is never paid gives both back.
+
 ## Accounts
 
 Visitors can sign up with a passkey or a password. An account holds saved products and setups, the orders placed while
@@ -127,6 +130,8 @@ authenticator app, backup codes, a data download and a delete button.
 - **Orders** move from ordered to packed, shipped and delivered. The order's page and the customer's account follow.
 - **Products** can be added with a photo, changed, reordered, marked as sold out, hidden or deleted. The browser
   shrinks photos before it sends them, and they are kept in the database.
+- **Discounts** are codes for the demo checkout: a percentage or an amount, with an optional smallest order, last day
+  and number of orders.
 - **How the shop sells** (on Products) switches between the demo checkout and Amazon links (see below).
 - **Messages** are what the contact form sent, and can be answered there (see below).
 - **Replies** are answers you send often. Pick one under a message, and it starts with the customer's first name.

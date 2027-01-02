@@ -7,8 +7,8 @@ import { FULL_LIST, fullListScript } from "./full-list.js";
 import { pages, sitemap } from "./pages.js";
 import { readSelling, shopWith } from "./selling.js";
 
-const firstProducts = productsFile.map((product) => ({ state: "selling", asin: "", why: "", ...product }));
-const COLUMNS = ["id", "position", "state", "name", "maker", "category", "price", "description", "details", "photo", "rating", "asin", "why"];
+const firstProducts = productsFile.map((product) => ({ state: "selling", asin: "", why: "", stock: null, ...product }));
+const COLUMNS = ["id", "position", "state", "name", "maker", "category", "price", "description", "details", "photo", "rating", "asin", "why", "stock"];
 
 export function insertProduct(env, product, position) {
   const { price, details, photo, rating } = product;
