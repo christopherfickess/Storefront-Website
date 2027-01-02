@@ -81,6 +81,19 @@ try {
   assert.match(await visible.first().innerText(), /AirTag/);
   ok("the list can be filtered and sorted");
 
+  await page.keyboard.press("/");
+  await page.locator("dialog input").pressSequentially("plasytation");
+  await page.locator("dialog li", { hasText: "DualSense" }).waitFor(); // one pair of letters is the wrong way round
+  await page.fill("dialog input", "earbuds app");
+  await page.keyboard.press("Enter");
+  await heading("AirPods Pro 3");
+  await page.click("#search-link");
+  await page.fill("dialog input", "travel");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await heading("Travel bag");
+  ok("the search finds products and setups while you type, also with a typing mistake");
+
   await page.goto(`${BASE}/setups/`);
   await page.click("a:has-text('Travel bag')");
   await page.check("input[value=airtag]");
