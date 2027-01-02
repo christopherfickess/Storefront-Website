@@ -20,7 +20,7 @@
     "parts": [
       { "name": "Controller", "hint": "The Switch Pro Controller and the Joy-Con are for a Nintendo Switch. The DualSense is for a PlayStation 5, and works on a PC too.", "products": ["switch-pro-controller", "joy-con", "dualsense"] },
       { "name": "Virtual reality", "hint": "Works by itself, with no console or PC.", "products": ["quest-3s"] },
-      { "name": "Mouse and keys", "products": ["mx-master-3s", "keychron-k8", "elgato-stream-deck-plus"] },
+      { "name": "Mouse and keys", "products": ["logitech-g305", "logitech-g203", "keychron-k2", "keychron-k8", "elgato-stream-deck-plus"] },
       { "name": "Sound and screen", "products": ["airpods-pro-3", "echo-dot", "apple-tv-4k"] },
       { "name": "Connection", "hint": "A cable beats Wi-Fi when every moment counts.", "products": ["cat6-ethernet-cable", "tp-link-tl-sg1005d", "tp-link-archer-ax10"] }
     ]
@@ -28,10 +28,12 @@
   {
     "id": "work-desk",
     "name": "Work desk",
-    "text": "A desk you can sit at all day, with your files backed up.",
+    "text": "A place to sit and stand all day, with your files backed up.",
     "parts": [
+      { "name": "Desk", "hint": "Measure the room first, also for when the desk is up.", "products": ["electric-standing-desk", "compact-standing-desk"] },
+      { "name": "Chair", "hint": "The part your back notices. Check the seat height against your own.", "products": ["mesh-office-chair", "leather-look-desk-chair"] },
       { "name": "Computer", "hint": "Small enough to sit behind a monitor.", "products": ["trigkey-s5", "intel-nuc-10", "dell-optiplex-3060-micro"] },
-      { "name": "Mouse and keys", "products": ["mx-master-3s", "keychron-k8", "elgato-stream-deck-plus"] },
+      { "name": "Mouse and keys", "products": ["mx-master-3s", "logitech-mx-anywhere-3s", "keychron-k8", "logitech-k380", "apple-magic-keyboard", "elgato-stream-deck-plus"] },
       { "name": "Sound", "products": ["airpods-pro-3", "echo-dot"] },
       { "name": "Backups", "hint": "Keep a second copy of anything you would miss.", "products": ["samsung-t7-shield", "sandisk-extreme-portable-ssd", "synology-ds223j"] },
       { "name": "Safety", "hint": "A key that protects your accounts, and a battery that protects your work.", "products": ["yubikey-5-nfc", "apc-back-ups"] }

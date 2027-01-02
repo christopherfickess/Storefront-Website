@@ -354,6 +354,7 @@ test("more products: the migration adds them to a shop that has products, and le
   await env.DB.prepare("UPDATE products SET asin = 'B0MYOWN123' WHERE id = 'dualsense'").run();
   await migrate("0007_more_products.sql");
   for (let times = 0; times < 2; times++) await migrate("0009_amazon_pages.sql");
+  for (let times = 0; times < 2; times++) await migrate("0010_desks_and_chairs.sql");
   const now = (await overview()).products;
   assert.equal(now.length, all.length);
   assert.deepEqual(now.filter(isNew), added, "the same as in a new shop");

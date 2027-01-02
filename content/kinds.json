@@ -1,11 +1,13 @@
 {
   "Game controllers": ["switch-pro-controller", "dualsense", "joy-con"],
-  "Mice": ["mx-master-3s"],
-  "Keyboards": ["keychron-k8"],
+  "Mice": ["mx-master-3s", "logitech-mx-anywhere-3s", "logitech-g305", "logitech-g203"],
+  "Keyboards": ["keychron-k8", "keychron-k2", "logitech-k380", "apple-magic-keyboard"],
   "Mini PCs": ["trigkey-s5", "minisforum-n40", "intel-nuc-10", "dell-optiplex-3060-micro"],
   "Maker boards": ["raspberry-pi-5", "raspberry-pi-zero-wh", "raspberry-pi-pico-wh"],
   "Network drives": ["synology-ds223j", "qnap-tvs-951x"],
   "Portable drives": ["samsung-t7-shield", "sandisk-extreme-portable-ssd"],
   "Memory": ["kingston-fury-impact-ddr5", "corsair-vengeance-ddr5"],
-  "Wi-Fi": ["tp-link-archer-ax10", "ubiquiti-uap-ac-lite"]
+  "Wi-Fi": ["tp-link-archer-ax10", "ubiquiti-uap-ac-lite"],
+  "Standing desks": ["electric-standing-desk", "compact-standing-desk"],
+  "Office chairs": ["mesh-office-chair", "leather-look-desk-chair"]
 }

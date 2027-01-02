@@ -1470,5 +1470,477 @@
       "date": ""
     },
     "asin": "B0B4VZ8VYQ"
+  },
+  {
+    "id": "electric-standing-desk",
+    "name": "Electric standing desk",
+    "maker": "Various makers",
+    "category": "Desks and chairs",
+    "price": 0,
+    "description": "Goes from sitting to standing at the press of a button, so you can change position all day. Two motors keep it steady with heavy screens on it.",
+    "details": [
+      {
+        "name": "Height",
+        "value": "25 to 50.6 inches, without the top"
+      },
+      {
+        "name": "Holds",
+        "value": "Up to 573 pounds"
+      },
+      {
+        "name": "Motors",
+        "value": "Two"
+      },
+      {
+        "name": "Remembers",
+        "value": "Your heights"
+      },
+      {
+        "name": "Warranty",
+        "value": "15 years on the frame and motors"
+      },
+      {
+        "name": "Photo",
+        "value": "An example. Yours may look different"
+      },
+      {
+        "name": "On Amazon",
+        "value": "FlexiSpot E7 Pro, 55 by 28 inches, black"
+      }
+    ],
+    "photo": {
+      "alt": "Standing desk with a wooden top, black legs and a laptop on it",
+      "by": "EFFYDESK",
+      "page": "https://unsplash.com/photos/a-wooden-table-with-a-laptop-on-top-of-it-NoMUQ5JcXxg",
+      "license": "Unsplash License"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    },
+    "asin": "B094N16PQM"
+  },
+  {
+    "id": "compact-standing-desk",
+    "name": "Compact standing desk",
+    "maker": "Various makers",
+    "category": "Desks and chairs",
+    "price": 0,
+    "description": "A smaller and simpler electric desk, for a bedroom or a corner. Enough for a laptop and a screen or two.",
+    "details": [
+      {
+        "name": "Height",
+        "value": "About 28 to 45 inches"
+      },
+      {
+        "name": "Holds",
+        "value": "About 110 pounds"
+      },
+      {
+        "name": "Motors",
+        "value": "One"
+      },
+      {
+        "name": "Remembers",
+        "value": "Your heights"
+      },
+      {
+        "name": "Size",
+        "value": "48 inches wide"
+      },
+      {
+        "name": "Photo",
+        "value": "An example. Yours may look different"
+      },
+      {
+        "name": "On Amazon",
+        "value": "SHW, 48 inches, white"
+      }
+    ],
+    "photo": {
+      "alt": "White standing desk with a shelf for a screen",
+      "by": "ergonofis",
+      "page": "https://unsplash.com/photos/white-wooden-table-with-chairs-JiQA3t5Q5bo",
+      "license": "Unsplash License"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    },
+    "asin": "B0BS9GR47F"
+  },
+  {
+    "id": "mesh-office-chair",
+    "name": "Mesh office chair with headrest",
+    "maker": "Various makers",
+    "category": "Desks and chairs",
+    "price": 0,
+    "description": "A mesh back that stays cool, a headrest, and a lower back support you can move. A lot of chair for less than the famous ones.",
+    "details": [
+      {
+        "name": "Holds",
+        "value": "Up to 330 pounds"
+      },
+      {
+        "name": "Armrests",
+        "value": "Up, sideways and forward"
+      },
+      {
+        "name": "Leans back",
+        "value": "Up to 126 degrees"
+      },
+      {
+        "name": "Headrest",
+        "value": "Height and tilt"
+      },
+      {
+        "name": "Warranty",
+        "value": "3 years"
+      },
+      {
+        "name": "Photo",
+        "value": "An example. Yours may look different"
+      },
+      {
+        "name": "On Amazon",
+        "value": "SIHOO M57"
+      }
+    ],
+    "photo": {
+      "alt": "Black and gray mesh office chair with a headrest",
+      "by": "EFFYDESK",
+      "page": "https://unsplash.com/photos/a-desk-with-a-laptop-on-top-of-it-Pwt0cM6zPWw",
+      "license": "Unsplash License"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    },
+    "asin": "B07BDFW1Y7"
+  },
+  {
+    "id": "leather-look-desk-chair",
+    "name": "Leather-look desk chair",
+    "maker": "Various makers",
+    "category": "Desks and chairs",
+    "price": 0,
+    "description": "A softer look for a home office that is also a living room. Better for an hour or two than for a whole working day.",
+    "details": [
+      {
+        "name": "Material",
+        "value": "Faux leather"
+      },
+      {
+        "name": "Back",
+        "value": "Ends at the middle of your back"
+      },
+      {
+        "name": "Height",
+        "value": "Adjustable"
+      },
+      {
+        "name": "Armrests",
+        "value": "Yes"
+      },
+      {
+        "name": "Photo",
+        "value": "An example. Yours may look different"
+      },
+      {
+        "name": "On Amazon",
+        "value": "BESTANO, brown"
+      }
+    ],
+    "photo": {
+      "alt": "Brown leather-look desk chair on wheels",
+      "by": "Kelly Sikkema",
+      "page": "https://unsplash.com/photos/brown-and-black-rolling-chair-beside-green-plant-Pvse_0mSm6Y",
+      "license": "Unsplash License"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    },
+    "asin": "B0BJDXKGPP"
+  },
+  {
+    "id": "logitech-mx-anywhere-3s",
+    "name": "MX Anywhere 3S",
+    "maker": "Logitech",
+    "category": "Home and desk",
+    "price": 0,
+    "description": "The small one of the MX family. It fits in a bag, works on glass and clicks quietly.",
+    "details": [
+      {
+        "name": "Works with",
+        "value": "Windows, macOS, Linux, iPadOS"
+      },
+      {
+        "name": "Battery",
+        "value": "Up to 70 days on a full charge"
+      },
+      {
+        "name": "Sensor",
+        "value": "8,000 DPI, tracks on glass"
+      },
+      {
+        "name": "Connects to",
+        "value": "Three devices, over Bluetooth"
+      },
+      {
+        "name": "Photo",
+        "value": "The MX Anywhere 3, the model before it"
+      },
+      {
+        "name": "On Amazon",
+        "value": "The Mac version, pale grey"
+      }
+    ],
+    "photo": {
+      "alt": "Small light gray Logitech MX Anywhere mouse",
+      "by": "Ravi Palwe",
+      "page": "https://unsplash.com/photos/zrlWSkTYLu0",
+      "license": "Unsplash License"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    },
+    "asin": "B0CVFHSH35"
+  },
+  {
+    "id": "logitech-g305",
+    "name": "G305 wireless gaming mouse",
+    "maker": "Logitech",
+    "category": "Home and desk",
+    "price": 0,
+    "description": "A light wireless mouse for games that runs for months on one AA battery.",
+    "details": [
+      {
+        "name": "Works with",
+        "value": "Windows and macOS"
+      },
+      {
+        "name": "Battery",
+        "value": "One AA, up to 250 hours"
+      },
+      {
+        "name": "Sensor",
+        "value": "12,000 DPI"
+      },
+      {
+        "name": "Connects to",
+        "value": "One device, over its USB receiver"
+      },
+      {
+        "name": "Weight",
+        "value": "99 g with the battery"
+      },
+      {
+        "name": "Buttons",
+        "value": "Six"
+      }
+    ],
+    "photo": {
+      "alt": "Black Logitech G305 mouse with the G logo",
+      "by": "Homescreenify",
+      "page": "https://unsplash.com/photos/9Cz6NEkM7nw",
+      "license": "Unsplash License"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    },
+    "asin": "B07CMS5Q6P"
+  },
+  {
+    "id": "logitech-g203",
+    "name": "G203 gaming mouse",
+    "maker": "Logitech",
+    "category": "Home and desk",
+    "price": 0,
+    "description": "A simple wired mouse for games. Nothing to charge, and it costs little.",
+    "details": [
+      {
+        "name": "Works with",
+        "value": "Windows and macOS"
+      },
+      {
+        "name": "Battery",
+        "value": "None needed, it has a cable"
+      },
+      {
+        "name": "Sensor",
+        "value": "8,000 DPI"
+      },
+      {
+        "name": "Connects to",
+        "value": "One device, by USB cable"
+      },
+      {
+        "name": "Weight",
+        "value": "85 g without the cable"
+      },
+      {
+        "name": "Buttons",
+        "value": "Six"
+      }
+    ],
+    "photo": {
+      "alt": "Black wired Logitech G203 mouse with a glowing logo",
+      "by": "Ryan Putra",
+      "page": "https://unsplash.com/photos/j4PqlNVZ4Bc",
+      "license": "Unsplash License"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    },
+    "asin": "B07YN82X3B"
+  },
+  {
+    "id": "keychron-k2",
+    "name": "K2 wireless mechanical keyboard",
+    "maker": "Keychron",
+    "category": "Home and desk",
+    "price": 0,
+    "description": "The K8 with fewer gaps: arrow keys and all, in a shorter keyboard that leaves room for the mouse.",
+    "details": [
+      {
+        "name": "Connects to",
+        "value": "Three devices over Bluetooth, or USB-C"
+      },
+      {
+        "name": "Works with",
+        "value": "macOS, Windows and Linux"
+      },
+      {
+        "name": "Battery",
+        "value": "4,000 mAh"
+      },
+      {
+        "name": "Size",
+        "value": "84 keys, no number pad"
+      }
+    ],
+    "photo": {
+      "alt": "Dark gray Keychron K2 keyboard with a red escape key",
+      "by": "Martin Garrido",
+      "page": "https://unsplash.com/photos/black-computer-keyboard-on-white-table-cVUPic1cbd4",
+      "license": "Unsplash License"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    },
+    "asin": "B07Y9Y69N7"
+  },
+  {
+    "id": "logitech-k380",
+    "name": "K380 Bluetooth keyboard",
+    "maker": "Logitech",
+    "category": "Home and desk",
+    "price": 0,
+    "description": "Small, light and quiet. Three yellow keys switch it between your computer, tablet and phone.",
+    "details": [
+      {
+        "name": "Connects to",
+        "value": "Three devices over Bluetooth"
+      },
+      {
+        "name": "Works with",
+        "value": "Windows, macOS, iPadOS, iOS, Android, ChromeOS"
+      },
+      {
+        "name": "Battery",
+        "value": "Two AAA, about two years"
+      },
+      {
+        "name": "Size",
+        "value": "Compact, no number pad"
+      }
+    ],
+    "photo": {
+      "alt": "Dark gray Logitech K380 keyboard with round keys, three of them yellow",
+      "by": "Sebastian Banasiewcz",
+      "page": "https://unsplash.com/photos/black-logitech-keyboard-on-orange-surface-CMs6ZGOdyho",
+      "license": "Unsplash License"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    },
+    "asin": "B0148NPH9I"
+  },
+  {
+    "id": "apple-magic-keyboard",
+    "name": "Magic Keyboard",
+    "maker": "Apple",
+    "category": "Home and desk",
+    "price": 0,
+    "description": "Thin, quiet and made for a Mac. It also types on an iPad or iPhone.",
+    "details": [
+      {
+        "name": "Connects to",
+        "value": "One device over Bluetooth, or USB-C"
+      },
+      {
+        "name": "Works with",
+        "value": "Mac, iPad and iPhone"
+      },
+      {
+        "name": "Battery",
+        "value": "About a month, charges over USB-C"
+      },
+      {
+        "name": "Size",
+        "value": "11 inches wide, no number pad"
+      },
+      {
+        "name": "Photo",
+        "value": "The model before it. A few keys differ"
+      }
+    ],
+    "photo": {
+      "alt": "White Apple Magic Keyboard seen from above",
+      "by": "Clay Banks",
+      "page": "https://unsplash.com/photos/silver-and-white-computer-keyboard-PXaQXThG1FY",
+      "license": "Unsplash License"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    },
+    "asin": "B0DL6LV7Q6"
   }
 ]
