@@ -27,6 +27,9 @@ export function amazonLink({ asin, maker, name }, tag) {
   return link.href;
 }
 
+// What search engines are told about the link. Amazon links that earn something are ads.
+export const amazonRel = (tag) => `${tag ? "sponsored " : ""}nofollow noopener`;
+
 // The product's code, from its address on Amazon or typed by itself. Returns null for anything else.
 export function asinFrom(text) {
   if (/^[a-z0-9]{10}$/i.test(text)) return text.toUpperCase();

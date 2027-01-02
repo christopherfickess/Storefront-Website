@@ -1,6 +1,7 @@
 // Filters and sorts the shop page. The products themselves are in the page.
 const grid = document.querySelector("#products");
-const cards = [...grid.children];
+const items = [...grid.children]; // each holds a card and its "Compare" box
+const cardOf = (item) => item.firstElementChild;
 const buttons = document.querySelectorAll("[data-category]");
 const sort = document.querySelector("#sort"); // not there without prices and ratings
 const count = document.querySelector("#count");
@@ -9,14 +10,44 @@ for (const button of buttons) {
   button.addEventListener("click", () => {
     for (const other of buttons) other.setAttribute("aria-pressed", other === button);
     const { category } = button.dataset;
-    for (const card of cards) card.hidden = category !== "" && card.dataset.in !== category;
-    count.textContent = `${cards.filter((card) => !card.hidden).length} products shown`;
+    for (const item of items) item.hidden = category !== "" && cardOf(item).dataset.in !== category;
+    count.textContent = `${items.filter((item) => !item.hidden).length} products shown`;
   });
 }
 
-const price = (card) => Number(card.dataset.price);
-const stars = (card) => Number(card.dataset.stars);
+const price = (item) => Number(cardOf(item).dataset.price);
+const stars = (item) => Number(cardOf(item).dataset.stars);
 const ORDERS = { ours: () => 0, stars: (a, b) => stars(b) - stars(a), low: (a, b) => price(a) - price(b), high: (a, b) => price(b) - price(a) };
-const applySort = () => grid.append(...[...cards].sort(ORDERS[sort.value]));
+const applySort = () => grid.append(...[...items].sort(ORDERS[sort.value]));
 sort?.addEventListener("change", applySort);
 if (sort && sort.value !== "ours") applySort(); // the browser kept the choice after going back
+
+// Ticking products to compare. They go in the address, so they are still ticked after going back.
+const MOST = 4;
+const boxes = [...grid.querySelectorAll("[name=compare]")];
+const bar = document.querySelector("#compare-bar");
+const [said, link, clear] = bar.children;
+let picked = (new URLSearchParams(location.search).get("compare") ?? "").split(",").filter((id) => boxes.some((box) => box.value === id)).slice(0, MOST);
+
+function showPicked() {
+  for (const box of boxes) {
+    box.checked = picked.includes(box.value);
+    box.disabled = !box.checked && picked.length === MOST;
+  }
+  bar.hidden = !picked.length;
+  said.textContent = picked.length === 1 ? "1 chosen. Pick one more." : `${picked.length} chosen${picked.length === MOST ? ", which is the most" : ""}.`;
+  link.hidden = picked.length < 2;
+  link.href = `/compare/?products=${picked.join(",")}`;
+}
+function pick(ids) {
+  picked = ids;
+  history.replaceState(null, "", picked.length ? `?compare=${picked.join(",")}` : location.pathname);
+  showPicked();
+}
+for (const box of boxes) box.addEventListener("change", () => pick(box.checked ? [...picked, box.value] : picked.filter((id) => id !== box.value)));
+clear.addEventListener("click", () => {
+  const [first] = picked;
+  pick([]);
+  boxes.find((box) => box.value === first).focus(); // the button is gone
+});
+showPicked();
