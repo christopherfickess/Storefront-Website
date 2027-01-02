@@ -31,6 +31,13 @@ test("compare: a row for each detail, and the ones they share come first", async
   assert.deepEqual(rows.at(-1), ["Sizes", [undefined, "500 GB to 4 TB"]]);
 });
 
+test("compare: only products of one kind, when there are at least two", () => {
+  const kindOf = (id) => list.find((product) => product.id === id).kind;
+  assert.equal(kindOf("dualsense"), "Game controllers");
+  assert.equal(kindOf("quest-3s"), ""); // also in Gaming, but no controller
+  assert.equal(kindOf("mx-master-3s"), ""); // the only mouse
+});
+
 test("search: the list has prices only when the shop sells", async () => {
   assert.ok(list.every((product) => !("price" in product) && !("stars" in product)));
   assert.ok((await read("demo")).products.every(({ price }) => price > 0));
