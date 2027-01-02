@@ -87,6 +87,7 @@ try {
   await page.fill("dialog input", "earbuds app");
   await page.keyboard.press("Enter");
   await heading("AirPods Pro 3");
+  await page.waitForLoadState("domcontentloaded"); // until the script runs, the link goes to the list
   await page.click("#search-link");
   await page.fill("dialog input", "travel");
   await page.keyboard.press("ArrowDown");
@@ -96,6 +97,8 @@ try {
 
   await page.goto(`${BASE}/setups/`);
   await page.click("a:has-text('Travel bag')");
+  await heading("Travel bag");
+  await page.waitForLoadState("domcontentloaded"); // until the script runs, a tick doesn't change the address
   await page.check("input[value=airtag]");
   await page.check("input[value=airpods-pro-3]");
   await page.locator("#chosen", { hasText: "$278.00" }).waitFor();
