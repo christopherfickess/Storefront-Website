@@ -405,7 +405,7 @@ ${affiliate ? `      <h2>Buying</h2>
 // The owner's own photos, uploaded on the admin page, may have no author to name.
 const credits = ({ products }) => `    <article class="band text">
       <h1>Photo credits</h1>
-      <p class="lead">The first photos in this shop come from Wikimedia Commons. We removed the backgrounds and adjusted some colors, and took an engraving off the AirPods case. The edited photos keep the license of the original.</p>
+      <p class="lead">The first photos in this shop come from Wikimedia Commons and Unsplash. We removed the backgrounds and adjusted some colors, and took an engraving off the AirPods case. The edited photos keep the license of the original.</p>
       <ul>${products.filter(({ photo }) => photo.by).map(({ name, photo }) => `<li>${escapeHtml(name)}: ${photo.page ? `<a href="${escapeHtml(photo.page)}">photo by ${escapeHtml(photo.by)}</a>` : `photo by ${escapeHtml(photo.by)}`}${photo.license ? `, ${escapeHtml(photo.license)}` : ""}</li>`).join("")}</ul>
     </article>`;
 

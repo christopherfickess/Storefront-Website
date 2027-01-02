@@ -35,7 +35,8 @@ test("compare: only products of one kind, when there are at least two", () => {
   const kindOf = (id) => list.find((product) => product.id === id).kind;
   assert.equal(kindOf("dualsense"), "Game controllers");
   assert.equal(kindOf("quest-3s"), ""); // also in Gaming, but no controller
-  assert.equal(kindOf("mx-master-3s"), ""); // the only mouse
+  assert.equal(kindOf("mx-master-3s"), "Mice"); // not "Home and desk", where the speaker is too
+  assert.equal(kindOf("echo-dot"), "");
 });
 
 test("search: the list has prices only when the shop sells", async () => {

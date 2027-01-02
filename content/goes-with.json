@@ -21,5 +21,14 @@
   "yubikey-5-nfc": ["airtag", "samsung-t7-shield"],
   "keychron-k8": ["elgato-stream-deck-plus"],
   "sandisk-extreme-portable-ssd": ["airtag", "anker-521-power-bank"],
-  "samsung-t7-shield": ["airtag", "anker-521-power-bank"]
+  "samsung-t7-shield": ["airtag", "anker-521-power-bank"],
+  "electric-standing-desk": ["mx-master-3s", "keychron-k2"],
+  "compact-standing-desk": ["logitech-k380", "logitech-mx-anywhere-3s"],
+  "mesh-office-chair": ["electric-standing-desk", "compact-standing-desk"],
+  "leather-look-desk-chair": ["compact-standing-desk"],
+  "logitech-mx-anywhere-3s": ["airtag"],
+  "logitech-g305": ["keychron-k2"],
+  "logitech-g203": ["keychron-k8"],
+  "logitech-k380": ["logitech-mx-anywhere-3s"],
+  "apple-magic-keyboard": ["mx-master-3s"]
 }
