@@ -52,9 +52,20 @@ header nav a:hover { text-decoration: underline; }
 #bag-count { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--accent); font-size: 13px; font-weight: 600; }
 #bag-count:empty { display: none; }
 
-#account-link { padding: 0 10px; }
+#account-link, #search-link { padding: 0 10px; }
 .person-icon { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .person-photo { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+
+.search { width: min(620px, calc(100vw - 24px)); max-height: min(720px, calc(100dvh - 24px)); margin: 12px auto auto; padding: 16px; border: 0; border-radius: 14px; color: var(--ink); }
+.search::backdrop { background: rgba(0, 0, 0, 0.55); }
+.search form { display: flex; align-items: center; gap: 16px; }
+.search form + p { margin: 10px 2px; }
+.search li a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 8px; border-radius: 10px; text-decoration: none; }
+.search li a:hover, .search li a:focus-visible { background: var(--tile); outline-offset: -3px; }
+.search li .tile { width: 58px; border-radius: 10px; }
+.search li a:hover .tile { background: #fff; }
+.search li .small { display: block; }
+.search li .search-page { grid-template-columns: minmax(0, 1fr); }
 
 /* Buttons and links */
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 500; text-decoration: none; }
@@ -222,6 +233,11 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; font
   .line { grid-template-columns: 76px minmax(0, 1fr) auto; gap: 14px; }
   header nav a { padding: 0 9px; }
   header nav { margin-right: -9px; }
+}
+@media (max-width: 400px) {
+  header nav a, #account-link, #search-link { padding: 0 6px; }
+  header nav { margin-right: -6px; }
+  .logo { font-size: 19px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }

@@ -34,10 +34,11 @@ For the rest, edit the files in `content/`, run `npm run build`, and commit the 
 - `content/affiliate.json`: the words when it links to Amazon
 - `content/setups.json`: the goals on the Setups page, and which products go with each. Products that aren't on the list
   are left out, and so is a goal with fewer than two parts left
+- `content/search-words.json`: other words people may type for a product, like "nas"
 - `content/products.json`: the products a new database starts with, and what visitors see if the database is
   down. Changing it later does nothing to products that are in the database already. Each needs two square photos with a see-through background,
-  `public/img/products/<id>-400.webp` and `<id>-900.webp`, the photo's author and license, and where its rating
-  was reported. A product with price 0 and no rating only shows when the shop links to Amazon. The build says what is
+  `public/img/products/<id>-400.webp` and `<id>-900.webp`, the photo's author and license, its code on Amazon
+  (`asin`, the ten letters and digits after `/dp/` in its address), and where its rating was reported. A product with price 0 and no rating only shows when the shop links to Amazon. The build says what is
   missing. To add products to a shop that is live, write a migration too, like `migrations/0007_more_products.sql`.
 
 Photos must be free to use. Amazon's own photos, descriptions and reviews are not.

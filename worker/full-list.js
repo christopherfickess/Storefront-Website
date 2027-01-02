@@ -1,0 +1,18 @@
+// What the search needs to know about every product (public/js/search.js). It is a file of its own, because pages
+// only load it once somebody searches.
+import searchWords from "../content/search-words.json" with { type: "json" };
+import { cents, photoPath } from "./catalog.js";
+import { isListed } from "./selling.js";
+import { setupsFrom } from "./setups.js";
+
+export const FULL_LIST = "/js/full-list.js";
+
+export function fullListScript({ shop, products }) {
+  const listed = products.filter((product) => isListed(product, shop));
+  const list = listed.map((product) => {
+    const { id, name, maker, category, description, details } = product;
+    return { id, name, maker, category, photo: photoPath(product), text: [searchWords[id], description, ...details.map(({ value }) => value)].filter(Boolean).join(" "), ...(!shop.affiliate && { price: cents(product.price), soldOut: product.state === "sold-out" }) };
+  });
+  const guides = setupsFrom(listed).map(({ id, name, text }) => ({ path: `/setups/${id}/`, name: `${name} setup`, text }));
+  return `// Written from the list of products (worker/full-list.js). Amounts are in cents.\nexport const products = ${JSON.stringify(list)};\nexport const pages = ${JSON.stringify(guides)};\n`;
+}

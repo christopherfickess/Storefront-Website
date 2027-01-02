@@ -10,6 +10,7 @@ const STAR = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"
 const LOGO = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M0 2h22v4H0zM0 9h15v4H0z"/><path fill="#ff5a1f" d="M0 16h8v4H0z"/></svg>';
 // The same outline as public/js/account/person-icon.js.
 const PERSON = '<svg class="person-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.8" r="4.6"/><path d="M3.6 21.4a8.4 8.4 0 0 1 16.8 0"/></svg>';
+const SEARCH = '<svg class="person-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.6 15.6l5 5"/></svg>';
 const price = (product) => dollars(cents(product.price));
 
 // Fields: path, title, description, main, scripts, and either listed (in the sitemap) or hidden from search.
@@ -44,7 +45,7 @@ function page(site, origin, { path, title, description, main, scripts = [], list
   <aside class="demo" aria-label="About this website"><strong>Demo website template.</strong> Not a real business.</aside>
   <header>
     <a class="logo" href="/">${LOGO}${escapeHtml(site.name)}</a>
-    <nav aria-label="Main"><a href="/shop/">Shop</a>${site.setups ? '<a href="/setups/">Setups</a>' : ""}<a href="/help/" class="wide">Help</a>${site.affiliate ? "" : '<a href="/bag/">Bag <span id="bag-count"></span></a>'}<a href="/account/" id="account-link" aria-label="Your account">${PERSON}</a></nav>
+    <nav aria-label="Main"><a href="/shop/">Shop</a>${site.setups ? '<a href="/setups/">Setups</a>' : ""}<a href="/help/" class="wide">Help</a>${site.affiliate ? "" : '<a href="/bag/">Bag <span id="bag-count"></span></a>'}<a href="/shop/" id="search-link" aria-label="Search">${SEARCH}</a><a href="/account/" id="account-link" aria-label="Your account">${PERSON}</a></nav>
   </header>
   <main id="main">
 ${main()}

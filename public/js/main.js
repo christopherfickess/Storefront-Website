@@ -19,6 +19,20 @@ function showPhoto() {
 showPhoto();
 document.addEventListener("account-hint", showPhoto);
 
+// The search box, which is only loaded when it's wanted. Without this script the link goes to the list.
+async function search(event) {
+  event.preventDefault();
+  try {
+    (await import("./search.js")).openSearch();
+  } catch {
+    location.href = "/shop/";
+  }
+}
+document.querySelector("#search-link").addEventListener("click", (event) => event.metaKey || event.ctrlKey || search(event));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.closest("input, textarea, select, dialog")) search(event);
+});
+
 // Counts the page view (worker/visits.js): which page, and the address of the page with the link here. It stores nothing in the browser.
 if (navigator.doNotTrack !== "1" && !navigator.globalPrivacyControl) {
   navigator.sendBeacon?.("/api/visits", JSON.stringify({ path: location.pathname, from: document.referrer }));

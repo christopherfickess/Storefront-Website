@@ -3,12 +3,13 @@
 // It checks content/ first, so a typo there can't break the site.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { catalogOf, catalogScript } from "../worker/catalog.js";
+import { FULL_LIST, fullListScript } from "../worker/full-list.js";
 import { checkContent } from "./lib/check-content.mjs";
 import { siteOrigin } from "./lib/site-origin.mjs";
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../content/${name}.json`, import.meta.url), "utf8"));
 const publicFolder = new URL("../public/", import.meta.url);
-const content = { shop: read("shop"), products: read("products"), affiliate: read("affiliate"), setups: read("setups") };
+const content = { shop: read("shop"), products: read("products"), affiliate: read("affiliate"), setups: read("setups"), searchWords: read("search-words") };
 const problems = checkContent(content, publicFolder);
 if (problems.length) {
   console.error("Content problems:\n- " + problems.join("\n- "));
@@ -16,6 +17,7 @@ if (problems.length) {
 }
 
 writeFileSync(new URL("js/catalog.js", publicFolder), catalogScript(catalogOf(content)));
+writeFileSync(new URL(`.${FULL_LIST}`, publicFolder), fullListScript(content));
 
 const { pages, sitemap } = await import("../worker/pages.js"); // it needs the catalog written above
 for (const folder of ["shop/", "setups/"]) rmSync(new URL(folder, publicFolder), { recursive: true, force: true }); // products that are gone

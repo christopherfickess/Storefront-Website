@@ -115,7 +115,7 @@ test("when the database is down, visitors get the pages from the last build", as
 
 test("a changed price is on the pages at once, and an order with the old one is stopped", async () => {
   const [airtag] = (await overview()).products.filter(({ id }) => id === "airtag");
-  const body = { id: "airtag", name: airtag.name, maker: airtag.maker, category: airtag.category, price: "19.99", description: airtag.description, details: airtag.details.map(({ name, value }) => `${name}: ${value}`).join("\n"), ...airtag.rating, ...airtag.photo };
+  const body = { id: "airtag", name: airtag.name, maker: airtag.maker, category: airtag.category, price: "19.99", description: airtag.description, amazon: airtag.asin, details: airtag.details.map(({ name, value }) => `${name}: ${value}`).join("\n"), ...airtag.rating, ...airtag.photo };
   assert.equal((await admin("/products/save", body)).status, 200);
   assert.match(await page("/shop/airtag/"), /\$19\.99/);
   assert.match(await page("/js/catalog.js"), /"price": 1999/);
@@ -295,7 +295,7 @@ test("with Amazon links, no page shows a price, a rating, a bag or a checkout", 
   }
   for (const path of ["/sitemap.xml", "/js/catalog.js"]) assert.doesNotMatch(await page(path), /\/bag\/|"price"/, path);
   const shown = await page("/shop/airtag/");
-  assert.match(shown, /href="https:\/\/www\.amazon\.com\/s\?k=Apple\+AirTag" rel="nofollow noopener">View on Amazon</);
+  assert.match(shown, /href="https:\/\/www\.amazon\.com\/dp\/B0933BVK6T" rel="nofollow noopener">View on Amazon</);
   assert.equal((await order([{ id: "airtag", quantity: 1 }], 3499)).status, 404);
   await sell("demo");
   assert.equal(await page("/shop/airtag/"), readFileSync("public/shop/airtag/index.html", "utf8").replaceAll("https://shop.starlight-dogfood.me", SITE), "switching back leaves nothing behind");
@@ -350,12 +350,17 @@ test("more products: the migration adds them to a shop that has products, and le
   await env.DB.prepare("DELETE FROM products WHERE price = 0").run();
   await env.DB.prepare("UPDATE products SET position = 50 WHERE id = 'airtag'").run();
   await env.DB.prepare("UPDATE products SET name = 'My own name' WHERE id = 'echo-dot'").run();
+  await env.DB.prepare("UPDATE products SET asin = ''").run();
+  await env.DB.prepare("UPDATE products SET asin = 'B0MYOWN123' WHERE id = 'dualsense'").run();
   await migrate("0007_more_products.sql");
+  for (let times = 0; times < 2; times++) await migrate("0009_amazon_pages.sql");
   const now = (await overview()).products;
   assert.equal(now.length, all.length);
   assert.deepEqual(now.filter(isNew), added, "the same as in a new shop");
   assert.equal(now.findLastIndex((product) => !isNew(product)), all.length - added.length - 1, "they come last");
   assert.equal(now.find(({ id }) => id === "echo-dot").name, "My own name");
+  const asins = (products) => Object.fromEntries(products.map(({ id, asin }) => [id, asin]));
+  assert.deepEqual(asins(now), { ...asins(all), dualsense: "B0MYOWN123" }, "an address the owner saved stays");
 });
 
 test("more products: they show with Amazon links only", async () => {
@@ -363,5 +368,5 @@ test("more products: they show with Amazon links only", async () => {
   assert.equal((await send("GET", "/shop/raspberry-pi-5/")).status, 404);
   await env.DB.prepare("INSERT INTO settings (name, value) VALUES ('selling', 'affiliate')").run();
   assert.match(await page("/shop/"), /raspberry-pi-5/);
-  assert.match(await page("/shop/raspberry-pi-5/"), /https:\/\/www\.amazon\.com\/s\?k=Raspberry\+Pi\+5"/);
+  assert.match(await page("/shop/raspberry-pi-5/"), /https:\/\/www\.amazon\.com\/dp\/B0CK2FCG1K"/);
 });

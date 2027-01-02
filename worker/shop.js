@@ -3,6 +3,7 @@
 import productsFile from "../content/products.json" with { type: "json" };
 import { pricesFor } from "../public/js/price-rules.js";
 import { catalogOf, catalogScript, cents } from "./catalog.js";
+import { FULL_LIST, fullListScript } from "./full-list.js";
 import { pages, sitemap } from "./pages.js";
 import { readSelling, shopWith } from "./selling.js";
 
@@ -51,6 +52,7 @@ export async function showShop(request, env) {
     return new Response(text, { headers });
   };
   if (pathname === "/js/catalog.js") return draw(catalogScript(catalogOf(content)), asset);
+  if (pathname === FULL_LIST) return draw(fullListScript(content), asset);
   const all = pages(content, origin);
   if (pathname === "/sitemap.xml") return draw(sitemap(all, origin), asset);
   const page = all.find(({ path }) => path === pathname);

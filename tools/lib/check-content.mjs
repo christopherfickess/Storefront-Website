@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 const isText = (value) => typeof value === "string" && value.trim() !== "";
 const isPrice = (value) => Number.isFinite(value) && value >= 0 && Number.isInteger(Math.round(value * 1e6) / 1e4);
 
-export function checkContent({ shop, products, affiliate, setups }, publicFolder) {
+export function checkContent({ shop, products, affiliate, setups, searchWords }, publicFolder) {
   const problems = [];
   const need = (ok, problem) => ok || problems.push(problem);
 
@@ -31,11 +31,14 @@ export function checkContent({ shop, products, affiliate, setups }, publicFolder
     const linkOnly = product.price === 0 && product.rating?.stars === 0;
     need(linkOnly || (isPrice(product.price) && product.price > 0), problem("needs a price in dollars"));
     need(product.details?.every(({ name, value }) => isText(name) && isText(value)), problem("every detail needs a name and a value"));
+    need(/^[A-Z0-9]{10}$/.test(product.asin), problem("needs its code on Amazon as asin: the ten letters and digits after /dp/ in its address"));
     for (const field of ["alt", "by", "page", "license"]) need(isText(product.photo?.[field]), problem(`the photo needs "${field}"`));
     for (const field of ["count", "source", "link", "date"]) need(linkOnly ? product.rating[field] === "" : isText(product.rating?.[field]), problem(`the rating needs "${field}"`));
     need(linkOnly || (product.rating?.stars >= 4.5 && product.rating.stars <= 5), problem("the shop only lists ratings from 4.5 to 5"));
     for (const size of [400, 900]) need(existsSync(new URL(`img/products/${product.id}-${size}.webp`, publicFolder)), problem(`public/img/products/${product.id}-${size}.webp is missing`));
   }
+
+  for (const [id, words] of Object.entries(searchWords)) need(ids.has(id) && isText(words), `search words for "${id}": that is not one of the products, or the words are missing`);
 
   const goals = new Set();
   for (const { id, name, text, parts } of setups) {
