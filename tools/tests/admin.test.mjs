@@ -31,12 +31,14 @@ const ASSETS = {
   },
 };
 
+async function migrate(file) {
+  const statements = readFileSync(join("migrations", file), "utf8").replace(/^--.*$/gm, "").split(";").map((text) => text.trim()).filter(Boolean);
+  await platform.env.DB.batch(statements.map((text) => platform.env.DB.prepare(text)));
+}
+
 before(async () => {
   platform = await getPlatformProxy({ persist: { path: folder }, remoteBindings: false });
-  for (const file of readdirSync("migrations").sort()) {
-    const statements = readFileSync(join("migrations", file), "utf8").replace(/^--.*$/gm, "").split(";").map((text) => text.trim()).filter(Boolean);
-    await platform.env.DB.batch(statements.map((text) => platform.env.DB.prepare(text)));
-  }
+  for (const file of readdirSync("migrations").sort()) await migrate(file);
 });
 after(async () => {
   await platform.dispose();
@@ -331,6 +333,35 @@ test("Amazon addresses are read, and others are refused", async () => {
   for (const text of ["B0ABCD1234", "b0abcd1234", "https://www.amazon.com/dp/B0ABCD1234", "amazon.com/gp/product/B0ABCD1234?th=1", "https://www.amazon.com/Some-Name/dp/B0ABCD1234/ref=sr_1_1"]) assert.equal(asinFrom(text), "B0ABCD1234", text);
   for (const text of ["https://amazon.com.evil.example/dp/B0ABCD1234", "https://evil.example/dp/B0ABCD1234", "https://amzn.to/abc", "https://www.amazon.com/", "javascript:alert(1)", "http://["]) assert.equal(asinFrom(text), null, text);
   assert.equal(amazonLink({ asin: "", maker: "Apple, 1st generation", name: "A&B" }, "x-20"), "https://www.amazon.com/s?k=Apple+A%26B&tag=x-20");
+  assert.equal(amazonLink({ asin: "", maker: "Various makers", name: "USB-C cable" }, ""), "https://www.amazon.com/s?k=USB-C+cable");
   const airtag = (await overview()).products.find(({ id }) => id === "airtag");
   assert.equal((await (await admin("/products/save", productForm(airtag, { amazon: "https://amzn.to/abc" }))).json()).field, "amazon");
+});
+
+test("more products: the migration adds them to a shop that has products, and leaves a new one alone", async () => {
+  const ids = async () => (await env.DB.prepare("SELECT id FROM products ORDER BY position").all()).results.map(({ id }) => id);
+  await migrate("0007_more_products.sql");
+  assert.deepEqual(await ids(), [], "a new shop fills itself from content/products.json");
+
+  const all = (await overview()).products;
+  const isNew = ({ price }) => price === 0;
+  const added = all.filter(isNew);
+  assert.ok(added.length > 0);
+  await env.DB.prepare("DELETE FROM products WHERE price = 0").run();
+  await env.DB.prepare("UPDATE products SET position = 50 WHERE id = 'airtag'").run();
+  await env.DB.prepare("UPDATE products SET name = 'My own name' WHERE id = 'echo-dot'").run();
+  await migrate("0007_more_products.sql");
+  const now = (await overview()).products;
+  assert.equal(now.length, all.length);
+  assert.deepEqual(now.filter(isNew), added, "the same as in a new shop");
+  assert.equal(now.findLastIndex((product) => !isNew(product)), all.length - added.length - 1, "they come last");
+  assert.equal(now.find(({ id }) => id === "echo-dot").name, "My own name");
+});
+
+test("more products: they show with Amazon links only", async () => {
+  assert.doesNotMatch(await page("/shop/"), /raspberry-pi-5/);
+  assert.equal((await send("GET", "/shop/raspberry-pi-5/")).status, 404);
+  await env.DB.prepare("INSERT INTO settings (name, value) VALUES ('selling', 'affiliate')").run();
+  assert.match(await page("/shop/"), /raspberry-pi-5/);
+  assert.match(await page("/shop/raspberry-pi-5/"), /https:\/\/www\.amazon\.com\/s\?k=Raspberry\+Pi\+5"/);
 });

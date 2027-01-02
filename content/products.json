@@ -310,5 +310,1105 @@
       "link": "https://www.nbcnews.com/select/shopping/best-black-friday-tech-deals-2025-rcna245834",
       "date": "December 2025"
     }
+  },
+  {
+    "id": "trigkey-s5",
+    "name": "S5 mini PC",
+    "maker": "Trigkey",
+    "category": "Mini PCs",
+    "price": 0,
+    "description": "A whole desktop computer in a box that fits behind a monitor. Runs Windows out of the box, and Ubuntu if you'd rather have Linux.",
+    "details": [
+      {
+        "name": "Processor",
+        "value": "AMD Ryzen, depends on the version"
+      },
+      {
+        "name": "Memory",
+        "value": "Two DDR4 slots, up to 64 GB"
+      },
+      {
+        "name": "Storage",
+        "value": "M.2 NVMe drive, plus a 2.5-inch bay"
+      },
+      {
+        "name": "Screens",
+        "value": "Up to three in 4K, over HDMI, DisplayPort and USB-C"
+      },
+      {
+        "name": "Network",
+        "value": "Gigabit Ethernet, Wi-Fi 6"
+      }
+    ],
+    "photo": {
+      "alt": "Dark blue Trigkey S5 mini PC seen from above, with its front ports",
+      "by": "Bruno413",
+      "page": "https://commons.wikimedia.org/wiki/File:Trigkey_S5_Mini_PC.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "minisforum-n40",
+    "name": "N40 fanless mini PC",
+    "maker": "Minisforum",
+    "category": "Mini PCs",
+    "price": 0,
+    "description": "A silent little box with no fan, for jobs that run all day: a firewall, a home server or a screen on the wall.",
+    "details": [
+      {
+        "name": "Processor",
+        "value": "Intel Celeron N4020"
+      },
+      {
+        "name": "Memory",
+        "value": "4 GB"
+      },
+      {
+        "name": "Storage",
+        "value": "64 GB built in, plus an M.2 2242 SATA slot"
+      },
+      {
+        "name": "Screens",
+        "value": "HDMI and VGA"
+      },
+      {
+        "name": "Network",
+        "value": "Gigabit Ethernet, dual-band Wi-Fi"
+      }
+    ],
+    "photo": {
+      "alt": "Square black Minisforum N40 mini PC seen from above",
+      "by": "Goovaeh8fot6yugh",
+      "page": "https://commons.wikimedia.org/wiki/File:Minisforum_N40_Mini_PC_from_above.jpg",
+      "license": "CC0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "intel-nuc-10",
+    "name": "NUC 10 Performance kit NUC10FNH",
+    "maker": "Intel",
+    "category": "Mini PCs",
+    "price": 0,
+    "description": "The small PC that made small PCs popular. You add the memory, the drive and the system, and Linux runs well on it.",
+    "details": [
+      {
+        "name": "Processor",
+        "value": "10th generation Intel Core i3, i5 or i7"
+      },
+      {
+        "name": "Memory",
+        "value": "Two DDR4 slots, up to 64 GB"
+      },
+      {
+        "name": "Storage",
+        "value": "M.2 slot and a 2.5-inch bay"
+      },
+      {
+        "name": "Network",
+        "value": "Gigabit Ethernet, Wi-Fi 6"
+      },
+      {
+        "name": "You add",
+        "value": "Memory, a drive and a system"
+      }
+    ],
+    "photo": {
+      "alt": "Gray Intel NUC 10 mini PC from the front",
+      "by": "LumenMagyaku",
+      "page": "https://commons.wikimedia.org/wiki/File:Intel_NUC10FNH_Front_Panel.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "dell-optiplex-3060-micro",
+    "name": "OptiPlex 3060 Micro",
+    "maker": "Dell",
+    "category": "Mini PCs",
+    "price": 0,
+    "description": "An office computer the size of a thick book. Most are sold refurbished now, which makes them a favorite for a first home server.",
+    "details": [
+      {
+        "name": "Processor",
+        "value": "8th generation Intel Core"
+      },
+      {
+        "name": "Memory",
+        "value": "DDR4, up to 32 GB"
+      },
+      {
+        "name": "Ports",
+        "value": "Six USB, HDMI, DisplayPort, Ethernet"
+      },
+      {
+        "name": "Size",
+        "value": "7.2 by 7.0 by 1.4 inches"
+      },
+      {
+        "name": "Linux",
+        "value": "Dell also sold it with Ubuntu"
+      }
+    ],
+    "photo": {
+      "alt": "Black Dell OptiPlex 3060 Micro lying flat",
+      "by": "Cjp24",
+      "page": "https://commons.wikimedia.org/wiki/File:Dell_OptiPlex_3060_Micro_(1).jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "raspberry-pi-5",
+    "name": "Raspberry Pi 5",
+    "maker": "Raspberry Pi",
+    "category": "Maker boards",
+    "price": 0,
+    "description": "A full Linux computer on a board the size of a bank card. Good for learning, tinkering and small servers.",
+    "details": [
+      {
+        "name": "Processor",
+        "value": "Four Arm Cortex-A76 cores at 2.4 GHz"
+      },
+      {
+        "name": "Memory",
+        "value": "1 to 16 GB"
+      },
+      {
+        "name": "Screens",
+        "value": "Two in 4K, over micro HDMI"
+      },
+      {
+        "name": "Network",
+        "value": "Gigabit Ethernet, dual-band Wi-Fi, Bluetooth 5.0"
+      },
+      {
+        "name": "Power",
+        "value": "27 W USB-C supply, sold separately"
+      }
+    ],
+    "photo": {
+      "alt": "Green Raspberry Pi 5 board seen from above",
+      "by": "SimonWaldherr",
+      "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Board.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "raspberry-pi-zero-wh",
+    "name": "Raspberry Pi Zero WH",
+    "maker": "Raspberry Pi",
+    "category": "Maker boards",
+    "price": 0,
+    "description": "The tiny Pi with Wi-Fi and its pins already soldered on. Enough computer for a sensor, a camera or a small screen.",
+    "details": [
+      {
+        "name": "Memory",
+        "value": "512 MB"
+      },
+      {
+        "name": "Wireless",
+        "value": "Wi-Fi and Bluetooth"
+      },
+      {
+        "name": "Ports",
+        "value": "Mini HDMI and two micro USB"
+      },
+      {
+        "name": "Pins",
+        "value": "40, already soldered"
+      }
+    ],
+    "photo": {
+      "alt": "Small green Raspberry Pi Zero WH board with a row of pins",
+      "by": "Ubahnverleih",
+      "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Zero_WH_(top).jpeg",
+      "license": "CC0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "raspberry-pi-pico-wh",
+    "name": "Raspberry Pi Pico WH",
+    "maker": "Raspberry Pi",
+    "category": "Maker boards",
+    "price": 0,
+    "description": "A microcontroller for projects that blink, beep and measure. You program it in Python or C, and the pins are already on.",
+    "details": [
+      {
+        "name": "Chip",
+        "value": "RP2040, two cores at up to 133 MHz"
+      },
+      {
+        "name": "Memory",
+        "value": "264 kB, plus 2 MB of flash"
+      },
+      {
+        "name": "Pins",
+        "value": "26 you can use, already soldered"
+      },
+      {
+        "name": "Wireless",
+        "value": "2.4 GHz Wi-Fi and Bluetooth 5.2"
+      }
+    ],
+    "photo": {
+      "alt": "Green Raspberry Pi Pico WH board seen from above",
+      "by": "Spageektti",
+      "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Pico_WH_up.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "synology-ds223j",
+    "name": "DiskStation DS223j",
+    "maker": "Synology",
+    "category": "Storage and memory",
+    "price": 0,
+    "description": "Your own cloud at home. Photos, backups and shared files sit on two drives you own, with no monthly fee for space.",
+    "details": [
+      {
+        "name": "Drives",
+        "value": "Two 3.5-inch, sold separately"
+      },
+      {
+        "name": "Processor",
+        "value": "Four cores at 1.7 GHz"
+      },
+      {
+        "name": "Memory",
+        "value": "1 GB"
+      },
+      {
+        "name": "Ports",
+        "value": "Gigabit Ethernet, two USB 3.2"
+      },
+      {
+        "name": "Warranty",
+        "value": "2 years"
+      },
+      {
+        "name": "Photo",
+        "value": "A two-drive DiskStation of this series. The exact model may differ"
+      }
+    ],
+    "photo": {
+      "alt": "White Synology two-drive network storage box",
+      "by": "DYVER",
+      "page": "https://commons.wikimedia.org/wiki/File:Synology_Disk_Station_DS223J_-_NAS-Server.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "qnap-tvs-951x",
+    "name": "TVS-951X",
+    "maker": "QNAP",
+    "category": "Storage and memory",
+    "price": 0,
+    "description": "Network storage for people who have outgrown two drives: nine bays and fast 10-gigabit networking. An older model, so compare it with newer ones.",
+    "details": [
+      {
+        "name": "Drives",
+        "value": "Five 3.5-inch and four 2.5-inch, sold separately"
+      },
+      {
+        "name": "Processor",
+        "value": "Intel Celeron 3865U"
+      },
+      {
+        "name": "Memory",
+        "value": "Two DDR4 slots, up to 32 GB"
+      },
+      {
+        "name": "Ports",
+        "value": "10-gigabit and gigabit Ethernet, HDMI"
+      }
+    ],
+    "photo": {
+      "alt": "Black QNAP TVS-951X network storage box with nine drive bays",
+      "by": "Smial",
+      "page": "https://commons.wikimedia.org/wiki/File:Qnap_tvs-951x_nas_IMGP2375_smial_wp.jpg",
+      "license": "Free Art License"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "samsung-990-pro",
+    "name": "990 PRO NVMe SSD",
+    "maker": "Samsung",
+    "category": "Storage and memory",
+    "price": 0,
+    "description": "One of the fastest drives a PCIe 4.0 computer can use. It fits many mini PCs, laptops and desktops.",
+    "details": [
+      {
+        "name": "Speed",
+        "value": "Reads up to 7,450 MB/s, writes up to 6,900 MB/s"
+      },
+      {
+        "name": "Sizes",
+        "value": "1, 2 and 4 TB"
+      },
+      {
+        "name": "Fits",
+        "value": "M.2 2280, PCIe 4.0"
+      },
+      {
+        "name": "Warranty",
+        "value": "5 years"
+      }
+    ],
+    "photo": {
+      "alt": "Samsung 990 PRO M.2 drive with its label",
+      "by": "PantheraLeo1359531",
+      "page": "https://commons.wikimedia.org/wiki/File:Samsung_MZ-V9P4T0_(Samsung_990_PRO_4TB)_20250226_002.png",
+      "license": "CC BY 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "samsung-t7-shield",
+    "name": "T7 Shield portable SSD",
+    "maker": "Samsung",
+    "category": "Storage and memory",
+    "price": 0,
+    "description": "A pocket drive with a rubber shell, made for bags, rain and the odd fall.",
+    "details": [
+      {
+        "name": "Speed",
+        "value": "Reads up to 1,050 MB/s, writes up to 1,000 MB/s"
+      },
+      {
+        "name": "Protection",
+        "value": "IP65 against dust and water, falls up to 3 meters"
+      },
+      {
+        "name": "Plug",
+        "value": "USB-C"
+      },
+      {
+        "name": "Weight",
+        "value": "98 g"
+      },
+      {
+        "name": "Warranty",
+        "value": "3 years"
+      }
+    ],
+    "photo": {
+      "alt": "Black ribbed Samsung T7 Shield portable drive",
+      "by": "Dinkun Chen",
+      "page": "https://commons.wikimedia.org/wiki/File:SAMSUNG_PROTABLE_SSD_T7_SHIELD_4TB_FRONT_SIDE.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "sandisk-extreme-portable-ssd",
+    "name": "Extreme Portable SSD",
+    "maker": "SanDisk",
+    "category": "Storage and memory",
+    "price": 0,
+    "description": "A small, tough drive with a loop to clip it to a bag. Good for photos, video and backups on the road.",
+    "details": [
+      {
+        "name": "Speed",
+        "value": "Reads up to 1,050 MB/s, writes up to 1,000 MB/s"
+      },
+      {
+        "name": "Sizes",
+        "value": "500 GB to 4 TB"
+      },
+      {
+        "name": "Protection",
+        "value": "IP65 against dust and water, falls up to 3 meters"
+      },
+      {
+        "name": "Plug",
+        "value": "USB-C"
+      },
+      {
+        "name": "Warranty",
+        "value": "5 years"
+      }
+    ],
+    "photo": {
+      "alt": "Black SanDisk Extreme Portable SSD with an orange loop",
+      "by": "ITEagle Europe - Sebastiaan Broekhoven",
+      "page": "https://commons.wikimedia.org/wiki/File:SanDisk_Extreme_Portable_SSD_1_TB_-_front_view.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "kingston-fury-impact-ddr5",
+    "name": "FURY Impact DDR5 laptop memory",
+    "maker": "Kingston",
+    "category": "Storage and memory",
+    "price": 0,
+    "description": "More room to work for a laptop or mini PC that takes DDR5 memory. Check which kind yours needs first.",
+    "details": [
+      {
+        "name": "Type",
+        "value": "DDR5 SO-DIMM"
+      },
+      {
+        "name": "Sizes",
+        "value": "8 to 32 GB each, or in pairs"
+      },
+      {
+        "name": "Speed",
+        "value": "4800 to 6400 MT/s"
+      },
+      {
+        "name": "Warranty",
+        "value": "Lifetime"
+      }
+    ],
+    "photo": {
+      "alt": "Kingston FURY Impact DDR5 laptop memory module",
+      "by": "ITEagle Europe - Sebastiaan Broekhoven",
+      "page": "https://commons.wikimedia.org/wiki/File:Kingston_FURY_Impact_DDR5_SO-DIMM_Laptop_Memory_32GB_Module_-_front_view.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "corsair-vengeance-ddr5",
+    "name": "Vengeance DDR5 desktop memory",
+    "maker": "Corsair",
+    "category": "Storage and memory",
+    "price": 0,
+    "description": "A matched pair of memory sticks for a desktop PC. Turn on its fast profile in the computer's settings, or it runs at the standard speed.",
+    "details": [
+      {
+        "name": "Type",
+        "value": "DDR5 for desktops, two in a pack"
+      },
+      {
+        "name": "Sizes",
+        "value": "32 GB for the pair shown, and others"
+      },
+      {
+        "name": "Speed",
+        "value": "6000 MT/s for the pair shown, and others"
+      },
+      {
+        "name": "Warranty",
+        "value": "Limited lifetime"
+      }
+    ],
+    "photo": {
+      "alt": "Two white Corsair Vengeance DDR5 memory modules",
+      "by": "Jacek Halicki",
+      "page": "https://commons.wikimedia.org/wiki/File:2023_Pami%C4%99ci_Corsair_Vengeance_RGB.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "tp-link-tl-sg1005d",
+    "name": "TL-SG1005D 5-port switch",
+    "maker": "TP-Link",
+    "category": "Networking",
+    "price": 0,
+    "description": "Turns one network socket into more. Plug it in and it works, with no fan and nothing to set up.",
+    "details": [
+      {
+        "name": "Ports",
+        "value": "Five, gigabit"
+      },
+      {
+        "name": "Setup",
+        "value": "None"
+      },
+      {
+        "name": "Noise",
+        "value": "No fan"
+      },
+      {
+        "name": "Size",
+        "value": "5.5 by 3.5 by 0.9 inches"
+      }
+    ],
+    "photo": {
+      "alt": "Black TP-Link desktop network switch with a row of lights",
+      "by": "www.heimnetzwerke.net",
+      "page": "https://commons.wikimedia.org/wiki/File:5_Port_Gigabit_Netzwerk-Switch_TL-SG1005D_01.jpg",
+      "license": "CC BY 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "tp-link-archer-ax10",
+    "name": "Archer AX10 Wi-Fi 6 router",
+    "maker": "TP-Link",
+    "category": "Networking",
+    "price": 0,
+    "description": "A simple router that is enough for most apartments and small houses.",
+    "details": [
+      {
+        "name": "Wi-Fi",
+        "value": "Wi-Fi 6, two bands, AX1500"
+      },
+      {
+        "name": "Ports",
+        "value": "Gigabit: one for the internet, four for devices"
+      },
+      {
+        "name": "Antennas",
+        "value": "Four"
+      }
+    ],
+    "photo": {
+      "alt": "Black TP-Link Archer AX10 router with four antennas",
+      "by": "Abhi25t",
+      "page": "https://commons.wikimedia.org/wiki/File:TP-Link_AX1500_Wi-Fi_6_Router_Front.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "ubiquiti-uap-ac-lite",
+    "name": "UniFi AC Lite access point",
+    "maker": "Ubiquiti",
+    "category": "Networking",
+    "price": 0,
+    "description": "A flat disc for the ceiling that gives a home or small office steady Wi-Fi. It gets its power through the network cable.",
+    "details": [
+      {
+        "name": "Wi-Fi",
+        "value": "Wi-Fi 5, two bands"
+      },
+      {
+        "name": "Covers",
+        "value": "About 1,250 square feet"
+      },
+      {
+        "name": "Power",
+        "value": "Over the network cable, adapter included"
+      },
+      {
+        "name": "Size",
+        "value": "6.3 inches across"
+      }
+    ],
+    "photo": {
+      "alt": "Round white Ubiquiti UniFi access point",
+      "by": "ServerGuruBrisbane",
+      "page": "https://commons.wikimedia.org/wiki/File:Unifi_AC_Lite_Access_Point.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "server-rack-cabinet",
+    "name": "Server rack cabinet 42U",
+    "maker": "Various makers",
+    "category": "Racks and power",
+    "price": 0,
+    "description": "The full-height rack that server rooms use. It rolls on wheels and has room for everything a home lab can grow into.",
+    "details": [
+      {
+        "name": "Holds",
+        "value": "Standard 19-inch gear"
+      },
+      {
+        "name": "Height",
+        "value": "42 rack units, and smaller ones"
+      },
+      {
+        "name": "Check",
+        "value": "The depth of your servers, and that it fits through the door"
+      },
+      {
+        "name": "Photo",
+        "value": "An example. Yours may look different"
+      }
+    ],
+    "photo": {
+      "alt": "Tall black server rack with its door open",
+      "by": "David Lippincott for Chassis Plans",
+      "page": "https://commons.wikimedia.org/wiki/File:Chassis-Plans-Rack.jpg",
+      "license": "CC BY 3.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "keystone-patch-panel",
+    "name": "24-port keystone patch panel",
+    "maker": "Various makers",
+    "category": "Racks and power",
+    "price": 0,
+    "description": "Gives every network cable in the house a numbered home at the front of the rack.",
+    "details": [
+      {
+        "name": "Fits",
+        "value": "19-inch racks, one rack unit high"
+      },
+      {
+        "name": "Takes",
+        "value": "Up to 24 keystone jacks, often sold separately"
+      },
+      {
+        "name": "Photo",
+        "value": "An example. Yours may look different"
+      }
+    ],
+    "photo": {
+      "alt": "Black patch panel with 24 empty openings",
+      "by": "Phiarc",
+      "page": "https://commons.wikimedia.org/wiki/File:19%22_patchpanel_for_up_to_24_keystone_modules.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "apc-back-ups",
+    "name": "Back-UPS battery backup",
+    "maker": "APC",
+    "category": "Racks and power",
+    "price": 0,
+    "description": "Keeps the router, the storage box and the computer running through a short power cut, so they can shut down safely.",
+    "details": [
+      {
+        "name": "Gives you",
+        "value": "Battery power in an outage, and surge protection"
+      },
+      {
+        "name": "Sizes",
+        "value": "Several. Add up the watts of what you plug in"
+      },
+      {
+        "name": "Photo",
+        "value": "One model of the series, sold abroad. US ones have other outlets"
+      }
+    ],
+    "photo": {
+      "alt": "Black APC Back-UPS battery backup",
+      "by": "Gpkp",
+      "page": "https://commons.wikimedia.org/wiki/File:Schneider_Electric_APC_Back-UPS_1100VA_(India)_2025.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "cat6-ethernet-cable",
+    "name": "Cat 6 Ethernet cable",
+    "maker": "Various makers",
+    "category": "Cables and tools",
+    "price": 0,
+    "description": "The cable behind every steady connection. Buy a few lengths, because the short one is always too short.",
+    "details": [
+      {
+        "name": "Plugs",
+        "value": "RJ45 at both ends"
+      },
+      {
+        "name": "Speed",
+        "value": "Gigabit at up to 328 feet"
+      },
+      {
+        "name": "Photo",
+        "value": "An example. Colors and lengths vary"
+      }
+    ],
+    "photo": {
+      "alt": "Coiled light gray network cable with a plug at each end",
+      "by": "Jakub T. Jankiewicz",
+      "page": "https://commons.wikimedia.org/wiki/File:Coiled-up_Ethernet_cable.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "usb-a-to-usb-c-cable",
+    "name": "USB-A to USB-C cable",
+    "maker": "Various makers",
+    "category": "Cables and tools",
+    "price": 0,
+    "description": "Charges phones and gadgets from an ordinary USB port, and moves files. The spare that is never in the right room.",
+    "details": [
+      {
+        "name": "Plugs",
+        "value": "USB-A to USB-C"
+      },
+      {
+        "name": "Check",
+        "value": "The speed, if you move big files. Many only do USB 2.0"
+      },
+      {
+        "name": "Photo",
+        "value": "An example. Yours may look different"
+      }
+    ],
+    "photo": {
+      "alt": "White cable with a USB-A plug at one end and a USB-C plug at the other",
+      "by": "Fructibus",
+      "page": "https://commons.wikimedia.org/wiki/File:USB-C_cable_2017_A.jpg",
+      "license": "CC0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "network-cable-tester",
+    "name": "Network cable tester",
+    "maker": "Various makers",
+    "category": "Cables and tools",
+    "price": 0,
+    "description": "Shows in a few seconds which wire in a network cable is broken or in the wrong place.",
+    "details": [
+      {
+        "name": "Tests",
+        "value": "RJ45 network cables, often phone cables too"
+      },
+      {
+        "name": "Photo",
+        "value": "An example. Yours may look different"
+      }
+    ],
+    "photo": {
+      "alt": "Handheld network cable tester",
+      "by": "Adamantios",
+      "page": "https://commons.wikimedia.org/wiki/File:Cable-tester-0a.jpg",
+      "license": "CC BY-SA 3.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "yubikey-5-nfc",
+    "name": "YubiKey 5 NFC",
+    "maker": "Yubico",
+    "category": "Home and desk",
+    "price": 0,
+    "description": "A key for your accounts. Someone with your password still can't sign in without it.",
+    "details": [
+      {
+        "name": "Plug",
+        "value": "USB-A, or tap it on a phone"
+      },
+      {
+        "name": "Works with",
+        "value": "Passkeys, Google and Microsoft accounts, many password managers"
+      },
+      {
+        "name": "Battery",
+        "value": "None needed"
+      },
+      {
+        "name": "Protection",
+        "value": "IP68 against dust and water"
+      }
+    ],
+    "photo": {
+      "alt": "Black YubiKey 5 NFC security key",
+      "by": "FelixLadd",
+      "page": "https://commons.wikimedia.org/wiki/File:YubiKey_5_NFC.png",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "keychron-k8",
+    "name": "K8 wireless mechanical keyboard",
+    "maker": "Keychron",
+    "category": "Home and desk",
+    "price": 0,
+    "description": "A proper mechanical keyboard without the number pad, so the mouse sits closer.",
+    "details": [
+      {
+        "name": "Connects to",
+        "value": "Three devices over Bluetooth, or USB-C"
+      },
+      {
+        "name": "Works with",
+        "value": "macOS, Windows and Linux"
+      },
+      {
+        "name": "Battery",
+        "value": "4,000 mAh"
+      },
+      {
+        "name": "Switches",
+        "value": "Red, blue or brown"
+      }
+    ],
+    "photo": {
+      "alt": "Keychron K8 mechanical keyboard",
+      "by": "Triple-green",
+      "page": "https://commons.wikimedia.org/wiki/File:Keychron_K8_Non-Backlight_Wireless_Mechanical_Keyboard.jpg",
+      "license": "CC BY 2.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "elgato-stream-deck-plus",
+    "name": "Stream Deck +",
+    "maker": "Elgato",
+    "category": "Home and desk",
+    "price": 0,
+    "description": "Buttons and dials for whatever you do all day: mute a call, change the lights, turn up one app.",
+    "details": [
+      {
+        "name": "Keys",
+        "value": "Eight, each with a small screen"
+      },
+      {
+        "name": "Dials",
+        "value": "Four that turn and press"
+      },
+      {
+        "name": "Touch strip",
+        "value": "Across the middle"
+      },
+      {
+        "name": "Plug",
+        "value": "USB-C"
+      }
+    ],
+    "photo": {
+      "alt": "Black Elgato Stream Deck + with eight screen keys and four dials",
+      "by": "TaurusEmerald",
+      "page": "https://commons.wikimedia.org/wiki/File:Elgato_Stream_Deck_%2B.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "apple-tv-4k",
+    "name": "Apple TV 4K",
+    "maker": "Apple",
+    "category": "Home and desk",
+    "price": 0,
+    "description": "Streams in 4K, and can run the lights and locks of an Apple smart home.",
+    "details": [
+      {
+        "name": "Chip",
+        "value": "A15 Bionic"
+      },
+      {
+        "name": "Sizes",
+        "value": "64 GB, or 128 GB with Ethernet"
+      },
+      {
+        "name": "Picture",
+        "value": "4K with Dolby Vision and HDR10+"
+      },
+      {
+        "name": "Remote",
+        "value": "Charges over USB-C"
+      }
+    ],
+    "photo": {
+      "alt": "Black Apple TV 4K box with its silver remote",
+      "by": "Dillan Payne",
+      "page": "https://commons.wikimedia.org/wiki/File:Apple_TV_4K_(3rd_Generation,_2022)_with_Siri_Remote.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
+  },
+  {
+    "id": "anker-521-power-bank",
+    "name": "521 Power Bank",
+    "maker": "Anker",
+    "category": "On the go",
+    "price": 0,
+    "description": "A wall charger and a power bank in one. It fills itself up while it charges your laptop or phone.",
+    "details": [
+      {
+        "name": "Battery",
+        "value": "5,000 mAh"
+      },
+      {
+        "name": "Charger",
+        "value": "45 W from the wall"
+      },
+      {
+        "name": "Ports",
+        "value": "Two USB-C"
+      },
+      {
+        "name": "Weight",
+        "value": "0.44 lb"
+      }
+    ],
+    "photo": {
+      "alt": "Anker 521 power bank and wall charger",
+      "by": "KKPCW",
+      "page": "https://commons.wikimedia.org/wiki/File:Anker_521_Power_Bank.jpg",
+      "license": "CC BY-SA 4.0"
+    },
+    "rating": {
+      "stars": 0,
+      "count": "",
+      "source": "",
+      "link": "",
+      "date": ""
+    }
   }
 ]

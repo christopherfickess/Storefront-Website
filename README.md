@@ -35,7 +35,8 @@ For the rest, edit the files in `content/`, run `npm run build`, and commit the 
 - `content/products.json`: the products a new database starts with, and what visitors see if the database is
   down. Changing it later does nothing to products that are in the database already. Each needs two square photos with a see-through background,
   `public/img/products/<id>-400.webp` and `<id>-900.webp`, the photo's author and license, and where its rating
-  was reported. The build says what is missing.
+  was reported. A product with price 0 and no rating only shows when the shop links to Amazon. The build says what is
+  missing. To add products to a shop that is live, write a migration too, like `migrations/0007_more_products.sql`.
 
 Photos must be free to use. Amazon's own photos, descriptions and reviews are not.
 
@@ -138,7 +139,7 @@ admin page, under **Products**, **How the shop sells**. Nothing is lost by switc
 - **Without an Associates ID** the links work and earn nothing, so the shop can be set up before you apply.
 - **With one**, every link carries it, and every page has the sentence Amazon requires.
 - **Each product** can have its address on Amazon and your own reason for listing it. Without an address, its button
-  searches Amazon for the name.
+  searches Amazon for the maker and name. With "Various makers" as the maker, it searches for the name only.
 - **No prices or star ratings.** Amazon only allows them through its own service, which needs sales first, so this
   mode leaves them out. If the database is down, visitors see the last build, which is the demo shop.
 - **Before you apply**, take the demo notes off the site (the banner and footer in `worker/pages.js`) and read

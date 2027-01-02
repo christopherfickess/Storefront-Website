@@ -1,7 +1,7 @@
 {
   "tagline": "Tech worth keeping",
-  "description": "A short list of tech we'd suggest to a friend, with links to buy it on Amazon.",
-  "lead": "A few things we'd suggest to a friend, and why. When you find one you like, you buy it on Amazon.",
+  "description": "A list of tech we'd suggest to a friend, with links to buy it on Amazon.",
+  "lead": "Tech we'd suggest to a friend, from mini PCs to cables. When you find one you like, you buy it on Amazon.",
   "promises": [
     { "title": "Picked by people", "text": "Each product is here because somebody chose it." },
     { "title": "You buy on Amazon", "text": "Their checkout, their delivery and their returns." },
@@ -9,7 +9,7 @@
   ],
   "howItWorks": [
     { "title": "It does one job well", "text": "We say what it is good at, and who it is for." },
-    { "title": "The list stays short", "text": "A handful of products we'd suggest to a friend, not a wall of lookalikes." },
+    { "title": "No lookalikes", "text": "One or two picks of each kind, so you don't have to compare fifty." },
     { "title": "It can lose its place", "text": "When something better comes along, the product comes off." }
   ],
   "questions": [
