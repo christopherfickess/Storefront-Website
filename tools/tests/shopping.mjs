@@ -129,6 +129,12 @@ try {
   assert.match(await page.locator("dialog li:visible").allInnerTexts().then((all) => all.join()), /AirTag/);
   await page.click("dialog [aria-label=Close]");
   await page.locator("dialog").waitFor({ state: "hidden" });
+  await page.goto(`${BASE}/guides/`);
+  await page.click("a:has-text('Which controller')");
+  await page.click("article a:has-text('DualSense')");
+  await heading("DualSense");
+  await page.click("text=Read more >> a");
+  await heading("Which controller");
   ok("the search finds products and setups while you type, also with a typing mistake");
 
   await page.goto(`${BASE}/setups/`);

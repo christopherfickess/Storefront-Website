@@ -34,6 +34,8 @@ For the rest, edit the files in `content/`, run `npm run build`, and commit the 
 - `content/affiliate.json`: the words when it links to Amazon
 - `content/setups.json`: the goals on the Setups page, and which products go with each. Products that aren't on the list
   are left out, and so is a goal with fewer than two parts left
+- `content/guides.json`: the guides. `[words](product-id)` links to a product, and turns into plain text while the product
+  isn't on the list. A guide needs at least two products on the list to show
 - `content/goes-with.json`: products that go well together. Each pair works both ways, so write it once
 - `content/search-words.json`: other words people may type for a product, like "nas"
 - `content/products.json`: the products a new database starts with, and what visitors see if the database is
