@@ -1,5 +1,6 @@
 // Every page of the site as HTML. tools/build.mjs writes them to public/, and the Worker draws the ones with products
 // again from the database (worker/shop.js).
+import goesWith from "../content/goes-with.json" with { type: "json" };
 import { escapeHtml } from "../public/js/html.js";
 import { dollars } from "../public/js/price-rules.js";
 import { cents, photoPath } from "./catalog.js";
@@ -141,6 +142,9 @@ const buy = ({ id }) => `<form id="buy" data-product="${id}">
 const onAmazon = (product, { tag }) => `<div class="amazon"><a class="button" href="${escapeHtml(amazonLink(product, tag))}" rel="${amazonRel(tag)}">View on Amazon</a>
             <p class="small">${tag ? `Paid link. ${DISCLOSURE} ` : ""}You see today's price there, and buy it from Amazon.</p></div>`;
 
+// Works both ways: a switch goes with a cable, so the cable goes with the switch.
+const partners = ({ id }, products) => [...new Set([...(goesWith[id] ?? []), ...Object.keys(goesWith).filter((other) => goesWith[other].includes(id))])].map((other) => products.find((product) => product.id === other)).filter(Boolean).slice(0, 4);
+
 const compare = (shop) => `    <section class="band">
       <a class="text-link" href="/shop/">Back to the list</a>
       <h1 tabindex="-1">Compare</h1>${shop.tag ? `\n      <p class="small disclosure">${DISCLOSURE}</p>` : ""}
@@ -149,14 +153,15 @@ const compare = (shop) => `    <section class="band">
 
 function detail(product, products, shop) {
   const sameKind = (other) => Number(other.category === product.category);
-  const others = products.filter((other) => other !== product).sort((a, b) => sameKind(b) - sameKind(a)).slice(0, 4);
-  const similar = others.filter(sameKind).slice(0, 3);
+  const together = partners(product, products);
+  const similar = products.filter((other) => other !== product && sameKind(other)).slice(0, 3);
+  const others = products.filter((other) => other !== product && !together.includes(other)).sort((a, b) => sameKind(b) - sameKind(a)).slice(0, 4);
   return `    <section class="band product-band">
       <a class="text-link" href="/shop/">Back to the list</a>
       <div class="product">
-        <div class="tile"><img src="${photoPath(product)}-900.webp" srcset="${photoPath(product)}-400.webp 400w, ${photoPath(product)}-900.webp 900w" sizes="(max-width: 760px) 80vw, 45vw" alt="${escapeHtml(product.photo.alt)}" width="900" height="900" fetchpriority="high"></div>
+        <div class="tile" id="photo"><img src="${photoPath(product)}-900.webp" srcset="${photoPath(product)}-400.webp 400w, ${photoPath(product)}-900.webp 900w" sizes="(max-width: 760px) 80vw, 45vw" alt="${escapeHtml(product.photo.alt)}" width="900" height="900" fetchpriority="high"><button type="button" class="zoom-button" aria-label="Look closer at the photo" hidden>${SEARCH}</button></div>
         <div class="product-text">
-          <div><p class="small">${escapeHtml(product.maker)}</p><h1>${escapeHtml(product.name)}</h1></div>
+          <div><p class="small">${escapeHtml(product.maker)}</p><h1 tabindex="-1">${escapeHtml(product.name)}</h1></div>
 ${shop.affiliate ? "" : `          <p class="price">${price(product)}</p>\n`}          <p>${escapeHtml(product.description)}</p>
           ${product.why ? `<div><h2>Why it's on the list</h2><p>${escapeHtml(product.why)}</p></div>\n          ` : ""}${shop.affiliate ? onAmazon(product, shop) : product.state === "sold-out" ? `<p class="box"><b>Sold out right now.</b> Save it for later, and it will be in your account.</p>` : buy(product)}
           <div id="added" role="status"></div>
@@ -165,11 +170,20 @@ ${shop.affiliate ? "" : `          <div class="box">${rating(product.rating)}<p 
         </div>
       </div>
     </section>
-    <section class="band also">
+${together.length ? `    <section class="band also">
+      <div class="section-top"><h2>Goes well with</h2></div>
+      <div class="grid">
+      ${cards(together, shop)}
+      </div>
+    </section>\n` : ""}    <section class="band also">
       <div class="section-top"><h2>Also on the list</h2>${similar.length ? `<a class="text-link" href="/compare/?products=${[product, ...similar].map(({ id }) => id).join(",")}">Compare with similar</a>` : ""}</div>
       <div class="grid">
       ${cards(others, shop)}
       </div>
+    </section>
+    <section class="band also" id="seen" hidden>
+      <div class="section-top"><h2>You looked at</h2><button type="button" class="text-button">Clear</button></div>
+      <div class="grid"></div>
     </section>`;
 }
 
@@ -282,6 +296,8 @@ ${affiliate ? `      <h2>Links to Amazon</h2>
       <h2>Demo orders</h2>
       <p>When you place a demo order we save the email address, name, delivery address and products, so its page can show them. We don't email you, and nobody else gets your details. The people who run the shop see it on their own page, to follow the order. An order is deleted after 12 months, or after three days if its test payment was never made. The database can be put back to an earlier moment for up to 30 days, so a deleted order can remain there that long.</p>
       <p>If you are signed in when you order, the order is also in your account, and is deleted with it.</p>`}
+      <h2>Products you looked at</h2>
+      <p>Your browser remembers the last five, so a product's page can show them again. The list stays in your browser, and the Clear button next to it deletes it.</p>
       <h2>Messages</h2>
       <p>When you write to us we keep your name, email address, order number and message for 12 months, so we can answer. We get a copy by email. If we answer from the site, it keeps the emails between us with your message, and deletes them together. Our answers go out through Resend and yours come back through Cloudflare. Files you attach only go to our inbox.</p>
       <p>If you were signed in, the message and our answers are also in your account, and are deleted with it. If you weren't, Cloudflare's Turnstile looks at your browser to tell people from bots.</p>
