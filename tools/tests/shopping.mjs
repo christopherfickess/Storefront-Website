@@ -71,7 +71,7 @@ try {
   ok("pages carry the security headers, and a wrong address gets the 404 page");
 
   await page.goto(`${BASE}/shop/`);
-  const visible = page.locator("#products .card:visible");
+  const visible = page.locator("#products .item:visible");
   const all = await visible.count();
   await page.click("button:has-text('Gaming')");
   const gaming = await visible.count();
@@ -80,6 +80,19 @@ try {
   await page.selectOption("#sort", "low");
   assert.match(await visible.first().innerText(), /AirTag/);
   ok("the list can be filtered and sorted");
+
+  for (const id of ["dualsense", "joy-con"]) await page.check(`input[name=compare][value=${id}]`);
+  await page.click("#compare-bar a");
+  const table = page.locator(".compare");
+  await table.locator("tr", { hasText: "Price" }).locator("td").nth(1).filter({ hasText: "$89.99" }).waitFor();
+  await page.click("text=Remove DualSense");
+  await table.locator("thead th").nth(1).waitFor({ state: "detached" });
+  await page.goBack();
+  assert.equal(await table.locator("thead th").count(), 2);
+  await page.goBack();
+  await page.locator("#compare-bar a").waitFor();
+  assert.equal(await page.locator("input[name=compare]:checked").count(), 2);
+  ok("two products are compared side by side, and are still ticked after going back");
 
   await page.keyboard.press("/");
   await page.locator("dialog input").pressSequentially("plasytation");

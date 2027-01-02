@@ -70,6 +70,7 @@ header nav a:hover { text-decoration: underline; }
 /* Buttons and links */
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 500; text-decoration: none; }
 .button:hover { background: #3a3a3a; }
+.compact { min-height: 44px; padding: 0 16px; font-size: 15px; }
 .ghost { border: 1px solid var(--edge); background: #fff; color: var(--ink); }
 .ghost:hover { background: var(--tile); }
 .button:disabled { background: #6b6b6b; cursor: default; }
@@ -115,6 +116,22 @@ header nav a:hover { text-decoration: underline; }
 .rating svg { flex: none; fill: var(--accent); }
 .rating b { color: var(--ink); }
 
+.item .tick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; font-size: 14px; color: var(--soft); cursor: pointer; }
+.tick input { width: 18px; height: 18px; min-height: 0; accent-color: var(--ink); }
+.tick:has(:disabled) { cursor: default; }
+.compare-bar { position: sticky; bottom: 16px; z-index: 4; display: flex; align-items: center; gap: 18px; width: fit-content; max-width: 100%; margin: 28px auto 0; padding: 8px 20px; border: 1px solid var(--edge); border-radius: 14px; background: #fff; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14); }
+
+/* Compare */
+.compare-scroll { margin: 28px 0 16px; overflow-x: auto; }
+.compare { width: 100%; border-collapse: collapse; text-align: left; }
+.compare th, .compare td { min-width: 170px; padding: 14px 20px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.compare thead th { width: 24%; line-height: 1.35; }
+.compare thead a { text-decoration: none; }
+.compare thead a:hover { text-decoration: underline; }
+.compare thead .small { display: block; font-weight: 400; }
+.compare .tile { max-width: 220px; margin-bottom: 12px; }
+.compare tr > :first-child { width: 12%; position: sticky; left: 0; min-width: 104px; background: #fff; color: var(--soft); font-size: 15px; font-weight: 400; }
+
 /* One product */
 .product-band { padding-top: 18px; }
 .product { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: clamp(24px, 4vw, 64px); margin-top: 8px; }
@@ -136,7 +153,6 @@ header nav a:hover { text-decoration: underline; }
 .product-text dl div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .product-text dt { color: var(--soft); }
 .also { padding-top: 0; }
-.also h2 { margin-bottom: 24px; }
 
 /* Setups */
 .goals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 20px; }
@@ -222,6 +238,8 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; font
   .hero > div { gap: 16px; }
   .hero img { max-height: 330px; }
   .promises { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .compare th, .compare td { min-width: 148px; padding-right: 14px; }
+  .compare tr > :first-child { min-width: 92px; }
   .wide { display: none !important; }
   .goals { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }

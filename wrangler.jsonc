@@ -19,7 +19,7 @@
     "binding": "ASSETS",
     "html_handling": "force-trailing-slash",
     "not_found_handling": "404-page", // public/404.html
-    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/", "/shop/*", "/setups/*", "/bag/", "/checkout/", "/order/", "/account/*", "/help/", "/contact/", "/privacy/", "/security/", "/credits/", "/js/catalog.js", "/js/full-list.js", "/sitemap.xml"]
+    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/", "/shop/*", "/setups/*", "/compare/", "/bag/", "/checkout/", "/order/", "/account/*", "/help/", "/contact/", "/privacy/", "/security/", "/credits/", "/js/catalog.js", "/js/full-list.js", "/sitemap.xml"]
   },
 
   // Deletes old orders, messages and page views, once a day at 09:00 UTC.

@@ -3,7 +3,7 @@
 import { escapeHtml } from "../public/js/html.js";
 import { dollars } from "../public/js/price-rules.js";
 import { cents, photoPath } from "./catalog.js";
-import { amazonLink, DISCLOSURE, isListed } from "./selling.js";
+import { amazonLink, amazonRel, DISCLOSURE, isListed } from "./selling.js";
 import { setupsFrom } from "./setups.js";
 
 const STAR = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L12 18.5l-6.7 3.6 1.4-7.5L1.2 9.4l7.5-1z"/></svg>';
@@ -127,8 +127,9 @@ function list({ shop, products }) {
       </div>
       <p id="count" class="unseen" role="status"></p>
       <div class="grid" id="products">
-      ${cards(products, shop)}
+      ${products.map((product) => `<div class="item">${card(product, shop)}<label class="tick"><input type="checkbox" name="compare" value="${product.id}">Compare<span class="unseen"> ${escapeHtml(product.name)}</span></label></div>`).join("\n      ")}
       </div>
+      <div id="compare-bar" class="compare-bar" role="region" aria-label="Compare" hidden><p role="status"></p><a class="button compact" href="/compare/">Compare</a><button type="button" class="text-button">Clear</button></div>
     </section>`;
 }
 
@@ -140,9 +141,16 @@ const buy = ({ id }) => `<form id="buy" data-product="${id}">
 const onAmazon = (product, { tag }) => `<div class="amazon"><a class="button" href="${escapeHtml(amazonLink(product, tag))}" rel="${amazonRel(tag)}">View on Amazon</a>
             <p class="small">${tag ? `Paid link. ${DISCLOSURE} ` : ""}You see today's price there, and buy it from Amazon.</p></div>`;
 
+const compare = (shop) => `    <section class="band">
+      <a class="text-link" href="/shop/">Back to the list</a>
+      <h1 tabindex="-1">Compare</h1>${shop.tag ? `\n      <p class="small disclosure">${DISCLOSURE}</p>` : ""}
+      <div id="comparison"><noscript><p>Comparing needs JavaScript.</p></noscript></div>
+    </section>`;
+
 function detail(product, products, shop) {
   const sameKind = (other) => Number(other.category === product.category);
   const others = products.filter((other) => other !== product).sort((a, b) => sameKind(b) - sameKind(a)).slice(0, 4);
+  const similar = others.filter(sameKind).slice(0, 3);
   return `    <section class="band product-band">
       <a class="text-link" href="/shop/">Back to the list</a>
       <div class="product">
@@ -158,14 +166,12 @@ ${shop.affiliate ? "" : `          <div class="box">${rating(product.rating)}<p 
       </div>
     </section>
     <section class="band also">
-      <h2>Also on the list</h2>
+      <div class="section-top"><h2>Also on the list</h2>${similar.length ? `<a class="text-link" href="/compare/?products=${[product, ...similar].map(({ id }) => id).join(",")}">Compare with similar</a>` : ""}</div>
       <div class="grid">
       ${cards(others, shop)}
       </div>
     </section>`;
 }
-
-const amazonRel = (tag) => `${tag ? "sponsored " : ""}nofollow noopener`;
 
 const setupList = ({ setups }) => `    <section class="band">
       <h1>Build a setup</h1>
@@ -370,6 +376,7 @@ export function pages(content, origin) {
     make({ path: "/", description: shop.description, main: () => home(shown), listed: true }),
     make({ path: "/shop/", title: "The list", description: `All ${products.length} products, ${shop.affiliate ? "with links to buy them on Amazon" : "with prices and where each rating comes from"}.`, main: () => list(shown), scripts: ["shop"], listed: true }),
     ...products.map((product) => make({ path: `/shop/${product.id}/`, title: product.name, description: product.description, main: () => detail(product, products, shop), scripts: ["product"], listed: true, head: productData(product) })),
+    make({ path: "/compare/", title: "Compare", description: "Two to four products next to each other.", main: () => compare(shop), scripts: ["compare"] }),
     ...(setups.length ? [
       make({ path: "/setups/", title: "Build a setup", description: "Pick a goal, choose the parts, and share the whole setup with a link.", main: () => setupList({ setups }), listed: true }),
       ...setups.map((setup) => make({ path: `/setups/${setup.id}/`, title: `${setup.name} setup`, description: setup.text, main: () => setupPage(setup, shop), scripts: ["setup"], listed: true })),

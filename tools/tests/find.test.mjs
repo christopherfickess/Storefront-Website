@@ -1,8 +1,9 @@
-// Tests for the search (public/js/find.js) on the shop's own products. Run: npm test
+// Tests for the search (public/js/find.js) and the compare table on the shop's own products. Run: npm test
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { find, isNear } from "../../public/js/find.js";
+import { rowsOf } from "../../public/js/compare-rows.js";
 import { fullListScript } from "../../worker/full-list.js";
 import { shopWith } from "../../worker/selling.js";
 
@@ -23,7 +24,14 @@ test("search: one wrong letter is near, two aren't", () => {
   for (const typed of ["mo", "meuze", "house2"]) assert.ok(!isNear(typed, "mouse"), typed);
 });
 
+test("compare: a row for each detail, and the ones they share come first", async () => {
+  const two = ["samsung-t7-shield", "sandisk-extreme-portable-ssd"].map((id) => list.find((product) => product.id === id));
+  const rows = rowsOf(two);
+  assert.deepEqual(rows[0], ["Speed", ["Reads up to 1,050 MB/s, writes up to 1,000 MB/s", "Reads up to 1,050 MB/s, writes up to 1,000 MB/s"]]);
+  assert.deepEqual(rows.at(-1), ["Sizes", [undefined, "500 GB to 4 TB"]]);
+});
+
 test("search: the list has prices only when the shop sells", async () => {
-  assert.ok(list.every((product) => !("price" in product)));
+  assert.ok(list.every((product) => !("price" in product) && !("stars" in product)));
   assert.ok((await read("demo")).products.every(({ price }) => price > 0));
 });

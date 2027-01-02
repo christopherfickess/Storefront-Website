@@ -18,7 +18,6 @@ shop-account, shop-security, shop-contact { display: block; min-height: 340px; }
 .account-hint { color: var(--soft); font-size: 14px; }
 
 /* Buttons */
-.compact { min-height: 44px; padding: 0 16px; font-size: 15px; }
 .danger { background: var(--alert); }
 .danger:hover { background: #8f1d17; }
 .account-actions { display: flex; flex-wrap: wrap; gap: 10px; }
