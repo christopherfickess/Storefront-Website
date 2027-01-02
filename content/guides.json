@@ -1,0 +1,170 @@
+[
+  {
+    "id": "first-home-server",
+    "title": "Your first home server",
+    "description": "What to buy, what to skip, and what it costs to leave on all day.",
+    "updated": "2027-01-02",
+    "setup": "home-lab",
+    "sections": [
+      { "title": "Start with one small computer", "text": [
+        "A home server is just a computer that stays on. It can keep your files, block ads for the whole house, run a game server for friends, or be the place where you learn Linux. None of that needs a rack, or a machine that was built as a server.",
+        "So buy one small box first, and use it for a month. You will learn more about what you need from that month than from any list of parts."
+      ] },
+      { "title": "Which box", "text": [
+        "A refurbished office computer like the [OptiPlex 3060 Micro](dell-optiplex-3060-micro) is the classic first server. It has a normal Intel processor, memory you can replace, and years of other people's answers online.",
+        "A [Raspberry Pi 5](raspberry-pi-5) is smaller and uses less power. Its Arm processor runs most popular server software, but not all of it, so check that what you want has an Arm version.",
+        "The fanless [N40](minisforum-n40) makes no sound, which matters if it will live in a bedroom. Its processor and its 4 GB of memory are modest, so give it one or two jobs. The [NUC 10](intel-nuc-10) and the [S5](trigkey-s5) take up to 64 GB of memory, which is the thing you run out of first when you run many programs next to each other."
+      ] },
+      { "title": "What it costs to leave on", "text": [
+        "Look at the power it uses while it does nothing, because that is most of its day. Measurements from the home server community put a Raspberry Pi 5 at about 5 watts and an office computer of this generation at around 20.",
+        "Ten watts, all year, is about 88 kilowatt-hours. Multiply that by the price on your electricity bill, and you know what each choice adds."
+      ] },
+      { "title": "What to add, and when", "text": [
+        "Use a cable. A server on Wi-Fi works until the day it doesn't. If your router has no free ports, a [small switch](tp-link-tl-sg1005d) gives you four more.",
+        "Next comes a place for backups, before you store anything you would miss. After that, a [battery backup](apc-back-ups) lets everything shut down properly when the power goes out.",
+        "Leave the [rack](server-rack-cabinet) for last. It is worth it once you own gear that is 19 inches wide, and not before."
+      ] }
+    ]
+  },
+  {
+    "id": "files-at-home",
+    "title": "Keeping your files at home",
+    "description": "How a NAS works, why two drives are not a backup, and when a portable drive is enough.",
+    "updated": "2027-01-02",
+    "sections": [
+      { "title": "Do you need one?", "text": [
+        "A NAS is a box with drives in it that sits on your network. Every phone and computer in the house can use it, and it can copy their photos by itself.",
+        "If you have one computer and want one copy of it, you don't need a NAS. A portable drive like the [T7 Shield](samsung-t7-shield) or the [Extreme Portable](sandisk-extreme-portable-ssd) does that for less, with nothing to set up."
+      ] },
+      { "title": "Two drives are not a backup", "text": [
+        "With two drives, a NAS can keep everything twice. When one drive dies, the other carries on. That protects you from a broken drive and from nothing else. Delete a folder by mistake, and it is gone from both.",
+        "A common rule is 3-2-1: three copies of your files, on two kinds of storage, with one of them somewhere else. The NAS can be one of the three. A portable drive at a relative's house can be another."
+      ] },
+      { "title": "How big", "text": [
+        "The [DiskStation DS223j](synology-ds223j) holds two drives and suits a household's photos, documents and backups. Mirrored, two 4 TB drives give you 4 TB and not 8.",
+        "The [TVS-951X](qnap-tvs-951x) has room for nine drives and a faster network port. That is for people who edit video straight from it, or who already filled a smaller one.",
+        "Both are sold without drives. Pick drives made for a NAS, because they are meant to run all day."
+      ] },
+      { "title": "Look after it", "text": [
+        "Connect it with a [cable](cat6-ethernet-cable), not Wi-Fi. Plug it into a [battery backup](apc-back-ups), because losing power in the middle of writing is hard on any storage.",
+        "Then try to restore one file, today. A backup you never tested is a hope."
+      ] }
+    ]
+  },
+  {
+    "id": "better-home-wifi",
+    "title": "Better Wi-Fi at home",
+    "description": "Find out what is slow before you buy, and when a cable is the answer.",
+    "updated": "2027-01-02",
+    "setup": "home-network",
+    "sections": [
+      { "title": "Find the slow part first", "text": [
+        "Stand next to your router and run a speed test. Then plug a computer into it with a cable and run it again. If both are slow, the trouble is your internet connection, and no router will fix that.",
+        "If it is fast next to the router and slow in the bedroom, you have a distance problem. That one you can solve."
+      ] },
+      { "title": "Move it before you replace it", "text": [
+        "A router works best high up, in the open, and near the middle of your home. In a cupboard or behind a television it loses a lot. Moving it is free.",
+        "If yours is from before Wi-Fi 6, a newer one like the [Archer AX10](tp-link-archer-ax10) copes better with many devices at once. It won't reach much further, though."
+      ] },
+      { "title": "Reaching the far room", "text": [
+        "The dependable way is a second access point, joined to the router by a cable. The [UniFi AC Lite](ubiquiti-uap-ac-lite) gets its power through that same cable, so it can hang on a ceiling with no outlet nearby. It uses the older Wi-Fi 5, which is still plenty for streaming and calls.",
+        "Repeaters that plug into the wall need no cable, but they often pass everything on by the same radio, and that costs speed."
+      ] },
+      { "title": "What to plug in", "text": [
+        "Anything that stays in one place is better on a cable: televisions, consoles, desktops and servers. Each one you move off Wi-Fi leaves more of it for your phone.",
+        "A [five-port switch](tp-link-tl-sg1005d) turns one port into four. [Cat 6 cable](cat6-ethernet-cable) carries a gigabit for 328 feet, far more than a house needs. Avoid cable marked CCA, which is aluminum with a thin copper coat. If you make or fix your own cables, a [tester](network-cable-tester) finds the bad end in seconds."
+      ] }
+    ]
+  },
+  {
+    "id": "memory-and-drives",
+    "title": "Memory and drives that fit",
+    "description": "The four things to check, so the part you order goes into the computer you own.",
+    "updated": "2027-01-02",
+    "sections": [
+      { "title": "Memory: two shapes, and generations that don't mix", "text": [
+        "Desktop memory is a long stick called a DIMM. Laptops and most mini PCs use a stick about half as long, called a SO-DIMM. Neither fits the other's slot.",
+        "DDR4 and DDR5 don't fit each other's slots either. The [FURY Impact](kingston-fury-impact-ddr5) is DDR5 for laptops, and the [Vengeance](corsair-vengeance-ddr5) is DDR5 for desktops. The mini PCs in this shop that take extra memory use DDR4, so neither of these fits them."
+      ] },
+      { "title": "Drives: length and language", "text": [
+        "An M.2 drive is named after its size. 2280 means 22 mm wide and 80 mm long, which is the usual one. Some small computers only have room for 2242, and the [N40](minisforum-n40) is one of them.",
+        "The same slot can also speak one of two languages, NVMe or SATA. The [990 PRO](samsung-990-pro) is an NVMe drive, and a slot that only does SATA won't see it. Your computer's manual says which one it has."
+      ] },
+      { "title": "When faster doesn't matter", "text": [
+        "The 990 PRO reads up to 7,450 MB a second, but only in a PCIe 4.0 slot. In an older PCIe 3.0 slot it works fine at roughly half that, and you will rarely notice.",
+        "With a portable drive the cable and the port decide. The [T7 Shield](samsung-t7-shield) and the [Extreme Portable](sandisk-extreme-portable-ssd) need a 10 gigabit USB port for their full 1,050 MB a second. On a basic 5 gigabit port, expect about half."
+      ] },
+      { "title": "Before you order", "text": [
+        "Check the shape, the generation, the length and the language. Then look up how much memory your computer accepts in total, because a stick that is too big may not start at all.",
+        "And copy your files somewhere else before you swap a drive."
+      ] }
+    ]
+  },
+  {
+    "id": "which-controller",
+    "title": "Which controller for which console",
+    "description": "Switch, Switch 2, PlayStation 5 or PC: what works where, and what you lose.",
+    "updated": "2027-01-02",
+    "setup": "gaming-corner",
+    "sections": [
+      { "title": "Start with the console", "text": [
+        "Controllers are not interchangeable. The [Switch Pro Controller](switch-pro-controller) and the [Joy-Con](joy-con) belong to the Nintendo Switch, and the [DualSense](dualsense) to the PlayStation 5. Buying for somebody else? Ask which console they have, and don't guess from the games."
+      ] },
+      { "title": "Nintendo Switch", "text": [
+        "The Pro Controller is for long evenings on the sofa. It has proper grips, and a battery of about 40 hours.",
+        "Joy-Con do a different job. Each half works as a small controller of its own, so one pair is enough for two people in many games. They also have the motion controls that dancing and sports games need. They charge while attached to the console."
+      ] },
+      { "title": "What about the Switch 2?", "text": [
+        "Both older controllers connect to a Switch 2 without a cable, and work with games that support them. The older Joy-Con don't attach to it, though, so they can't charge there, and they can't wake the console from sleep. If you only own a Switch 2, buy the controllers made for it."
+      ] },
+      { "title": "PlayStation 5 and PC", "text": [
+        "The DualSense is the only one of these with triggers that push back. Games have to be written for that, and on a PC only some are. Expect it to work best there with a USB-C cable plugged in.",
+        "It isn't made for a Switch, and the two Nintendo controllers don't work on a PlayStation 5. No cable changes that."
+      ] }
+    ]
+  },
+  {
+    "id": "lock-your-accounts",
+    "title": "Locking up your accounts",
+    "description": "Passkeys, security keys and backup codes, in the order that helps most.",
+    "updated": "2027-01-02",
+    "sections": [
+      { "title": "Your email comes first", "text": [
+        "Whoever can read your email can reset the password of almost everything else. So protect that account before any other, then your bank, then the place where your photos are.",
+        "Give each one a password you use nowhere else. A password manager remembers them, so you don't have to."
+      ] },
+      { "title": "Use a passkey where you can", "text": [
+        "A passkey replaces the password with your fingerprint, your face or a PIN. It only works on the real site, so a look-alike page gets nothing. Most phones and computers can make one today, at no cost."
+      ] },
+      { "title": "When a physical key is worth it", "text": [
+        "A [YubiKey](yubikey-5-nfc) keeps the passkey in a small piece of hardware instead of in your phone. That helps if you share computers, if you look after other people's accounts, or if losing your phone would lock you out of everything.",
+        "Buy two. Register both with every account, keep one with you and put the other somewhere safe. With only one, a lost key is a very bad week."
+      ] },
+      { "title": "Save the codes", "text": [
+        "When an account offers backup codes, print them. They get you in when the phone and the key are both gone. Keep them apart from your computer, for example where your passport is. An [AirTag](airtag) on your keys won't protect an account, but it does find the keys."
+      ] }
+    ]
+  },
+  {
+    "id": "pack-light",
+    "title": "Tech for a small bag",
+    "description": "Four things that earn their weight, and the rule about batteries on planes.",
+    "updated": "2027-01-02",
+    "setup": "travel-bag",
+    "sections": [
+      { "title": "Something that finds the bag", "text": [
+        "An [AirTag](airtag) in the lining shows you which airport your suitcase is in. It uses other people's Apple devices nearby to report where it is, so it works best where there are crowds. You need an iPhone or iPad to set it up."
+      ] },
+      { "title": "Quiet", "text": [
+        "Earbuds that cancel noise do most of their good on planes and trains, where the sound is a steady hum. The [AirPods Pro 3](airpods-pro-3) last up to 8 hours on a charge, and the case refills them."
+      ] },
+      { "title": "Power, and the rule to know", "text": [
+        "On US flights a power bank goes in your carry-on, never in a checked bag. Up to 100 watt-hours needs nobody's permission. The FAA [explains the limits](https://www.faa.gov/hazmat/packsafe/resources/airline-passengers-batteries), and your airline may be stricter.",
+        "The [521 Power Bank](anker-521-power-bank) holds 5,000 mAh, which is under 20 watt-hours. It is also the wall charger, so that is one thing less to pack."
+      ] },
+      { "title": "A second copy of your photos", "text": [
+        "Phones get lost on trips more than at home. A portable drive such as the [T7 Shield](samsung-t7-shield) weighs about as much as a bar of soap. Copy the day's photos in the evening, and keep the drive in a different bag from the phone."
+      ] }
+    ]
+  }
+]

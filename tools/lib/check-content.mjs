@@ -1,10 +1,11 @@
 // Finds mistakes in content/. Returns a list of what is wrong, which is empty when all is well.
 import { existsSync } from "node:fs";
+import { productsIn } from "../../worker/guides.js";
 
 const isText = (value) => typeof value === "string" && value.trim() !== "";
 const isPrice = (value) => Number.isFinite(value) && value >= 0 && Number.isInteger(Math.round(value * 1e6) / 1e4);
 
-export function checkContent({ shop, products, affiliate, setups, searchWords, goesWith }, publicFolder) {
+export function checkContent({ shop, products, affiliate, setups, searchWords, goesWith, guides }, publicFolder) {
   const problems = [];
   const need = (ok, problem) => ok || problems.push(problem);
 
@@ -50,6 +51,15 @@ export function checkContent({ shop, products, affiliate, setups, searchWords, g
     const used = parts.flatMap((part) => part.products);
     need(new Set(used).size === used.length, problem("a product is in it twice"));
     for (const product of used) need(ids.has(product), problem(`"${product}" is not one of the products`));
+  }
+
+  for (const guide of guides) {
+    const problem = (words) => `guide "${guide.id}": ${words}`;
+    need(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(guide.id) && guides.filter(({ id }) => id === guide.id).length === 1, problem("the id is its web address, so it has to be unique, in small letters, numbers and dashes"));
+    need(isText(guide.title) && isText(guide.description) && /^\d{4}-\d{2}-\d{2}$/.test(guide.updated) && guide.sections.every(({ title, text }) => isText(title) && text.length && text.every(isText)), problem("it needs a title, a description, an updated date, and sections with a title and text"));
+    for (const product of productsIn(guide)) need(ids.has(product), problem(`"${product}" is not one of the products`));
+    need(!guide.setup || goals.has(guide.setup), problem(`"${guide.setup}" is not one of the setups`));
+    need(!/\$\d/.test(JSON.stringify(guide)), problem("leave out prices, because they change"));
   }
   return problems;
 }

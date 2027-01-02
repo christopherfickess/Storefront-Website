@@ -4,6 +4,7 @@ import goesWith from "../content/goes-with.json" with { type: "json" };
 import { escapeHtml } from "../public/js/html.js";
 import { dollars } from "../public/js/price-rules.js";
 import { cents, photoPath } from "./catalog.js";
+import { guidesFrom, paragraph } from "./guides.js";
 import { amazonLink, amazonRel, DISCLOSURE, isListed } from "./selling.js";
 import { setupsFrom } from "./setups.js";
 
@@ -46,13 +47,13 @@ function page(site, origin, { path, title, description, main, scripts = [], list
   <aside class="demo" aria-label="About this website"><strong>Demo website template.</strong> Not a real business.</aside>
   <header>
     <a class="logo" href="/">${LOGO}${escapeHtml(site.name)}</a>
-    <nav aria-label="Main"><a href="/shop/">Shop</a>${site.setups ? '<a href="/setups/">Setups</a>' : ""}<a href="/help/" class="wide">Help</a>${site.affiliate ? "" : '<a href="/bag/">Bag <span id="bag-count"></span></a>'}<a href="/shop/" id="search-link" aria-label="Search">${SEARCH}</a><a href="/account/" id="account-link" aria-label="Your account">${PERSON}</a></nav>
+    <nav aria-label="Main"><a href="/shop/">Shop</a>${site.setups ? '<a href="/setups/">Setups</a>' : ""}${site.guides ? '<a href="/guides/" class="wide">Guides</a>' : ""}<a href="/help/" class="wide">Help</a>${site.affiliate ? "" : '<a href="/bag/">Bag <span id="bag-count"></span></a>'}<a href="/shop/" id="search-link" aria-label="Search">${SEARCH}</a><a href="/account/" id="account-link" aria-label="Your account">${PERSON}</a></nav>
   </header>
   <main id="main">
 ${main()}
   </main>
   <footer class="band">
-    <nav aria-label="Footer"><a href="/shop/">Shop</a>${site.setups ? '<a href="/setups/">Setups</a>' : ""}<a href="/help/">${site.affiliate ? "How it works" : "Delivery and returns"}</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><a href="/credits/">Photo credits</a></nav>
+    <nav aria-label="Footer"><a href="/shop/">Shop</a>${site.setups ? '<a href="/setups/">Setups</a>' : ""}${site.guides ? '<a href="/guides/">Guides</a>' : ""}<a href="/help/">${site.affiliate ? "How it works" : "Delivery and returns"}</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><a href="/credits/">Photo credits</a></nav>
     ${site.tag ? `<p>${DISCLOSURE}</p>` : ""}<p class="small">${site.affiliate ? "A demo website. The products are real, and their names belong to their makers, who don't run this site." : "A demo with sample prices and policies. The products are real, and their names belong to their makers, who have nothing to do with this site."}</p>
   </footer>
 </body>
@@ -85,7 +86,11 @@ function heroFigure(shop, products) {
       </figure>`;
 }
 
-function home({ shop, products, setups }) {
+const guideCards = (guides) => `<ul class="guides">
+        ${guides.map(({ id, title, description }) => `<li><a href="/guides/${id}/"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(description)}</p></a></li>`).join("\n        ")}
+      </ul>`;
+
+function home({ shop, products, setups, guides }) {
   const best = (shop.affiliate ? products : products.filter(({ state }) => state !== "sold-out").sort((a, b) => b.rating.stars - a.rating.stars)).slice(0, 4);
   const promises = shop.promises ?? [
     { title: `Free delivery from $${shop.delivery.freeFrom}`, text: `$${shop.delivery.price} below that, anywhere in the US.` },
@@ -111,6 +116,10 @@ function home({ shop, products, setups }) {
     ${setups.length ? `<section class="band setups-band">
       <div><h2>Building something?</h2><p>Start from a goal, choose the parts, and share the setup with a link.</p></div>
       <ul class="links">${setups.map(({ id, name }) => `<li><a class="button ghost" href="/setups/${id}/">${escapeHtml(name)}</a></li>`).join("")}</ul>
+    </section>` : ""}
+    ${guides.length ? `<section class="band setups-band">
+      <div class="section-top"><h2>Read before you buy</h2><a class="text-link" href="/guides/">All guides</a></div>
+      ${guideCards(guides.slice(0, 3))}
     </section>` : ""}
     <section class="band dark how">
       <h2>How something gets on the list</h2>
@@ -151,7 +160,8 @@ const compare = (shop) => `    <section class="band">
       <div id="comparison"><noscript><p>Comparing needs JavaScript.</p></noscript></div>
     </section>`;
 
-function detail(product, products, shop) {
+function detail(product, products, shop, guides) {
+  const reads = guides.filter((guide) => guide.products.includes(product));
   const sameKind = (other) => Number(other.category === product.category);
   const together = partners(product, products);
   const similar = products.filter((other) => other !== product && sameKind(other)).slice(0, 3);
@@ -166,7 +176,7 @@ ${shop.affiliate ? "" : `          <p class="price">${price(product)}</p>\n`}   
           ${product.why ? `<div><h2>Why it's on the list</h2><p>${escapeHtml(product.why)}</p></div>\n          ` : ""}${shop.affiliate ? onAmazon(product, shop) : product.state === "sold-out" ? `<p class="box"><b>Sold out right now.</b> Save it for later, and it will be in your account.</p>` : buy(product)}
           <div id="added" role="status"></div>
           <p class="save"><button type="button" class="text-button" id="save" data-product="${product.id}">Save for later</button><span id="saved" role="status"></span></p>
-${shop.affiliate ? "" : `          <div class="box">${rating(product.rating)}<p class="small">As reported by <a href="${escapeHtml(product.rating.link)}">${escapeHtml(product.rating.source)}</a>, ${escapeHtml(product.rating.date)}.</p></div>\n`}          <dl>${product.details.map(({ name, value }) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
+${shop.affiliate ? "" : `          <div class="box">${rating(product.rating)}<p class="small">As reported by <a href="${escapeHtml(product.rating.link)}">${escapeHtml(product.rating.source)}</a>, ${escapeHtml(product.rating.date)}.</p></div>\n`}          <dl>${product.details.map(({ name, value }) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>${reads.length ? `\n          <p class="small">Read more: ${reads.map(({ id, title }) => `<a href="/guides/${id}/">${escapeHtml(title)}</a>`).join(", ")}</p>` : ""}
         </div>
       </div>
     </section>
@@ -218,6 +228,28 @@ const setupPage = ({ id, name, text, parts }, shop) => `    <section class="band
           <input id="setup-link" aria-label="Link to this setup" readonly hidden>
           <p id="setup-status" role="status"></p>${shop.tag ? `\n          <p class="small">Paid links. ${DISCLOSURE}</p>` : ""}
         </aside>
+      </div>
+    </section>`;
+
+const guideList = ({ guides }) => `    <section class="band">
+      <h1>Guides</h1>
+      <p class="lead">Short reads that help you choose, and sometimes help you not to buy.</p>
+      ${guideCards(guides)}
+    </section>`;
+
+const monthOf = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const guidePage = ({ title, description, updated, sections, products, setup }, { shop, setups }) => `    <article class="band text guide">
+      <a class="text-link" href="/guides/">All guides</a>
+      <h1>${escapeHtml(title)}</h1>
+      <p class="lead">${escapeHtml(description)}</p>
+      <p class="small">Updated <time datetime="${updated}">${monthOf(updated)}</time>. Written from the makers' specifications and public advice. We haven't tested these products ourselves.${shop.tag ? ` ${DISCLOSURE}` : ""}</p>
+${sections.map((section) => `      <h2>${escapeHtml(section.title)}</h2>
+${section.text.map((text) => `      <p>${paragraph(text, products)}</p>`).join("\n")}`).join("\n")}${setups.some(({ id }) => id === setup) ? `\n      <p class="more"><a class="button" href="/setups/${setup}/">Build this setup</a></p>` : ""}
+    </article>
+    <section class="band also">
+      <div class="section-top"><h2>In this guide</h2></div>
+      <div class="grid">
+      ${cards(products, shop)}
       </div>
     </section>`;
 
@@ -384,18 +416,23 @@ const admin = accountPage("Admin", "<shop-admin></shop-admin>");
 export function pages(content, origin) {
   const products = content.products.filter((product) => isListed(product, content.shop));
   const setups = setupsFrom(products);
-  const shop = { ...content.shop, setups: setups.length };
-  const shown = { shop, products, setups };
+  const guides = guidesFrom(products);
+  const shop = { ...content.shop, setups: setups.length, guides: guides.length };
+  const shown = { shop, products, setups, guides };
   const make = (fields) => page(shop, origin, fields);
   const productData = (product) => `\n  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: product.name, brand: product.maker.split(",")[0], description: product.description, image: `${origin}${photoPath(product)}-900.webp` }).replace(/</g, "\\u003c")}</script>`;
   return [
     make({ path: "/", description: shop.description, main: () => home(shown), listed: true }),
     make({ path: "/shop/", title: "The list", description: `All ${products.length} products, ${shop.affiliate ? "with links to buy them on Amazon" : "with prices and where each rating comes from"}.`, main: () => list(shown), scripts: ["shop"], listed: true }),
-    ...products.map((product) => make({ path: `/shop/${product.id}/`, title: product.name, description: product.description, main: () => detail(product, products, shop), scripts: ["product"], listed: true, head: productData(product) })),
+    ...products.map((product) => make({ path: `/shop/${product.id}/`, title: product.name, description: product.description, main: () => detail(product, products, shop, guides), scripts: ["product"], listed: true, head: productData(product) })),
     make({ path: "/compare/", title: "Compare", description: "Two to four products next to each other.", main: () => compare(shop), scripts: ["compare"] }),
     ...(setups.length ? [
       make({ path: "/setups/", title: "Build a setup", description: "Pick a goal, choose the parts, and share the whole setup with a link.", main: () => setupList({ setups }), listed: true }),
       ...setups.map((setup) => make({ path: `/setups/${setup.id}/`, title: `${setup.name} setup`, description: setup.text, main: () => setupPage(setup, shop), scripts: ["setup"], listed: true })),
+    ] : []),
+    ...(guides.length ? [
+      make({ path: "/guides/", title: "Guides", description: "Short guides to home servers, storage, Wi-Fi, controllers and more.", main: () => guideList(shown), listed: true }),
+      ...guides.map((guide) => make({ path: `/guides/${guide.id}/`, title: guide.title, description: guide.description, main: () => guidePage(guide, shown), listed: true })),
     ] : []),
     ...(shop.affiliate ? [] : [
       make({ path: "/bag/", title: "Your bag", description: "What you picked so far.", main: () => bag, scripts: ["bag-page"] }),

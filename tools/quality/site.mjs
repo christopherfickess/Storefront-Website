@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 export const SITE = {
   name: "Shortlist",
-  lighthouse: ["/", "/shop/", "/shop/switch-pro-controller/", "/help/", "/setups/gaming-corner/"],
+  lighthouse: ["/", "/shop/", "/shop/switch-pro-controller/", "/help/", "/setups/gaming-corner/", "/guides/which-controller/"],
   minimum: {},
   // Links whose # part is read by a script, so no element has that id.
   scriptAnchors: ["/account/#sign-in"],
