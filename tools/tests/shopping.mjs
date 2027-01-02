@@ -106,6 +106,13 @@ try {
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await heading("Travel bag");
+  await page.waitForLoadState("domcontentloaded");
+  await page.click("#search-link");
+  await page.click("dialog .chips button:has-text('On the go')");
+  await page.locator("dialog [role=status]", { hasText: "products" }).waitFor();
+  assert.match(await page.locator("dialog li:visible").allInnerTexts().then((all) => all.join()), /AirTag/);
+  await page.click("dialog [aria-label=Close]");
+  await page.locator("dialog").waitFor({ state: "hidden" });
   ok("the search finds products and setups while you type, also with a typing mistake");
 
   await page.goto(`${BASE}/setups/`);
