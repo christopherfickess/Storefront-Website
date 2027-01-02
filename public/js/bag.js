@@ -1,6 +1,5 @@
 // The shopping bag. It is kept in this browser only, until an order is placed.
-import { shop } from "./catalog.js";
-import { readLine } from "./pricing.js";
+import { mostOf, readLine } from "./pricing.js";
 
 const KEY = "shortlist-bag";
 let unsaved = null; // the bag when the browser doesn't allow storage
@@ -8,7 +7,7 @@ let unsaved = null; // the bag when the browser doesn't allow storage
 export function readBag() {
   let stored = unsaved;
   try { stored ??= JSON.parse(localStorage.getItem(KEY)); } catch {}
-  return Array.isArray(stored) ? stored.map(readLine).filter(Boolean) : [];
+  return Array.isArray(stored) ? stored.map(readLine).filter(Boolean).map(({ id, quantity }) => ({ id, quantity: Math.min(quantity, mostOf(id)) })) : []; // some may have been sold since
 }
 
 export function saveBag(lines) {
@@ -24,7 +23,7 @@ export function saveBag(lines) {
 export function addToBag({ id, quantity }) {
   const lines = readBag();
   const existing = lines.find((line) => line.id === id);
-  if (existing) existing.quantity = Math.min(shop.maxOfOneProduct, existing.quantity + quantity);
+  if (existing) existing.quantity = Math.min(mostOf(id), existing.quantity + quantity);
   else lines.push({ id, quantity });
   saveBag(lines);
 }

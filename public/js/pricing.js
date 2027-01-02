@@ -3,4 +3,4 @@ import { products, shop } from "./catalog.js";
 import { pricesFor } from "./price-rules.js";
 
 export { dollars } from "./price-rules.js";
-export const { findProduct, readLine, priceOfLine, totals } = pricesFor({ shop, products });
+export const { findProduct, mostOf, readLine, priceOfLine, totals } = pricesFor({ shop, products });

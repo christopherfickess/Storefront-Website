@@ -13,7 +13,7 @@ shop-admin { display: block; min-height: 70vh; }
 .admin-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .admin-count { position: absolute; top: 4px; left: calc(50% + 8px); min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--accent); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; }
 
-@media (min-width: 760px) { .admin-tabs { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (min-width: 760px) { .admin-tabs { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
 
 /* Headings and lists */
 .account .admin-title { margin-bottom: 8px; font-size: clamp(26px, 3vw, 34px); overflow-wrap: anywhere; }

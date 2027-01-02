@@ -118,6 +118,7 @@ try {
     await page.locator("text=No orders yet").waitFor();
     ok("only an admin added from the repository gets in");
   }
+  let placed; // the page of the first order
   {
     await newAddress();
     await page.click(".admin-tabs a[href='#products']");
@@ -160,7 +161,51 @@ try {
     await pat.page.click("#sample");
     await Promise.all([pat.page.waitForURL("**/order/?key=*"), pat.page.click("#place")]);
     await pat.page.locator("h1", { hasText: "Thanks, Sam" }).waitFor();
+    placed = pat.page.url();
     ok("a price that changes during a checkout is shown before the order goes through");
+  }
+  {
+    await Promise.all([newAddress(), pat.newAddress()]);
+    await page.click(".admin-tabs a[href='#discounts']");
+    await heading("Discount codes");
+    for (const [name, value] of Object.entries({ id: "welcome10", value: "10", least: "50", most: "1" })) await page.fill(`[data-form=discount] [name=${name}]`, value);
+    await page.click("[data-form=discount] [type=submit]");
+    await status("WELCOME10 works now.");
+    await look("discounts");
+    await page.goto(`${BASE}/admin/#product=desk-speaker`);
+    await page.fill("[data-form=product] [name=stock]", "2");
+    await page.click("[data-form=product] [type=submit]");
+    await status("Saved.");
+    await pat.page.goto(`${BASE}/shop/desk-speaker/`);
+    await pat.page.locator("text=Only 2 left").waitFor();
+    for (let times = 0; times < 4; times++) await pat.page.click("[aria-label='One more']");
+    await pat.page.click("text=Add to bag");
+    await pat.page.goto(`${BASE}/checkout/`);
+    await pat.page.locator("#sums", { hasText: "2 × Desk Speaker" }).waitFor();
+    await pat.page.click("#sample");
+    await pat.page.fill("#code", "nope");
+    await pat.page.click("#place");
+    await pat.page.locator("#code-said", { hasText: "doesn't work" }).waitFor();
+    await pat.page.fill("#code", "welcome10");
+    await pat.page.click("#place");
+    await pat.page.locator("#message", { hasText: "in your total now" }).waitFor();
+    await pat.page.locator("#sums", { hasText: "$106.20" }).waitFor(); // 10% off 2 × $59
+    await accessible(pat.page);
+    await noSidewaysScroll(pat.page);
+    await shot(pat.page, "checkout");
+    await Promise.all([pat.page.waitForURL("**/order/?key=*"), pat.page.click("#place")]);
+    await pat.page.locator("#details", { hasText: "Discount WELCOME10" }).waitFor();
+    await pat.page.goto(`${BASE}/shop/desk-speaker/`);
+    await pat.page.locator("text=Sold out right now").waitFor();
+    await page.goto(`${BASE}/admin/#overview`);
+    await page.locator(".admin-tiles", { hasText: "running low or sold out" }).waitFor();
+    await page.goto(`${BASE}/admin/#orders=2`);
+    await page.locator("#order-2", { hasText: "Discount, WELCOME10" }).waitFor();
+    await page.click("#order-2 summary");
+    await page.click("#order-2 [data-form^=delete] button");
+    await status("is deleted");
+    await pat.page.goto(placed);
+    ok("a discount code takes money off, and the last ones sell out");
   }
   {
     await newAddress();

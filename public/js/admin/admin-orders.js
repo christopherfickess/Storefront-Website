@@ -12,7 +12,7 @@ export const LABELS = { [NOT_PAID]: "Not paid", ...STEPS };
 export const PAYMENTS = { none: "No payment step", waiting: "Waiting for the test payment", paid: "Paid with a test card" };
 
 function orderCard(order, index) {
-  const { id, number, status, payment, name, email, street, city, state, zip, account, lines, delivery, total, createdAt } = order;
+  const { id, number, status, payment, name, email, street, city, state, zip, account, lines, code, discount, delivery, total, createdAt } = order;
   const stage = stageOf(order);
   const next = stage === NOT_PAID ? null : NEXT[status];
   const rows = [["Send to", `${street}, ${city}, ${state} ${zip}`], ["Email", email], ["Payment", PAYMENTS[payment]], ["Account", account]].filter(([, value]) => value);
@@ -23,6 +23,7 @@ function orderCard(order, index) {
       <p class="security-when">${moment(createdAt)}</p>
       <ul class="short-lines">
         ${lines.map((line) => html`<li><span>${line.quantity} × ${line.name}</span><span>${dollars(line.price)}</span></li>`)}
+        ${discount ? html`<li><span>Discount, ${code}</span><span>−${dollars(discount)}</span></li>` : ""}
         <li><span>Delivery</span><span>${delivery ? dollars(delivery) : "Free"}</span></li>
         <li class="admin-total"><span>Total</span><span>${dollars(total)}</span></li>
       </ul>

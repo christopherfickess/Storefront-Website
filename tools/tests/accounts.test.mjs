@@ -433,7 +433,7 @@ test("an order placed signed out has no account, and accounts being down doesn't
   const cookie = await signIn();
   const { DB } = env;
   assert.equal((await order("")).status, 200);
-  env.DB = { prepare: (text) => { if (/sessions/.test(text)) throw new Error("D1_ERROR"); return DB.prepare(text); } };
+  env.DB = { prepare: (text) => { if (/sessions/.test(text)) throw new Error("D1_ERROR"); return DB.prepare(text); }, batch: (statements) => DB.batch(statements) };
   assert.equal((await order(cookie)).status, 200);
   assert.deepEqual((await DB.prepare("SELECT user_id FROM orders").all()).results, [{ user_id: null }, { user_id: null }]);
 });

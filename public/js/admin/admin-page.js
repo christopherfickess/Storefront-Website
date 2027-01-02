@@ -2,6 +2,7 @@ import { callAccount } from "../account/account-api.js";
 import { AccountView } from "../account/account-view.js";
 import { html } from "../account/core.js";
 import { dollars } from "../price-rules.js";
+import { showDiscounts } from "./admin-discounts.js";
 import { needsAnswer, showMessages } from "./admin-messages.js";
 import { showOrders, stageOf } from "./admin-orders.js";
 import { activityList, day, icon } from "./admin-parts.js";
@@ -11,7 +12,7 @@ import { showSearch } from "./admin-search.js";
 import { showSelling } from "./admin-selling.js";
 import { showVisitors } from "./admin-visitors.js";
 
-const TABS = [["overview", "Overview"], ["orders", "Orders"], ["messages", "Messages"], ["products", "Products"], ["replies", "Replies"], ["visitors", "Visitors"], ["search", "Search"], ["activity", "Activity"]];
+const TABS = [["overview", "Overview"], ["orders", "Orders"], ["messages", "Messages"], ["products", "Products"], ["discounts", "Discounts"], ["replies", "Replies"], ["visitors", "Visitors"], ["search", "Search"], ["activity", "Activity"]];
 const MONTH = 30 * 24 * 60 * 60;
 
 // <shop-admin>
@@ -70,6 +71,7 @@ export class AdminPage extends AccountView {
     if (name === "product" && value) return showProduct(this, value, options);
     if (name === "new-product") return showProduct(this, "", options);
     if (name === "selling") return showSelling(this, options);
+    if (name === "discounts") return showDiscounts(this, options);
     if (name === "replies") return showReplies(this, options);
     if (name === "visitors") return showVisitors(this, value, options);
     if (name === "search") return showSearch(this, options);
@@ -95,6 +97,7 @@ export class AdminPage extends AccountView {
     const at = (stage) => orders.filter((order) => stageOf(order) === stage);
     const recent = orders.filter((order) => stageOf(order) !== "not-paid" && order.createdAt > Date.now() / 1000 - MONTH);
     const toDo = [...at("ordered"), ...at("packed")].sort((a, b) => a.id - b.id);
+    const low = products.filter(({ state, stock }) => state === "selling" && stock !== null && stock !== undefined && stock <= 3).length;
     const tiles = [
       [unanswered.length, "to answer", "#messages"],
       // Without a checkout no new orders come in.
@@ -104,6 +107,7 @@ export class AdminPage extends AccountView {
         [dollars(recent.reduce((sum, { total }) => sum + total, 0)), "demo sales in 30 days", "#orders"],
       ]),
       [products.filter(({ state }) => (selling.way === "affiliate" ? state !== "hidden" : state === "selling")).length, selling.way === "affiliate" ? "products listed" : "products for sale", "#products"],
+      ...(selling.way === "demo" && low ? [[low, "running low or sold out", "#products"]] : []),
       [views.toLocaleString("en-US"), "page views in 30 days", "#visitors"],
     ];
     this.showTab("overview", html`

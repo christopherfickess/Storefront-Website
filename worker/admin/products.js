@@ -39,6 +39,14 @@ function readDetails(value) {
   });
 }
 
+// Empty means nobody counts it. The page leaves stock out when it wasn't changed, because orders may have taken some since.
+function readStock(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  if (!/^\d{1,5}$/.test(text)) throw new FieldError("stock", "Enter a whole number, or leave it empty.");
+  return Number(text);
+}
+
 // Empty is fine: the button searches Amazon then.
 function readAsin(value) {
   const text = String(value ?? "").trim();
@@ -90,11 +98,13 @@ export async function saveProduct(request, env, body) {
 
   if (old) {
     const { name, maker, category, price, description, details, photo, rating, asin, why } = product;
-    await env.DB.prepare("UPDATE products SET name = ?, maker = ?, category = ?, price = ?, description = ?, details = ?, photo = ?, rating = ?, asin = ?, why = ? WHERE id = ?")
-      .bind(name, maker, category, Math.round(price * 100), description, JSON.stringify(details), JSON.stringify(photo), JSON.stringify(rating), asin, why, old.id).run();
+    const stock = body.stock === undefined ? [] : [env.DB.prepare("UPDATE products SET stock = ? WHERE id = ?").bind(readStock(body.stock), old.id)];
+    await env.DB.batch([env.DB.prepare("UPDATE products SET name = ?, maker = ?, category = ?, price = ?, description = ?, details = ?, photo = ?, rating = ?, asin = ?, why = ? WHERE id = ?")
+      .bind(name, maker, category, Math.round(price * 100), description, JSON.stringify(details), JSON.stringify(photo), JSON.stringify(rating), asin, why, old.id), ...stock]);
     return json({ id: old.id });
   }
 
+  product.stock = readStock(body.stock ?? "");
   product.id = addressFor(product.name);
   if (!product.id) throw new FieldError("name", "Use some letters or numbers, because the name becomes the page's address.");
   const { count, last } = await env.DB.prepare("SELECT COUNT(*) AS count, MAX(position) AS last FROM products").first();

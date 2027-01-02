@@ -7,6 +7,7 @@ import { filterBar, mark, watchFilters } from "./admin-parts.js";
 
 export const STATES = { selling: "For sale", "sold-out": "Sold out", hidden: "Hidden" };
 const priceOf = ({ price }) => (price ? dollars(Math.round(price * 100)) : "No price");
+const stockOf = ({ stock }) => (stock === null || stock === undefined ? "" : `, ${stock} in stock`);
 const noDemo = ({ price, rating }) => !price || !rating.stars;
 
 export function showProducts(page, options) {
@@ -23,7 +24,7 @@ export function showProducts(page, options) {
         <li data-kind="${product.state}">
           <a class="saved-product" href="#product=${product.id}">
             <span class="tile"><img src="${product.picture}-400.webp" alt="" width="400" height="400" loading="lazy" /></span>
-            <span><b>${product.name}</b><span class="security-when">${priceOf(product)}, ${product.category}</span></span>
+            <span><b>${product.name}</b><span class="security-when">${priceOf(product)}, ${product.category}${affiliate ? "" : stockOf(product)}</span></span>
           </a>
           ${mark(STATES[product.state], product.state !== "selling")}
           <span class="admin-moves">
@@ -61,7 +62,7 @@ const area = (label, name, value, rows, { hint, required = true, maxlength }) =>
 export function showProduct(page, id, options) {
   const product = page.data.products.find((one) => one.id === id);
   if (id && !product) return showProducts(page, options);
-  const { name, maker, category, price, description, asin, why, details = [], photo = {}, rating = {}, state, picture } = product ?? {};
+  const { name, maker, category, price, description, asin, why, stock, details = [], photo = {}, rating = {}, state, picture } = product ?? {};
   const affiliate = page.data.selling.way === "affiliate";
   const categories = [...new Set(page.data.products.map((one) => one.category))];
   page.showTab("products", html`
@@ -83,6 +84,7 @@ export function showProduct(page, id, options) {
       <div class="field-row">
         ${input("Name", "name", name, { maxlength: 60, hint: product ? "The page keeps its address when the name changes." : "" })}
         ${input("Price in dollars", "price", price ? price.toFixed(2) : "", { required: !affiliate, hint: affiliate ? "Not shown next to Amazon links." : "", inputmode: "decimal", maxlength: 10, placeholder: "79.99" })}
+        ${input("How many in stock", "stock", stock, { required: false, inputmode: "numeric", maxlength: 5, hint: affiliate ? "Not used next to Amazon links." : "Each demo order takes some away. At 0 it is sold out. Leave it empty if you don't count." })}
         ${input("Maker", "maker", maker, { maxlength: 60 })}
         ${input("Category", "category", category, { maxlength: 40, list: "categories" })}
         <datalist id="categories">${categories.map((one) => html`<option value="${one}"></option>`)}</datalist>
@@ -148,7 +150,7 @@ export function showProduct(page, id, options) {
 
   page.onSubmit("product", async (fields) => {
     const values = Object.fromEntries(["name", "price", "maker", "category", "description", "why", "amazon", "details", "stars", "count", "source", "date", "link", "alt", "by", "page", "license"].map((field) => [field, fields[field].value]));
-    const saved = await callAccount("/admin/products/save", { ...values, id, newPhoto });
+    const saved = await callAccount("/admin/products/save", { ...values, id, newPhoto, ...(fields.stock.value !== String(stock ?? "") && { stock: fields.stock.value }) });
     await page.go(`#product=${saved.id}`, product ? "Saved. It is on the site now." : "Added. It is at the end of the list.");
   });
   if (!product) return;

@@ -1,5 +1,6 @@
 // The site's server code. Cloudflare sends /api/*, /admin/ and the pages with products here (see run_worker_first in wrangler.jsonc),
 // serves every other path from public/, runs scheduled() once a day, and email() when a visitor answers an email.
+import { anyDiscounts, checkDiscount } from "./discounts.js";
 import { handleAccount } from "./account/index.js";
 import { adminPage } from "./admin/access.js";
 import { json, sameOrigin, tooMany } from "./http.js";
@@ -14,7 +15,8 @@ export { PasswordHasher } from "./account/hasher.js";
 
 // limit: the rate limit a visitor counts toward. ownPages: only this site's own pages may call it.
 const ROUTES = {
-  "GET /api/shop": { answer: (request, env) => json(200, { payments: paymentsOn(env) }) },
+  "GET /api/shop": { answer: async (request, env) => json(200, { payments: paymentsOn(env), codes: await anyDiscounts(env).catch(() => false) }) },
+  "POST /api/discounts": { answer: checkDiscount, limit: "LOOKUP_RATE_LIMIT", ownPages: true },
   "GET /api/orders": { answer: showOrder, limit: "LOOKUP_RATE_LIMIT" },
   "POST /api/orders": { answer: placeOrder, limit: "ORDER_RATE_LIMIT", ownPages: true },
   "POST /api/visits": { answer: countVisit, limit: "VISIT_RATE_LIMIT", ownPages: true },

@@ -1,7 +1,6 @@
 import { readBag, saveBag } from "./bag.js";
-import { shop } from "./catalog.js";
 import { bagSums, escapeHtml } from "./html.js";
-import { dollars, findProduct, priceOfLine } from "./pricing.js";
+import { dollars, findProduct, mostOf, priceOfLine } from "./pricing.js";
 
 const list = document.querySelector("#lines");
 
@@ -15,7 +14,7 @@ function row(line) {
         <div class="stepper">
           <button type="button" id="less-${id}" data-id="${id}" data-step="-1" aria-label="One fewer ${label}">−</button>
           <b>${line.quantity}</b>
-          <button type="button" id="more-${id}" data-id="${id}" data-step="1" aria-label="One more ${label}"${line.quantity >= shop.maxOfOneProduct ? " disabled" : ""}>+</button>
+          <button type="button" id="more-${id}" data-id="${id}" data-step="1" aria-label="One more ${label}"${line.quantity >= mostOf(id) ? " disabled" : ""}>+</button>
         </div>
         <button type="button" class="text-button" data-id="${id}" data-remove aria-label="Remove ${label}">Remove</button>
       </div>

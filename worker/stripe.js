@@ -3,9 +3,21 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const paymentsOn = (env) => /^[sr]k_test_/.test(env.STRIPE_SECRET_KEY || "");
 
+// Takes the discount off the lines, each in proportion, so that Stripe's page adds up to the order's total. Prices for
+// one piece could need half a cent, so each line becomes a single charge.
+export function shared(lines, discount) {
+  const items = lines.reduce((sum, { price }) => sum + price, 0);
+  let before = 0;
+  return lines.map(({ name, quantity, price }) => {
+    const off = Math.round((discount * (before + price)) / items) - Math.round((discount * before) / items);
+    before += price;
+    return { name: `${quantity > 1 ? `${quantity} × ` : ""}${name}, with discount`, quantity: 1, each: price - off };
+  });
+}
+
 // Opens Stripe's payment page for an order and returns its address.
-export async function startPayment(env, { origin, key, email, lines, delivery }) {
-  const charges = lines.map(({ name, quantity, price }) => ({ name, quantity, each: price / quantity }));
+export async function startPayment(env, { origin, key, email, lines, discount = 0, delivery }) {
+  const charges = discount ? shared(lines, discount) : lines.map(({ name, quantity, price }) => ({ name, quantity, each: price / quantity }));
   if (delivery) charges.push({ name: "Delivery", quantity: 1, each: delivery });
   const fields = new URLSearchParams({
     mode: "payment",
